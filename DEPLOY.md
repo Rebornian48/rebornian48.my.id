@@ -20,6 +20,20 @@ rebornian48/
 
 Nambah app baru: bikin folder di root, isi HTML/CSS/JS/PHP, commit, push. Otomatis live di `/nama-app/`.
 
+### ⚠️ CodeVault — wajib set token tulis
+
+`codevault/api.php` sekarang **fail-closed**: baca (GET) tetap publik, tapi tambah/edit/hapus snippet butuh token. Tanpa token, semua operasi tulis ditolak (503). Aktifkan salah satu:
+
+```bash
+# Opsi A — file config (paling gampang di shared hosting)
+cp codevault/config.sample.php codevault/config.php
+php -r "echo bin2hex(random_bytes(24));"   # salin hasilnya ke dalam config.php
+```
+
+Atau **Opsi B** — set environment variable `CODEVAULT_TOKEN` di panel Hostinger (prioritas di atas file).
+
+Lalu buka `/codevault/`, coba simpan snippet: browser akan minta token sekali, lalu disimpan di `localStorage`. `config.php` sudah masuk `.gitignore` dan diblokir dari akses web via `codevault/.htaccess` (bareng `snippets_data.json`).
+
 **PHP support**: Hostinger shared hosting sudah include PHP 8. File `.php` di-execute otomatis. **Fatal error di include/require = page blank** — pastikan semua path exist sebelum push (lihat gotcha section di [README](README.md#php-miniapps--gotchas)).
 
 ---

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Music Studio</title>
 <link rel="stylesheet" href="/assets/brand.css">
-<script src="/assets/brand.js" data-app="music" defer></script>
+<script src="/assets/brand.js" data-app="music" data-theme-lock="dark" defer></script>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>

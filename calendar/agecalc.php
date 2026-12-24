@@ -425,7 +425,7 @@
     </div><!-- /result-section -->
 
     <footer class="site-footer">
-      <p>Dibuat dengan ♥ oleh <a href="https://rebornian48.my.id" target="_blank">Rebornian48</a></p>
+      <p>Dibuat dengan ♥ oleh <a href="https://rebornian48.my.id" target="_blank" rel="noopener noreferrer">Rebornian48</a></p>
     </footer>
 
   </div><!-- /main-wrap -->

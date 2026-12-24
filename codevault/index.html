@@ -603,6 +603,29 @@
     const API = 'api.php';
     let snippetCache = [];
 
+    /* ── Write auth (token kept only in this browser) ── */
+    const TOKEN_KEY = 'codevault.token';
+    const getToken = () => localStorage.getItem(TOKEN_KEY) || '';
+    const setToken = t => { t ? localStorage.setItem(TOKEN_KEY, t) : localStorage.removeItem(TOKEN_KEY); };
+    function ensureToken() {
+      let t = getToken();
+      if (!t) {
+        t = (window.prompt('Masukkan token penulis untuk menyimpan perubahan:') || '').trim();
+        if (t) setToken(t);
+      }
+      return t;
+    }
+    // wrapper for write calls: attaches X-Auth-Token + centralised error toasts
+    function apiWrite(opts, genericErr) {
+      const headers = Object.assign({ 'X-Auth-Token': ensureToken() }, opts.headers || {});
+      return $.ajax(Object.assign({}, opts, { headers })).fail(function (xhr) {
+        if (xhr.status === 401)      { setToken(''); toast('Token salah atau kosong — coba simpan lagi.', 'error'); }
+        else if (xhr.status === 503) { toast('Penyimpanan belum diaktifkan di server.', 'error'); }
+        else if (xhr.status === 429) { toast('Terlalu banyak permintaan. Coba lagi nanti.', 'error'); }
+        else                         { toast(genericErr || 'Operasi gagal.', 'error'); }
+      });
+    }
+
     /* ── API Calls ── */
     function loadAndRender() {
       $('#snippet-grid').html('<div style="grid-column:1/-1;text-align:center;padding:60px 0;color:var(--muted);font-family:\'JetBrains Mono\',monospace;font-size:13px" class="animate-pulse">Memuat snippet...</div>');
@@ -733,15 +756,13 @@
       const $btn    = $('#btn-save').prop('disabled', true).text('Menyimpan...');
 
       const req = id
-        ? $.ajax({ url: API + '?id=' + id, method: 'PUT',  contentType: 'application/json', data: JSON.stringify(payload) })
-        : $.ajax({ url: API,               method: 'POST', contentType: 'application/json', data: JSON.stringify(payload) });
+        ? apiWrite({ url: API + '?id=' + id, method: 'PUT',  contentType: 'application/json', data: JSON.stringify(payload) }, 'Gagal menyimpan. Cek koneksi ke server.')
+        : apiWrite({ url: API,               method: 'POST', contentType: 'application/json', data: JSON.stringify(payload) }, 'Gagal menyimpan. Cek koneksi ke server.');
 
       req.done(function() {
         toast(id ? 'Snippet diperbarui!' : 'Snippet ditambahkan!');
         closeModal();
         loadAndRender();
-      }).fail(function() {
-        toast('Gagal menyimpan. Cek koneksi ke server.', 'error');
       }).always(function() {
         $btn.prop('disabled', false).text('Simpan');
       });
@@ -772,14 +793,12 @@
 
     $('#del-confirm').on('click', function () {
       const $btn = $(this).prop('disabled', true).text('Menghapus...');
-      $.ajax({ url: API + '?id=' + deleteTarget, method: 'DELETE' })
+      apiWrite({ url: API + '?id=' + deleteTarget, method: 'DELETE' }, 'Gagal menghapus.')
         .done(function() {
           deleteTarget = null;
           $('#delete-modal').addClass('hidden');
           loadAndRender();
           toast('Snippet dihapus.', 'info');
-        }).fail(function() {
-          toast('Gagal menghapus.', 'error');
         }).always(function() {
           $btn.prop('disabled', false).text('Hapus');
         });

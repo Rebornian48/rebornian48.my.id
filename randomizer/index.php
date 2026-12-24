@@ -1123,7 +1123,7 @@ body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(
         <div class="page-eyebrow">// Tools · Inspirasi</div>
         <div class="page-title">Quote Generator</div>
       </div>
-      <a href="https://quotes.liupurnomo.com/" target="_blank" style="margin-left:auto;font-family:'DM Mono',monospace;font-size:.58rem;letter-spacing:.15em;color:var(--muted);border:1px solid var(--border);padding:6px 14px;border-radius:6px;text-decoration:none;transition:all .2s;white-space:nowrap;" onmouseover="this.style.borderColor='#ff9f43';this.style.color='#ff9f43'" onmouseout="this.style.borderColor='';this.style.color=''">↗ Buka di Tab Baru</a>
+      <a href="https://quotes.liupurnomo.com/" target="_blank" rel="noopener noreferrer" style="margin-left:auto;font-family:'DM Mono',monospace;font-size:.58rem;letter-spacing:.15em;color:var(--muted);border:1px solid var(--border);padding:6px 14px;border-radius:6px;text-decoration:none;transition:all .2s;white-space:nowrap;" onmouseover="this.style.borderColor='#ff9f43';this.style.color='#ff9f43'" onmouseout="this.style.borderColor='';this.style.color=''">↗ Buka di Tab Baru</a>
     </div>
     <div style="height:calc(100vh - 97px);padding:0;">
       <iframe

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Al-Quran Digital — EQuran.id</title>
 <link rel="stylesheet" href="/assets/brand.css">
-<script src="/assets/brand.js" data-app="islamic" defer></script>
+<script src="/assets/brand.js" data-app="islamic" data-theme-lock="dark" defer></script>
 
 <!-- Tailwind CSS CDN -->
 <script src="https://cdn.tailwindcss.com"></script>
@@ -235,7 +235,7 @@
 
 <!-- Footer -->
 <footer class="relative z-10 text-center text-dim text-xs italic py-6 border-t border-white/5">
-  Data dari <a href="https://equran.id" target="_blank" class="text-gold hover:text-gold2 transition-colors">EQuran.id</a>
+  Data dari <a href="https://equran.id" target="_blank" rel="noopener noreferrer" class="text-gold hover:text-gold2 transition-colors">EQuran.id</a>
   &nbsp;·&nbsp; Al-Quran v2 · Doa &amp; Dzikir · Jadwal Shalat 2026
 </footer>
 

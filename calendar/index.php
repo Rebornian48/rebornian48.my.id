@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Kalender Nusantara — Jawa · Cina · Hijriah</title>
 <link rel="stylesheet" href="/assets/brand.css">
-<script src="/assets/brand.js" data-app="calendar" defer></script>
+<script src="/assets/brand.js" data-app="calendar" data-theme-lock="dark" defer></script>
 
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>

@@ -17,7 +17,7 @@
 <link rel="stylesheet" href="styles.css">
 <script>
   (function() {
-    var saved = localStorage.getItem('theme');
+    var saved = localStorage.getItem('rebornian.theme');
     if (saved === 'dark' || saved === 'light') {
       document.documentElement.setAttribute('data-theme', saved);
     }
@@ -322,7 +322,7 @@
     }
     function apply(t) {
       root.setAttribute('data-theme', t);
-      localStorage.setItem('theme', t);
+      localStorage.setItem('rebornian.theme', t);
       btns.forEach(function(b) {
         b.setAttribute('aria-pressed', b.dataset.themeBtn === t ? 'true' : 'false');
       });
