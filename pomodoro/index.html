@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pomodoro — rebornian48</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/theme.css">
+<link rel="stylesheet" href="/assets/brand.css">
+<script>(function(){var s=localStorage.getItem('rebornian.theme');var d=matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',s||(d?'dark':'light'));})();</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(1200px 500px at 90% -10%,var(--bg-2),transparent 60%),radial-gradient(900px 400px at -10% 110%,var(--bg-2),transparent 60%),var(--bg);color:var(--text);min-height:100vh;line-height:1.5;-webkit-font-smoothing:antialiased;transition:background-color .5s ease,color .5s ease}
+.wrap{max-width:560px;margin:0 auto;padding:24px clamp(14px,3vw,28px) 56px}
+.app-head{text-align:center;margin:10px 0 18px}
+.app-head .pill{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border:1px solid var(--border-strong);background:var(--surface);border-radius:999px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;box-shadow:3px 3px 0 var(--border-strong)}
+.app-head h1{margin:14px 0 6px;font-size:clamp(28px,5vw,42px);line-height:1.08;letter-spacing:-.03em;font-weight:800}
+.app-head h1 .accent{color:var(--accent)}
+.modes{display:flex;gap:8px;justify-content:center;margin-bottom:20px}
+.mode{cursor:pointer;font:inherit;font-weight:700;font-size:13px;padding:9px 16px;border:1px solid var(--border-strong);border-radius:999px;background:var(--surface);color:var(--text);box-shadow:2px 2px 0 var(--border-strong)}
+.mode[aria-selected="true"]{background:var(--accent);color:var(--accent-ink)}
+.timer{background:var(--surface);border:1px solid var(--border-strong);border-radius:24px;padding:30px 24px;box-shadow:var(--pop);text-align:center}
+.ring{position:relative;width:260px;height:260px;margin:0 auto 20px}
+.ring svg{transform:rotate(-90deg)}
+.ring .time{position:absolute;inset:0;display:grid;place-items:center;font-family:"JetBrains Mono",monospace;font-size:54px;font-weight:700;letter-spacing:-.02em}
+.ctrls{display:flex;gap:10px;justify-content:center}
+.btn{appearance:none;cursor:pointer;font:inherit;font-weight:800;font-size:15px;padding:14px 28px;border:1px solid var(--border-strong);border-radius:14px;background:var(--surface);color:var(--text);box-shadow:3px 3px 0 var(--border-strong);transition:transform .1s,box-shadow .1s}
+.btn:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--border-strong)}
+.btn:active{transform:translate(1px,1px);box-shadow:1px 1px 0 var(--border-strong)}
+.btn.primary{background:var(--accent);color:var(--accent-ink)}
+.meta{margin-top:18px;color:var(--muted);font-size:13px;font-weight:600}
+.settings{margin-top:18px;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:18px}
+.settings summary{cursor:pointer;font-weight:700;font-size:14px}
+.setgrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:14px}
+.setgrid label{font-size:12px;font-weight:700;color:var(--text-soft);display:block;margin-bottom:5px}
+.setgrid input{width:100%;font:inherit;font-family:"JetBrains Mono",monospace;padding:10px;border:1px solid var(--border);border-radius:10px;background:var(--surface-2);color:var(--text);text-align:center}
+.chk{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:13px;font-weight:600}
+.chk input{width:18px;height:18px;accent-color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="app-head">
+    <span class="pill">Fokus · Pomodoro</span>
+    <h1>Pomo<span class="accent">doro</span></h1>
+  </div>
+
+  <div class="modes">
+    <button class="mode" aria-selected="true" data-mode="focus">Fokus</button>
+    <button class="mode" aria-selected="false" data-mode="short">Istirahat</button>
+    <button class="mode" aria-selected="false" data-mode="long">Istirahat Panjang</button>
+  </div>
+
+  <div class="timer">
+    <div class="ring">
+      <svg width="260" height="260" viewBox="0 0 260 260">
+        <circle cx="130" cy="130" r="120" fill="none" stroke="var(--border)" stroke-width="14"/>
+        <circle id="arc" cx="130" cy="130" r="120" fill="none" stroke="var(--accent)" stroke-width="14" stroke-linecap="round" stroke-dasharray="753.98" stroke-dashoffset="0"/>
+      </svg>
+      <div class="time" id="time">25:00</div>
+    </div>
+    <div class="ctrls">
+      <button class="btn primary" id="start">Mulai</button>
+      <button class="btn" id="reset">Reset</button>
+    </div>
+    <div class="meta" id="meta">Sesi fokus · 0 selesai hari ini</div>
+  </div>
+
+  <details class="settings">
+    <summary>⚙ Pengaturan</summary>
+    <div class="setgrid">
+      <div><label>Fokus (menit)</label><input type="number" id="s-focus" value="25" min="1" max="180"></div>
+      <div><label>Istirahat</label><input type="number" id="s-short" value="5" min="1" max="60"></div>
+      <div><label>Ist. panjang</label><input type="number" id="s-long" value="15" min="1" max="90"></div>
+    </div>
+    <label class="chk"><input type="checkbox" id="s-auto"> Lanjut otomatis sesi berikutnya</label>
+    <label class="chk"><input type="checkbox" id="s-sound" checked> Bunyi saat sesi selesai</label>
+    <div style="font-size:12px;color:var(--muted);margin-top:10px">Istirahat panjang tiap 4 sesi fokus.</div>
+  </details>
+</div>
+
+<script src="/assets/brand.js" data-app="pomodoro" defer></script>
+<script>
+(function(){
+  'use strict';
+  var $=function(s){return document.querySelector(s)};
+  var CIRC=2*Math.PI*120;
+  var S=JSON.parse(localStorage.getItem('rebornian.pomo')||'null')||{focus:25,short:5,long:15,auto:false,sound:true};
+  $('#s-focus').value=S.focus;$('#s-short').value=S.short;$('#s-long').value=S.long;$('#s-auto').checked=S.auto;$('#s-sound').checked=S.sound;
+  function saveS(){S={focus:+$('#s-focus').value||25,short:+$('#s-short').value||5,long:+$('#s-long').value||15,auto:$('#s-auto').checked,sound:$('#s-sound').checked};localStorage.setItem('rebornian.pomo',JSON.stringify(S));if(!running){total=dur();remain=total;paint()}}
+  ['s-focus','s-short','s-long','s-auto','s-sound'].forEach(function(id){$('#'+id).addEventListener('change',saveS)});
+  var mode='focus',running=false,timer=null,done=0,cycle=0;
+  var total=0,remain=0,endAt=0;
+  function dur(){return (mode==='focus'?S.focus:mode==='short'?S.short:S.long)*60}
+  function mmss(s){var m=Math.floor(s/60),x=Math.round(s%60);if(x===60){m++;x=0}return String(m).padStart(2,'0')+':'+String(x).padStart(2,'0')}
+  function paint(){
+    $('#time').textContent=mmss(remain);
+    document.title=mmss(remain)+' · '+(mode==='focus'?'Fokus':'Istirahat');
+    var frac=total>0?remain/total:0;$('#arc').style.strokeDashoffset=CIRC*(1-frac);
+    $('#meta').textContent=(mode==='focus'?'Sesi fokus':'Istirahat')+' · '+done+' fokus selesai hari ini';
+  }
+  function setMode(m){mode=m;document.querySelectorAll('.mode').forEach(function(x){x.setAttribute('aria-selected',x.dataset.mode===m?'true':'false')});stop();total=dur();remain=total;paint()}
+  document.querySelectorAll('.mode').forEach(function(b){b.addEventListener('click',function(){setMode(b.dataset.mode)})});
+  function tick(){remain=Math.max(0,(endAt-Date.now())/1000);paint();if(remain<=0.05){complete()}}
+  function start(){if(running)return;running=true;endAt=Date.now()+remain*1000;timer=setInterval(tick,200);$('#start').textContent='Jeda'}
+  function pause(){running=false;clearInterval(timer);$('#start').textContent='Mulai'}
+  function stop(){pause();}
+  function beep(){if(!S.sound)return;try{var a=new(window.AudioContext||window.webkitAudioContext)();var o=a.createOscillator(),g=a.createGain();o.connect(g);g.connect(a.destination);o.type='sine';o.frequency.value=880;g.gain.setValueAtTime(0.001,a.currentTime);g.gain.exponentialRampToValueAtTime(0.3,a.currentTime+0.02);g.gain.exponentialRampToValueAtTime(0.001,a.currentTime+0.9);o.start();o.stop(a.currentTime+0.95)}catch(e){}}
+  function complete(){
+    pause();beep();
+    if(mode==='focus'){done++;cycle++;var next=(cycle%4===0)?'long':'short';flashDone();setMode(next)}
+    else{setMode('focus')}
+    if(S.auto)setTimeout(start,600);
+    if('Notification'in window&&Notification.permission==='granted'){new Notification('Pomodoro',{body:mode==='focus'?'Waktunya fokus!':'Waktunya istirahat.'})}
+  }
+  function flashDone(){var t=$('#time');t.animate([{transform:'scale(1)'},{transform:'scale(1.12)'},{transform:'scale(1)'}],{duration:500})}
+  $('#start').addEventListener('click',function(){if('Notification'in window&&Notification.permission==='default')Notification.requestPermission();running?pause():start()});
+  $('#reset').addEventListener('click',function(){stop();total=dur();remain=total;paint()});
+  setMode('focus');
+})();
+</script>
+</body>
+</html>

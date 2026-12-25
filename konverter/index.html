@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Konverter — rebornian48</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/theme.css">
+<link rel="stylesheet" href="/assets/brand.css">
+<script>(function(){var s=localStorage.getItem('rebornian.theme');var d=matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',s||(d?'dark':'light'));})();</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(1200px 500px at 90% -10%,var(--bg-2),transparent 60%),radial-gradient(900px 400px at -10% 110%,var(--bg-2),transparent 60%),var(--bg);color:var(--text);min-height:100vh;line-height:1.5;-webkit-font-smoothing:antialiased;transition:background-color .5s ease,color .5s ease}
+.wrap{max-width:760px;margin:0 auto;padding:24px clamp(14px,3vw,28px) 56px}
+.app-head{text-align:center;margin:10px 0 22px}
+.app-head .pill{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border:1px solid var(--border-strong);background:var(--surface);border-radius:999px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;box-shadow:3px 3px 0 var(--border-strong)}
+.app-head h1{margin:16px 0 8px;font-size:clamp(28px,5vw,44px);line-height:1.08;letter-spacing:-.03em;font-weight:800}
+.app-head h1 .accent{color:var(--accent)}
+.app-head p{color:var(--text-soft);max-width:48ch;margin:0 auto;font-size:15px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:22px}
+.tab{cursor:pointer;font:inherit;font-weight:700;font-size:13px;padding:8px 14px;border:1px solid var(--border-strong);border-radius:999px;background:var(--surface);color:var(--text);box-shadow:2px 2px 0 var(--border-strong)}
+.tab[aria-selected="true"]{background:var(--accent);color:var(--accent-ink)}
+.card{background:var(--surface);border:1px solid var(--border-strong);border-radius:20px;padding:22px;box-shadow:var(--pop)}
+label{display:block;font-size:13px;font-weight:700;margin-bottom:6px;color:var(--text-soft)}
+input,select{width:100%;font:inherit;padding:12px 13px;border:1px solid var(--border);border-radius:12px;background:var(--surface-2);color:var(--text);outline:none}
+input:focus,select:focus{border-color:var(--accent)}
+.conv{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:end}
+@media(max-width:560px){.conv{grid-template-columns:1fr;}.swap{justify-self:center}}
+.swap{appearance:none;cursor:pointer;border:1px solid var(--border-strong);background:var(--surface);color:var(--accent);width:44px;height:44px;border-radius:12px;font-size:18px;box-shadow:2px 2px 0 var(--border-strong);margin-bottom:0}
+.big{font-family:"JetBrains Mono",monospace;font-size:20px;font-weight:600}
+.result{margin-top:18px;text-align:center;font-family:"JetBrains Mono",monospace;font-size:clamp(20px,5vw,30px);font-weight:600;color:var(--accent)}
+.result small{display:block;font-size:13px;color:var(--muted);margin-top:4px;font-family:inherit}
+.rates{margin-top:18px;border-top:1px dashed var(--border);padding-top:16px}
+.rates h3{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:10px}
+.rate-row{display:grid;grid-template-columns:70px 1fr;gap:10px;align-items:center;margin-bottom:8px}
+.rate-row span{font-weight:700}
+.hint{font-size:12px;color:var(--muted);margin-top:12px;line-height:1.5}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="app-head">
+    <span class="pill">Satuan · Mata Uang</span>
+    <h1>Konverter <span class="accent">serbaguna</span></h1>
+    <p>Panjang, massa, suhu, luas, volume, data digital, dan mata uang — dalam satu tempat.</p>
+  </div>
+
+  <div class="tabs" id="tabs"></div>
+
+  <div class="card">
+    <div class="conv">
+      <div>
+        <label>Dari</label>
+        <input type="number" id="in" class="big" value="1" step="any">
+        <select id="from" style="margin-top:8px"></select>
+      </div>
+      <button class="swap" id="swap" title="Tukar">⇄</button>
+      <div>
+        <label>Ke</label>
+        <input type="number" id="out" class="big" readonly>
+        <select id="to" style="margin-top:8px"></select>
+      </div>
+    </div>
+    <div class="result" id="res"></div>
+
+    <div class="rates" id="ratesBox" style="display:none">
+      <h3>Kurs (basis 1 unit = IDR) — edit manual</h3>
+      <div id="rateList"></div>
+      <p class="hint">Kurs diisi manual &amp; tersimpan di browser (tidak live). Perbarui sesuai kurs terkini sebelum dipakai untuk transaksi nyata.</p>
+    </div>
+  </div>
+</div>
+
+<script src="/assets/brand.js" data-app="konverter" defer></script>
+<script>
+(function(){
+  'use strict';
+  var $=function(s){return document.querySelector(s)};
+  var cats={
+    Panjang:{km:1000,m:1,dm:0.1,cm:0.01,mm:0.001,mi:1609.344,yd:0.9144,ft:0.3048,in:0.0254,'nmi (laut)':1852},
+    Massa:{ton:1000,kg:1,g:0.001,mg:0.000001,ons:0.1,kuintal:100,lb:0.45359237,oz:0.028349523},
+    Suhu:'temp',
+    Luas:{'km²':1e6,ha:1e4,'m²':1,'cm²':1e-4,are:100,'mi²':2589988.11,acre:4046.8564,'ft²':0.09290304},
+    Volume:{'m³':1000,'liter':1,'ml':0.001,'cm³':0.001,'galon US':3.785411784,'galon UK':4.54609,'barrel':158.987,'ft³':28.316846},
+    Kecepatan:{'m/s':1,'km/jam':0.277778,'mph':0.44704,knot:0.514444,'ft/s':0.3048},
+    Waktu:{detik:1,menit:60,jam:3600,hari:86400,minggu:604800,bulan:2629800,tahun:31557600},
+    Data:{bit:0.125,byte:1,KB:1024,MB:1048576,GB:1073741824,TB:1099511627776},
+    'Mata Uang':'cur'
+  };
+  var defRates={IDR:1,USD:16200,EUR:17500,SGD:12000,MYR:3600,JPY:108,GBP:20500,SAR:4320,AUD:10600,CNY:2250,KRW:11.6,THB:470};
+  var rates=JSON.parse(localStorage.getItem('rebornian.konv.rates')||'null')||Object.assign({},defRates);
+  var cur='Panjang';
+  // tabs
+  var tb=$('#tabs');
+  Object.keys(cats).forEach(function(k){
+    var b=document.createElement('button');b.className='tab';b.textContent=k;b.setAttribute('aria-selected',k===cur?'true':'false');
+    b.addEventListener('click',function(){cur=k;document.querySelectorAll('.tab').forEach(function(x){x.setAttribute('aria-selected','false')});b.setAttribute('aria-selected','true');build()});
+    tb.appendChild(b);
+  });
+  function units(){var c=cats[cur];if(c==='cur')return Object.keys(rates);if(c==='temp')return['°C','°F','K'];return Object.keys(c)}
+  function build(){
+    var u=units();
+    ['#from','#to'].forEach(function(id,i){var sel=$(id);sel.innerHTML='';u.forEach(function(n){var o=document.createElement('option');o.value=n;o.textContent=n;sel.appendChild(o)});sel.selectedIndex=i===0?0:Math.min(1,u.length-1)});
+    if(cats[cur]==='cur'){$('#ratesBox').style.display='';renderRates()}else{$('#ratesBox').style.display='none'}
+    convert();
+  }
+  function convert(){
+    var v=parseFloat($('#in').value);if(isNaN(v)){$('#out').value='';$('#res').textContent='';return}
+    var f=$('#from').value,t=$('#to').value,c=cats[cur],r;
+    if(c==='temp'){
+      var cC=f==='°C'?v:f==='°F'?(v-32)*5/9:v-273.15;
+      r=t==='°C'?cC:t==='°F'?cC*9/5+32:cC+273.15;
+    }else if(c==='cur'){r=v*rates[f]/rates[t]}
+    else{r=v*c[f]/c[t]}
+    var disp=Math.abs(r)>=1e9||(Math.abs(r)<1e-4&&r!==0)?r.toExponential(4):parseFloat(r.toPrecision(10));
+    $('#out').value=disp;
+    $('#res').innerHTML=fmt(v)+' '+f+' = <b>'+fmt(r)+'</b> '+t;
+  }
+  function fmt(n){if(!isFinite(n))return n;if(Math.abs(n)>=1e9||(Math.abs(n)<1e-4&&n!==0))return n.toExponential(4);return (+n.toPrecision(10)).toLocaleString('id-ID',{maximumFractionDigits:6})}
+  function renderRates(){
+    var box=$('#rateList');box.innerHTML='';
+    Object.keys(rates).forEach(function(k){
+      var row=document.createElement('div');row.className='rate-row';
+      row.innerHTML='<span>'+k+'</span>';
+      var inp=document.createElement('input');inp.type='number';inp.value=rates[k];inp.step='any';inp.disabled=(k==='IDR');
+      inp.addEventListener('input',function(){rates[k]=parseFloat(inp.value)||0;localStorage.setItem('rebornian.konv.rates',JSON.stringify(rates));convert()});
+      row.appendChild(inp);box.appendChild(row);
+    });
+  }
+  $('#in').addEventListener('input',convert);
+  $('#from').addEventListener('change',convert);
+  $('#to').addEventListener('change',convert);
+  $('#swap').addEventListener('click',function(){var a=$('#from').value;$('#from').value=$('#to').value;$('#to').value=a;convert()});
+  build();
+})();
+</script>
+</body>
+</html>

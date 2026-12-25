@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sehat — rebornian48</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/theme.css">
+<link rel="stylesheet" href="/assets/brand.css">
+<script>(function(){var s=localStorage.getItem('rebornian.theme');var d=matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',s||(d?'dark':'light'));})();</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(1200px 500px at 90% -10%,var(--bg-2),transparent 60%),radial-gradient(900px 400px at -10% 110%,var(--bg-2),transparent 60%),var(--bg);color:var(--text);min-height:100vh;line-height:1.5;-webkit-font-smoothing:antialiased;transition:background-color .5s ease,color .5s ease}
+.wrap{max-width:720px;margin:0 auto;padding:24px clamp(14px,3vw,28px) 56px}
+.app-head{text-align:center;margin:10px 0 20px}
+.app-head .pill{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border:1px solid var(--border-strong);background:var(--surface);border-radius:999px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;box-shadow:3px 3px 0 var(--border-strong)}
+.app-head h1{margin:16px 0 8px;font-size:clamp(28px,5vw,44px);line-height:1.08;letter-spacing:-.03em;font-weight:800}
+.app-head h1 .accent{color:var(--accent)}
+.app-head p{color:var(--text-soft);max-width:48ch;margin:0 auto;font-size:15px}
+.tabs{display:flex;gap:8px;justify-content:center;margin-bottom:20px}
+.tab{cursor:pointer;font:inherit;font-weight:700;font-size:13px;padding:9px 18px;border:1px solid var(--border-strong);border-radius:999px;background:var(--surface);color:var(--text);box-shadow:2px 2px 0 var(--border-strong)}
+.tab[aria-selected="true"]{background:var(--accent);color:var(--accent-ink)}
+.card{background:var(--surface);border:1px solid var(--border-strong);border-radius:20px;padding:22px;box-shadow:var(--pop)}
+.panel{display:none}.panel.on{display:block}
+label{display:block;font-size:13px;font-weight:700;margin-bottom:6px;color:var(--text-soft)}
+input,select{width:100%;font:inherit;padding:11px 13px;border:1px solid var(--border);border-radius:12px;background:var(--surface-2);color:var(--text);outline:none}
+input:focus,select:focus{border-color:var(--accent)}
+.grid{display:grid;gap:14px}@media(min-width:520px){.grid2{grid-template-columns:1fr 1fr}}
+.seg{display:flex;gap:0;border:1px solid var(--border-strong);border-radius:12px;overflow:hidden}
+.seg button{flex:1;appearance:none;cursor:pointer;font:inherit;font-weight:700;padding:11px;border:0;background:var(--surface-2);color:var(--text)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.result{margin-top:20px;padding:20px;border-radius:16px;border:1px solid var(--border-strong);background:var(--accent-soft);text-align:center}
+.result .big{font-family:"JetBrains Mono",monospace;font-size:clamp(30px,7vw,46px);font-weight:700;color:var(--accent);line-height:1.1}
+.result .cat{font-weight:800;font-size:18px;margin-top:6px}
+.result .note{font-size:13px;color:var(--text-soft);margin-top:6px}
+.scale{display:flex;height:12px;border-radius:999px;overflow:hidden;margin:16px 0 6px;border:1px solid var(--border-strong)}
+.scale i{display:block}
+.scale-l{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);font-family:"JetBrains Mono",monospace}
+.goals{display:grid;gap:10px;margin-top:16px}
+.goal{display:flex;justify-content:space-between;padding:12px 14px;border:1px solid var(--border);border-radius:12px;background:var(--surface-2)}
+.goal b{font-family:"JetBrains Mono",monospace;color:var(--accent)}
+.cups{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:16px;font-size:26px}
+.hint{font-size:12px;color:var(--muted);margin-top:14px;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="app-head">
+    <span class="pill">Kesehatan · Harian</span>
+    <h1>Kalkulator <span class="accent">Sehat</span></h1>
+    <p>Hitung BMI, kebutuhan kalori harian, dan target minum air dari data tubuhmu.</p>
+  </div>
+
+  <div class="tabs">
+    <button class="tab" aria-selected="true" data-tab="bmi">BMI</button>
+    <button class="tab" aria-selected="false" data-tab="kalori">Kalori</button>
+    <button class="tab" aria-selected="false" data-tab="air">Air</button>
+  </div>
+
+  <!-- BMI -->
+  <div class="card panel on" id="bmi">
+    <div class="grid grid2">
+      <div><label>Berat badan (kg)</label><input type="number" id="b-w" value="65" step="any"></div>
+      <div><label>Tinggi badan (cm)</label><input type="number" id="b-h" value="170" step="any"></div>
+    </div>
+    <div class="result" id="b-res"></div>
+    <div class="scale">
+      <i style="flex:18.5;background:#5b9bd5"></i><i style="flex:6.5;background:var(--good)"></i><i style="flex:5;background:var(--warn)"></i><i style="flex:10;background:var(--crit)"></i>
+    </div>
+    <div class="scale-l"><span>Kurus</span><span>18.5</span><span>25</span><span>30</span><span>Obesitas</span></div>
+  </div>
+
+  <!-- KALORI -->
+  <div class="card panel" id="kalori">
+    <div class="grid grid2">
+      <div><label>Jenis kelamin</label>
+        <div class="seg" id="k-sex"><button data-v="m" aria-pressed="true">Pria</button><button data-v="f" aria-pressed="false">Wanita</button></div>
+      </div>
+      <div><label>Usia (tahun)</label><input type="number" id="k-age" value="25"></div>
+      <div><label>Berat (kg)</label><input type="number" id="k-w" value="65" step="any"></div>
+      <div><label>Tinggi (cm)</label><input type="number" id="k-h" value="170" step="any"></div>
+    </div>
+    <label style="margin-top:14px">Tingkat aktivitas</label>
+    <select id="k-act">
+      <option value="1.2">Jarang gerak (kerja duduk)</option>
+      <option value="1.375">Ringan (olahraga 1–3×/minggu)</option>
+      <option value="1.55" selected>Sedang (3–5×/minggu)</option>
+      <option value="1.725">Berat (6–7×/minggu)</option>
+      <option value="1.9">Sangat berat (fisik/atlet)</option>
+    </select>
+    <div class="result" id="k-res"></div>
+    <div class="goals" id="k-goals"></div>
+    <p class="hint">Rumus Mifflin-St Jeor. TDEE = kalori rumatan per hari.</p>
+  </div>
+
+  <!-- AIR -->
+  <div class="card panel" id="air">
+    <div class="grid grid2">
+      <div><label>Berat badan (kg)</label><input type="number" id="a-w" value="65" step="any"></div>
+      <div><label>Menit olahraga / hari</label><input type="number" id="a-ex" value="30" step="5"></div>
+    </div>
+    <div class="result" id="a-res"></div>
+    <div class="cups" id="a-cups"></div>
+    <p class="hint">Estimasi: ±33 ml per kg berat + 350 ml per 30 menit aktivitas. 1 gelas ≈ 250 ml.</p>
+  </div>
+</div>
+
+<script src="/assets/brand.js" data-app="sehat" defer></script>
+<script>
+(function(){
+  'use strict';
+  var $=function(s){return document.querySelector(s)};
+  document.querySelectorAll('.tab').forEach(function(t){t.addEventListener('click',function(){document.querySelectorAll('.tab').forEach(function(x){x.setAttribute('aria-selected','false')});t.setAttribute('aria-selected','true');document.querySelectorAll('.panel').forEach(function(p){p.classList.remove('on')});$('#'+t.dataset.tab).classList.add('on')})});
+  // BMI
+  function bmi(){
+    var w=parseFloat($('#b-w').value),h=parseFloat($('#b-h').value)/100;
+    if(!w||!h){$('#b-res').innerHTML='';return}
+    var v=w/(h*h),cat,col;
+    if(v<18.5){cat='Kurus';col='#5b9bd5'}else if(v<25){cat='Normal';col='var(--good)'}else if(v<30){cat='Berlebih';col='var(--warn)'}else{cat='Obesitas';col='var(--crit)'}
+    var ideal=(18.5*h*h).toFixed(1)+'–'+(24.9*h*h).toFixed(1);
+    $('#b-res').innerHTML='<div class="big">'+v.toFixed(1)+'</div><div class="cat" style="color:'+col+'">'+cat+'</div><div class="note">Berat ideal untuk tinggimu: '+ideal+' kg</div>';
+  }
+  ['b-w','b-h'].forEach(function(id){$('#'+id).addEventListener('input',bmi)});
+  // KALORI
+  var sex='m';
+  $('#k-sex').querySelectorAll('button').forEach(function(b){b.addEventListener('click',function(){sex=b.dataset.v;$('#k-sex').querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed','false')});b.setAttribute('aria-pressed','true');kal()})});
+  function kal(){
+    var w=parseFloat($('#k-w').value),h=parseFloat($('#k-h').value),a=parseFloat($('#k-age').value),act=parseFloat($('#k-act').value);
+    if(!w||!h||!a){$('#k-res').innerHTML='';$('#k-goals').innerHTML='';return}
+    var bmr=10*w+6.25*h-5*a+(sex==='m'?5:-161);
+    var tdee=bmr*act;
+    $('#k-res').innerHTML='<div class="big">'+Math.round(tdee)+'</div><div class="cat">kkal / hari</div><div class="note">BMR (istirahat): '+Math.round(bmr)+' kkal</div>';
+    $('#k-goals').innerHTML=
+      '<div class="goal"><span>🔻 Turun berat (−0,5 kg/mgg)</span><b>'+Math.round(tdee-500)+' kkal</b></div>'+
+      '<div class="goal"><span>⚖️ Jaga berat</span><b>'+Math.round(tdee)+' kkal</b></div>'+
+      '<div class="goal"><span>🔺 Naik berat (+0,5 kg/mgg)</span><b>'+Math.round(tdee+500)+' kkal</b></div>';
+  }
+  ['k-age','k-w','k-h','k-act'].forEach(function(id){$('#'+id).addEventListener('input',kal)});
+  // AIR
+  function air(){
+    var w=parseFloat($('#a-w').value),ex=parseFloat($('#a-ex').value)||0;
+    if(!w){$('#a-res').innerHTML='';$('#a-cups').innerHTML='';return}
+    var ml=w*33+Math.round(ex/30)*350;var cups=Math.round(ml/250);
+    $('#a-res').innerHTML='<div class="big">'+(ml/1000).toFixed(1)+' L</div><div class="cat">per hari</div><div class="note">≈ '+cups+' gelas (250 ml)</div>';
+    $('#a-cups').innerHTML=new Array(Math.min(cups,16)).fill('🥤').join('')+(cups>16?' +'+(cups-16):'');
+  }
+  ['a-w','a-ex'].forEach(function(id){$('#'+id).addEventListener('input',air)});
+  bmi();kal();air();
+})();
+</script>
+</body>
+</html>

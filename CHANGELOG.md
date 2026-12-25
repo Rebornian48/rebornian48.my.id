@@ -4,7 +4,22 @@ Format ikut [Keep a Changelog](https://keepachangelog.com/id/1.1.0/). Versi tanp
 
 ## [Unreleased]
 
-_Belum ada perubahan._
+### Added
+- **12 mini-app baru** (client-side, ikut design system waktukita: token `theme.css`, brand-bar `/assets/brand.js`, theme toggle `rebornian.theme`). Semua diproses di browser — aman untuk static hosting.
+  - `qr` — QR Studio: buat QR dari teks/URL/WiFi/vCard/email/telp (warna + koreksi error, export PNG/SVG) & baca balik dari gambar/kamera (qrcode-generator + jsQR via jsDelivr).
+  - `konverter` — konversi satuan (panjang, massa, suhu, luas, volume, kecepatan, waktu, data) + mata uang dengan kurs editable (offline, basis IDR).
+  - `zakat` — kalkulator zakat mal, penghasilan, emas/perak, perdagangan & fitrah (nisab 85g emas, kadar 2,5%, harga emas/beras editable).
+  - `devformat` — JSON pretty/minify/sort-key + validasi, encode/decode Base64 (unicode-safe) & URL, decoder JWT (header/payload + cek exp).
+  - `palette` — color builder: shade/tint, skema harmoni (komplementer/analog/triadik/split), generator gradient CSS, klik-salin.
+  - `pomodoro` — timer fokus dengan ring countdown, siklus fokus/istirahat (panjang tiap 4 sesi), auto-lanjut, bunyi WebAudio + Notification.
+  - `imgtool` — Image Tool: kompres, resize (lebar/tinggi maks) & konversi JPG/WEBP/PNG dengan slider kualitas + indikator hemat ukuran.
+  - `diff` — bandingkan dua teks via LCS: baris ditambah/dihapus, opsi abaikan spasi & kapital, tukar A↔B, statistik.
+  - `sehat` — BMI + berat ideal, kebutuhan kalori (BMR/TDEE Mifflin-St Jeor + target diet), target minum air harian.
+  - `habit` — habit tracker LocalStorage: centang harian, streak 🔥, rekap 7 hari, import/export JSON.
+  - `meme` — meme generator: unggah gambar, teks atas/bawah (wrap + outline), atur font & warna, unduh PNG.
+  - `ascii` — konverter gambar → ASCII art: atur lebar, set karakter, invert, salin / unduh .txt / PNG.
+- **landing**: 12 tile baru di tools grid (urut A–Z, `support` tetap terakhir) — total 28 tile.
+- **idea-jkt48-fantools.md**: catatan ide tools fan JKT48 (dibangun terpisah di repo lain, disimpan untuk referensi).
 
 ## 2026-08-19
 

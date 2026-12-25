@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Meme Generator — rebornian48</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/theme.css">
+<link rel="stylesheet" href="/assets/brand.css">
+<script>(function(){var s=localStorage.getItem('rebornian.theme');var d=matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',s||(d?'dark':'light'));})();</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(1200px 500px at 90% -10%,var(--bg-2),transparent 60%),radial-gradient(900px 400px at -10% 110%,var(--bg-2),transparent 60%),var(--bg);color:var(--text);min-height:100vh;line-height:1.5;-webkit-font-smoothing:antialiased;transition:background-color .5s ease,color .5s ease}
+.wrap{max-width:900px;margin:0 auto;padding:24px clamp(14px,3vw,28px) 56px}
+.app-head{text-align:center;margin:10px 0 20px}
+.app-head .pill{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border:1px solid var(--border-strong);background:var(--surface);border-radius:999px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;box-shadow:3px 3px 0 var(--border-strong)}
+.app-head h1{margin:16px 0 8px;font-size:clamp(28px,5vw,44px);line-height:1.08;letter-spacing:-.03em;font-weight:800}
+.app-head h1 .accent{color:var(--accent)}
+.app-head p{color:var(--text-soft);max-width:48ch;margin:0 auto;font-size:15px}
+.layout{display:grid;gap:18px}@media(min-width:760px){.layout{grid-template-columns:1fr 320px}}
+.stage{background:var(--surface);border:1px solid var(--border-strong);border-radius:18px;box-shadow:var(--pop);padding:16px;display:flex;align-items:center;justify-content:center;min-height:300px}
+.stage canvas{max-width:100%;height:auto;border-radius:8px}
+.stage .ph{text-align:center;color:var(--muted)}
+.stage .ph .ic{font-size:40px}
+.panel{background:var(--surface);border:1px solid var(--border-strong);border-radius:18px;box-shadow:var(--pop);padding:18px}
+label{display:block;font-size:12px;font-weight:700;margin:12px 0 5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+label:first-child{margin-top:0}
+input[type=text]{width:100%;font:inherit;padding:11px 12px;border:1px solid var(--border);border-radius:11px;background:var(--surface-2);color:var(--text);outline:none}
+input[type=text]:focus{border-color:var(--accent)}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.row{display:flex;gap:10px;align-items:center}
+.row>div{flex:1}
+input[type=color]{width:100%;height:40px;border:1px solid var(--border);border-radius:10px;padding:3px;background:var(--surface-2)}
+.btn{appearance:none;cursor:pointer;font:inherit;font-weight:700;padding:11px 14px;border:1px solid var(--border-strong);border-radius:11px;background:var(--surface);color:var(--text);box-shadow:2px 2px 0 var(--border-strong);width:100%;margin-top:8px}
+.btn.primary{background:var(--accent);color:var(--accent-ink)}
+.drop{border:2px dashed var(--border-strong);border-radius:12px;padding:16px;text-align:center;background:var(--surface-2);cursor:pointer;font-weight:700;font-size:13px}
+.drop:hover{background:var(--accent-soft)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="app-head">
+    <span class="pill">Kreatif · Meme</span>
+    <h1>Meme <span class="accent">Generator</span></h1>
+    <p>Unggah gambar, tambahkan teks atas &amp; bawah ala meme klasik, lalu unduh. Semua di browser.</p>
+  </div>
+
+  <div class="layout">
+    <div class="stage" id="stage">
+      <div class="ph" id="ph"><div class="ic">🖼️</div><p style="margin-top:8px;font-weight:700">Unggah gambar untuk mulai</p></div>
+      <canvas id="cv" style="display:none"></canvas>
+    </div>
+    <div class="panel">
+      <div class="drop" id="drop">📂 Pilih / jatuhkan gambar<input type="file" id="file" accept="image/*" hidden></div>
+      <label>Teks atas</label>
+      <input type="text" id="top" placeholder="TEKS ATAS">
+      <label>Teks bawah</label>
+      <input type="text" id="bottom" placeholder="TEKS BAWAH">
+      <label>Ukuran font: <span id="fsv" style="color:var(--accent);font-family:monospace">10%</span></label>
+      <input type="range" id="fs" min="4" max="20" value="10">
+      <label>Tebal garis luar: <span id="osv" style="color:var(--accent);font-family:monospace">6</span></label>
+      <input type="range" id="os" min="0" max="16" value="6">
+      <div class="row">
+        <div><label>Warna teks</label><input type="color" id="fc" value="#ffffff"></div>
+        <div><label>Warna garis</label><input type="color" id="sc" value="#000000"></div>
+      </div>
+      <button class="btn primary" id="dl">⬇ Unduh meme</button>
+    </div>
+  </div>
+</div>
+
+<script src="/assets/brand.js" data-app="meme" defer></script>
+<script>
+(function(){
+  'use strict';
+  var $=function(s){return document.querySelector(s)};
+  var img=new Image(),loaded=false;
+  function load(f){if(!f||!/^image\//.test(f.type))return;var url=URL.createObjectURL(f);img.onload=function(){loaded=true;$('#ph').style.display='none';$('#cv').style.display='block';draw()};img.src=url}
+  $('#drop').addEventListener('click',function(){$('#file').click()});
+  $('#file').addEventListener('change',function(){load(this.files[0])});
+  $('#drop').addEventListener('dragover',function(e){e.preventDefault();this.style.background='var(--accent-soft)'});
+  $('#drop').addEventListener('dragleave',function(){this.style.background=''});
+  $('#drop').addEventListener('drop',function(e){e.preventDefault();this.style.background='';load(e.dataTransfer.files[0])});
+  function wrap(ctx,text,maxW){
+    var words=text.split(' '),lines=[],line='';
+    for(var i=0;i<words.length;i++){var test=line?line+' '+words[i]:words[i];if(ctx.measureText(test).width>maxW&&line){lines.push(line);line=words[i]}else line=test}
+    if(line)lines.push(line);return lines;
+  }
+  function draw(){
+    if(!loaded)return;
+    var cv=$('#cv'),W=img.width,H=img.height;cv.width=W;cv.height=H;
+    var ctx=cv.getContext('2d');ctx.drawImage(img,0,0,W,H);
+    var fs=Math.round(H*(+$('#fs').value)/100);
+    ctx.font='800 '+fs+'px "Plus Jakarta Sans", Impact, sans-serif';
+    ctx.textAlign='center';ctx.lineJoin='round';
+    ctx.fillStyle=$('#fc').value;ctx.strokeStyle=$('#sc').value;ctx.lineWidth=+$('#os').value;
+    var maxW=W*0.92;
+    function put(text,pos){
+      if(!text)return;text=text.toUpperCase();
+      var lines=wrap(ctx,text,maxW);var lh=fs*1.1;
+      lines.forEach(function(l,i){
+        var y=pos==='top'?(fs+10+i*lh):(H-10-(lines.length-1-i)*lh);
+        if(+$('#os').value>0)ctx.strokeText(l,W/2,y);
+        ctx.fillText(l,W/2,y);
+      });
+    }
+    put($('#top').value,'top');put($('#bottom').value,'bottom');
+  }
+  ['top','bottom','fc','sc'].forEach(function(id){$('#'+id).addEventListener('input',draw)});
+  $('#fs').addEventListener('input',function(){$('#fsv').textContent=this.value+'%';draw()});
+  $('#os').addEventListener('input',function(){$('#osv').textContent=this.value;draw()});
+  $('#dl').addEventListener('click',function(){if(!loaded){alert('Unggah gambar dulu');return}var a=document.createElement('a');a.download='meme-rebornian48.png';a.href=$('#cv').toDataURL('image/png');a.click()});
+})();
+</script>
+</body>
+</html>

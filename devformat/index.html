@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DevFormat — rebornian48</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/theme.css">
+<link rel="stylesheet" href="/assets/brand.css">
+<script>(function(){var s=localStorage.getItem('rebornian.theme');var d=matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',s||(d?'dark':'light'));})();</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(1200px 500px at 90% -10%,var(--bg-2),transparent 60%),radial-gradient(900px 400px at -10% 110%,var(--bg-2),transparent 60%),var(--bg);color:var(--text);min-height:100vh;line-height:1.5;-webkit-font-smoothing:antialiased;transition:background-color .5s ease,color .5s ease}
+.wrap{max-width:940px;margin:0 auto;padding:24px clamp(14px,3vw,28px) 56px}
+.app-head{text-align:center;margin:10px 0 20px}
+.app-head .pill{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border:1px solid var(--border-strong);background:var(--surface);border-radius:999px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;box-shadow:3px 3px 0 var(--border-strong)}
+.app-head h1{margin:16px 0 8px;font-size:clamp(28px,5vw,44px);line-height:1.08;letter-spacing:-.03em;font-weight:800}
+.app-head h1 .accent{color:var(--accent)}
+.app-head p{color:var(--text-soft);max-width:52ch;margin:0 auto;font-size:15px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:18px}
+.tab{cursor:pointer;font:inherit;font-weight:700;font-size:13px;padding:8px 14px;border:1px solid var(--border-strong);border-radius:999px;background:var(--surface);color:var(--text);box-shadow:2px 2px 0 var(--border-strong)}
+.tab[aria-selected="true"]{background:var(--accent);color:var(--accent-ink)}
+.card{background:var(--surface);border:1px solid var(--border-strong);border-radius:20px;padding:20px;box-shadow:var(--pop)}
+.panel{display:none}.panel.on{display:block}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.btn{appearance:none;cursor:pointer;font:inherit;font-weight:700;font-size:13px;padding:9px 14px;border:1px solid var(--border-strong);border-radius:10px;background:var(--surface);color:var(--text);box-shadow:2px 2px 0 var(--border-strong);transition:transform .1s,box-shadow .1s}
+.btn:hover{transform:translate(-1px,-1px);box-shadow:3px 3px 0 var(--border-strong)}
+.btn:active{transform:translate(1px,1px);box-shadow:1px 1px 0 var(--border-strong)}
+.btn.primary{background:var(--accent);color:var(--accent-ink)}
+textarea{width:100%;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:13px;padding:14px;border:1px solid var(--border);border-radius:12px;background:var(--surface-2);color:var(--text);outline:none;resize:vertical;min-height:200px;line-height:1.55}
+textarea:focus{border-color:var(--accent)}
+.io{display:grid;gap:14px}@media(min-width:720px){.io{grid-template-columns:1fr 1fr}}
+.io label{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);display:block;margin-bottom:6px}
+.status{margin-top:10px;font-size:13px;font-weight:700;font-family:"JetBrains Mono",monospace}
+.ok{color:var(--good)}.bad{color:var(--crit)}
+.jwt-grid{display:grid;gap:14px}@media(min-width:720px){.jwt-grid{grid-template-columns:1fr 1fr}}
+.jwt-box h4{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:6px}
+pre{font-family:"JetBrains Mono",monospace;font-size:12.5px;background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:14px;overflow:auto;white-space:pre-wrap;word-break:break-word;min-height:120px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="app-head">
+    <span class="pill">Dev · Format &amp; Decode</span>
+    <h1>Dev<span class="accent">Format</span></h1>
+    <p>Rapikan JSON, encode/decode Base64 &amp; URL, dan bedah token JWT — semuanya di browser, tanpa kirim data ke server.</p>
+  </div>
+
+  <div class="tabs" role="tablist">
+    <button class="tab" aria-selected="true" data-tab="json">JSON</button>
+    <button class="tab" aria-selected="false" data-tab="b64">Base64</button>
+    <button class="tab" aria-selected="false" data-tab="url">URL</button>
+    <button class="tab" aria-selected="false" data-tab="jwt">JWT</button>
+  </div>
+
+  <!-- JSON -->
+  <div class="card panel on" id="json">
+    <div class="toolbar">
+      <button class="btn primary" id="j-pretty">Rapikan</button>
+      <button class="btn" id="j-min">Minify</button>
+      <button class="btn" id="j-sort">Urutkan key</button>
+      <button class="btn" id="j-copy">Salin output</button>
+      <button class="btn" id="j-clear">Bersihkan</button>
+    </div>
+    <div class="io">
+      <div><label>Input</label><textarea id="j-in" placeholder='{"halo":"dunia","angka":[3,1,2]}'></textarea></div>
+      <div><label>Output</label><textarea id="j-out" readonly></textarea></div>
+    </div>
+    <div class="status" id="j-status"></div>
+  </div>
+
+  <!-- BASE64 -->
+  <div class="card panel" id="b64">
+    <div class="toolbar">
+      <button class="btn primary" id="b-enc">Encode →</button>
+      <button class="btn" id="b-dec">← Decode</button>
+      <button class="btn" id="b-copy">Salin output</button>
+    </div>
+    <div class="io">
+      <div><label>Teks</label><textarea id="b-text" placeholder="Teks biasa"></textarea></div>
+      <div><label>Base64</label><textarea id="b-code" placeholder="VGVrcyBiaWFzYQ=="></textarea></div>
+    </div>
+    <div class="status" id="b-status"></div>
+  </div>
+
+  <!-- URL -->
+  <div class="card panel" id="url">
+    <div class="toolbar">
+      <button class="btn primary" id="u-enc">Encode →</button>
+      <button class="btn" id="u-dec">← Decode</button>
+      <button class="btn" id="u-copy">Salin output</button>
+    </div>
+    <div class="io">
+      <div><label>Teks</label><textarea id="u-text" placeholder="nama=budi&kota=jakarta pusat"></textarea></div>
+      <div><label>Encoded</label><textarea id="u-code" placeholder="nama%3Dbudi%26kota..."></textarea></div>
+    </div>
+    <div class="status" id="u-status"></div>
+  </div>
+
+  <!-- JWT -->
+  <div class="card panel" id="jwt">
+    <label style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);display:block;margin-bottom:6px">Token JWT</label>
+    <textarea id="jwt-in" placeholder="eyJhbGciOiJ..." style="min-height:110px"></textarea>
+    <div class="status" id="jwt-status" style="margin-bottom:14px"></div>
+    <div class="jwt-grid">
+      <div class="jwt-box"><h4>Header</h4><pre id="jwt-head"></pre></div>
+      <div class="jwt-box"><h4>Payload</h4><pre id="jwt-pay"></pre></div>
+    </div>
+    <p style="font-size:12px;color:var(--muted);margin-top:12px">Hanya men-decode (tidak memverifikasi signature). Jangan tempel token produksi/rahasia di tool publik.</p>
+  </div>
+</div>
+
+<script src="/assets/brand.js" data-app="devformat" defer></script>
+<script>
+(function(){
+  'use strict';
+  var $=function(s){return document.querySelector(s)};
+  document.querySelectorAll('.tab').forEach(function(t){t.addEventListener('click',function(){document.querySelectorAll('.tab').forEach(function(x){x.setAttribute('aria-selected','false')});t.setAttribute('aria-selected','true');document.querySelectorAll('.panel').forEach(function(p){p.classList.remove('on')});$('#'+t.dataset.tab).classList.add('on')})});
+  function copy(el,btn){navigator.clipboard.writeText(el.value||el.textContent||'').then(function(){var o=btn.textContent;btn.textContent='Tersalin ✓';setTimeout(function(){btn.textContent=o},1200)})}
+  // JSON
+  function jstat(msg,ok){$('#j-status').innerHTML='<span class="'+(ok?'ok':'bad')+'">'+msg+'</span>'}
+  function parseJ(){try{return[JSON.parse($('#j-in').value),null]}catch(e){return[null,e.message]}}
+  $('#j-pretty').addEventListener('click',function(){var r=parseJ();if(r[1]){jstat('✗ '+r[1],false);return}$('#j-out').value=JSON.stringify(r[0],null,2);jstat('✓ Valid JSON',true)});
+  $('#j-min').addEventListener('click',function(){var r=parseJ();if(r[1]){jstat('✗ '+r[1],false);return}$('#j-out').value=JSON.stringify(r[0]);jstat('✓ Minified',true)});
+  $('#j-sort').addEventListener('click',function(){var r=parseJ();if(r[1]){jstat('✗ '+r[1],false);return}$('#j-out').value=JSON.stringify(sortK(r[0]),null,2);jstat('✓ Key terurut',true)});
+  function sortK(o){if(Array.isArray(o))return o.map(sortK);if(o&&typeof o==='object'){var n={};Object.keys(o).sort().forEach(function(k){n[k]=sortK(o[k])});return n}return o}
+  $('#j-copy').addEventListener('click',function(){copy($('#j-out'),this)});
+  $('#j-clear').addEventListener('click',function(){$('#j-in').value='';$('#j-out').value='';jstat('',true)});
+  $('#j-in').addEventListener('input',function(){if(!this.value.trim()){jstat('',true);return}var r=parseJ();r[1]?jstat('✗ '+r[1],false):jstat('✓ Valid JSON',true)});
+  // Base64 (unicode safe)
+  function b64enc(s){return btoa(unescape(encodeURIComponent(s)))}
+  function b64dec(s){return decodeURIComponent(escape(atob(s.trim())))}
+  $('#b-enc').addEventListener('click',function(){try{$('#b-code').value=b64enc($('#b-text').value);$('#b-status').innerHTML='<span class="ok">✓ Encoded</span>'}catch(e){$('#b-status').innerHTML='<span class="bad">✗ gagal</span>'}});
+  $('#b-dec').addEventListener('click',function(){try{$('#b-text').value=b64dec($('#b-code').value);$('#b-status').innerHTML='<span class="ok">✓ Decoded</span>'}catch(e){$('#b-status').innerHTML='<span class="bad">✗ Base64 tidak valid</span>'}});
+  $('#b-copy').addEventListener('click',function(){copy($('#b-code'),this)});
+  // URL
+  $('#u-enc').addEventListener('click',function(){$('#u-code').value=encodeURIComponent($('#u-text').value);$('#u-status').innerHTML='<span class="ok">✓ Encoded</span>'});
+  $('#u-dec').addEventListener('click',function(){try{$('#u-text').value=decodeURIComponent($('#u-code').value);$('#u-status').innerHTML='<span class="ok">✓ Decoded</span>'}catch(e){$('#u-status').innerHTML='<span class="bad">✗ tidak valid</span>'}});
+  $('#u-copy').addEventListener('click',function(){copy($('#u-code'),this)});
+  // JWT
+  function b64urlDec(s){s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return decodeURIComponent(escape(atob(s)))}
+  $('#jwt-in').addEventListener('input',function(){
+    var p=this.value.trim().split('.');
+    if(this.value.trim()===''){$('#jwt-head').textContent='';$('#jwt-pay').textContent='';$('#jwt-status').innerHTML='';return}
+    if(p.length<2){$('#jwt-status').innerHTML='<span class="bad">✗ Format JWT harus header.payload.signature</span>';return}
+    try{
+      $('#jwt-head').textContent=JSON.stringify(JSON.parse(b64urlDec(p[0])),null,2);
+      var pay=JSON.parse(b64urlDec(p[1]));
+      $('#jwt-pay').textContent=JSON.stringify(pay,null,2);
+      var extra='';if(pay.exp){var d=new Date(pay.exp*1000);extra=' · exp '+d.toLocaleString('id-ID')+(d<new Date()?' (KEDALUWARSA)':'')}
+      $('#jwt-status').innerHTML='<span class="ok">✓ Ter-decode'+extra+'</span>';
+    }catch(e){$('#jwt-status').innerHTML='<span class="bad">✗ Gagal decode: '+e.message+'</span>'}
+  });
+})();
+</script>
+</body>
+</html>
