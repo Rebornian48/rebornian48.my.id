@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Rehat Sejenak</title>
 <link rel="stylesheet" href="/assets/brand.css">
-<script src="/assets/brand.js" data-app="rehat" defer></script>
+<script src="/assets/brand.js" data-app="rehat" data-theme-lock="dark" defer></script>
     <style>
         * {
             margin: 0;

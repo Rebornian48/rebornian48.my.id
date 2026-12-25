@@ -22,4 +22,7 @@ docs/
 *.log
 .env
 .env.*
+
+# codevault write-token secret (never commit)
+codevault/config.php
 "assets/json/" 

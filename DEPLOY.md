@@ -20,6 +20,33 @@ rebornian48/
 
 Nambah app baru: bikin folder di root, isi HTML/CSS/JS/PHP, commit, push. Otomatis live di `/nama-app/`.
 
+### ⚠️ CodeVault — wajib set token tulis
+
+`codevault/api.php` sekarang **fail-closed**: baca (GET) tetap publik, tapi tambah/edit/hapus snippet butuh token. Tanpa token, semua operasi tulis ditolak (503). Aktifkan salah satu:
+
+```bash
+# Opsi A — file config (paling gampang di shared hosting)
+cp codevault/config.sample.php codevault/config.php
+php -r "echo bin2hex(random_bytes(24));"   # salin hasilnya ke dalam config.php
+```
+
+Atau **Opsi B** — set environment variable `CODEVAULT_TOKEN` di panel Hostinger (prioritas di atas file).
+
+Lalu buka `/codevault/`, coba simpan snippet: browser akan minta token sekali, lalu disimpan di `localStorage`. `config.php` sudah masuk `.gitignore` dan diblokir dari akses web via `codevault/.htaccess` (bareng `snippets_data.json`).
+
+### Tailwind — tidak lagi pakai Play CDN
+
+Halaman yang dulu memuat `cdn.tailwindcss.com` (bukan untuk produksi) sekarang
+nge-link file CSS hasil build kecil: `<page>/tw.css` (mis. `islamic/tw-index.css`).
+File ini **ikut di-commit** dan langsung live — tidak perlu build saat deploy.
+Kalau Anda menambah/mengubah class Tailwind di salah satu halaman itu, rebuild dulu:
+
+```bash
+cd tools/tailwind && npm install && npm run build
+```
+
+Detail: lihat [`tools/tailwind/README.md`](tools/tailwind/README.md).
+
 **PHP support**: Hostinger shared hosting sudah include PHP 8. File `.php` di-execute otomatis. **Fatal error di include/require = page blank** — pastikan semua path exist sebelum push (lihat gotcha section di [README](README.md#php-miniapps--gotchas)).
 
 ---

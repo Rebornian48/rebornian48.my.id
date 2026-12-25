@@ -6,7 +6,7 @@
   <title>This Is Your Life — Kalkulator Usia</title>
 <link rel="stylesheet" href="/assets/brand.css">
 <script src="/assets/brand.js" data-app="agecalc" defer></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js" integrity="sha384-1H217gwSVyLSIfaLxHbE7dRb3v4mYCKbpQvzx0cegeju1MVsGrX5xXxAvs/HgeFs" crossorigin="anonymous"></script>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Mono:wght@300;400;500&family=Noto+Serif:ital@0;1&display=swap" rel="stylesheet" />
 
   <style>
@@ -425,7 +425,7 @@
     </div><!-- /result-section -->
 
     <footer class="site-footer">
-      <p>Dibuat dengan ♥ oleh <a href="https://rebornian48.my.id" target="_blank">Rebornian48</a></p>
+      <p>Dibuat dengan ♥ oleh <a href="https://rebornian48.my.id" target="_blank" rel="noopener noreferrer">Rebornian48</a></p>
     </footer>
 
   </div><!-- /main-wrap -->

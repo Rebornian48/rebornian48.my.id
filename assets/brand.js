@@ -8,19 +8,24 @@
 (function () {
   'use strict';
 
-  // 1. init theme from localStorage (before render if not already set)
+  // 1. read own script tag (app label + optional single-theme lock)
+  const selfScript = document.currentScript || document.querySelector('script[src*="brand.js"]');
+  const appLabel  = (selfScript && selfScript.dataset.app) || '';
+  // data-theme-lock="dark" (or "light") = this app only supports that theme,
+  // so pin it and hide the toggle instead of showing a control that does nothing.
+  const lockTheme = (selfScript && selfScript.dataset.themeLock) || '';
+
+  // 2. init theme
   const savedTheme = localStorage.getItem('rebornian.theme');
-  if (!document.documentElement.hasAttribute('data-theme')) {
+  if (lockTheme) {
+    document.documentElement.setAttribute('data-theme', lockTheme);
+  } else if (!document.documentElement.hasAttribute('data-theme')) {
     const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
     document.documentElement.setAttribute('data-theme', savedTheme || (prefersDark ? 'dark' : 'light'));
   } else if (savedTheme) {
     // sync from other tabs / apps if user already toggled elsewhere
     document.documentElement.setAttribute('data-theme', savedTheme);
   }
-
-  // 2. read app label from own script tag
-  const selfScript = document.currentScript || document.querySelector('script[src*="brand.js"]');
-  const appLabel = (selfScript && selfScript.dataset.app) || '';
 
   // 3. build brand bar
   const bar = document.createElement('nav');
@@ -35,6 +40,7 @@
     '</a>' +
     '<div class="r48-mid">rebornian48.my.id</div>' +
     '<div class="r48-actions">' +
+      (lockTheme ? '' :
       '<div class="r48-toggle" role="group" aria-label="Ganti tema">' +
         '<button type="button" data-r48-theme="light" aria-label="Terang" title="Terang">' +
           '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>' +
@@ -42,7 +48,7 @@
         '<button type="button" data-r48-theme="dark" aria-label="Gelap" title="Gelap">' +
           '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>' +
         '</button>' +
-      '</div>' +
+      '</div>') +
       '<a class="r48-back" href="/">' +
         '<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>' +
         'Tools' +
@@ -57,6 +63,7 @@
   }
 
   function wireToggle() {
+    if (lockTheme) return;              // single-theme app: nothing to wire
     const btns = bar.querySelectorAll('[data-r48-theme]');
     function syncPressed() {
       const cur = document.documentElement.getAttribute('data-theme') || 'light';

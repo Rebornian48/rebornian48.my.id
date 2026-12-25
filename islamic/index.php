@@ -5,44 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Al-Quran Digital — EQuran.id</title>
 <link rel="stylesheet" href="/assets/brand.css">
-<script src="/assets/brand.js" data-app="islamic" defer></script>
+<script src="/assets/brand.js" data-app="islamic" data-theme-lock="dark" defer></script>
 
 <!-- Tailwind CSS CDN -->
-<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="/islamic/tw-index.css">
 
 <!-- Google Fonts -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Amiri:wght@400;700&family=Lora:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
 
 <!-- jQuery CDN -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js" integrity="sha384-1H217gwSVyLSIfaLxHbE7dRb3v4mYCKbpQvzx0cegeju1MVsGrX5xXxAvs/HgeFs" crossorigin="anonymous"></script>
 
-<script>
-  tailwind.config = {
-    theme: {
-      extend: {
-        colors: {
-          bg:       '#07111e',
-          bg2:      '#0d1a2a',
-          bg3:      '#132135',
-          card:     '#0f1e30',
-          gold:     '#c8993e',
-          gold2:    '#e2b96a',
-          gold3:    '#f5d9a0',
-          emerald:  '#1b5e42',
-          emerald2: '#237a57',
-          muted:    '#8fa1b5',
-          dim:      '#4d6075',
-        },
-        fontFamily: {
-          cinzel: ['Cinzel', 'serif'],
-          amiri:  ['Amiri', 'serif'],
-          lora:   ['Lora', 'Georgia', 'serif'],
-        },
-      },
-    },
-  }
-</script>
 
 <style>
   body { background-color: #07111e; font-family: 'Lora', Georgia, serif; }
@@ -235,7 +209,7 @@
 
 <!-- Footer -->
 <footer class="relative z-10 text-center text-dim text-xs italic py-6 border-t border-white/5">
-  Data dari <a href="https://equran.id" target="_blank" class="text-gold hover:text-gold2 transition-colors">EQuran.id</a>
+  Data dari <a href="https://equran.id" target="_blank" rel="noopener noreferrer" class="text-gold hover:text-gold2 transition-colors">EQuran.id</a>
   &nbsp;·&nbsp; Al-Quran v2 · Doa &amp; Dzikir · Jadwal Shalat 2026
 </footer>
 

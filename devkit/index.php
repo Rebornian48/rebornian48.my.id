@@ -8,8 +8,8 @@
 <script src="/assets/brand.js" data-app="devkit" defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H" crossorigin="anonymous"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH" crossorigin="anonymous"></script>
 <style>
 :root {
   --bg: #070710;
@@ -531,7 +531,7 @@ body{font-family:'Manrope',sans-serif;background:var(--bg);color:var(--text);dis
         </div>
 
         <div style="margin-top:24px;padding-top:20px;border-top:1px solid var(--border);font-size:12px;color:var(--muted)">
-          Data dari <a href="https://genderize.io" target="_blank" style="color:var(--accent);text-decoration:none">genderize.io</a> — database jutaan nama global
+          Data dari <a href="https://genderize.io" target="_blank" rel="noopener noreferrer" style="color:var(--accent);text-decoration:none">genderize.io</a> — database jutaan nama global
         </div>
       </div>
     </div>
@@ -671,6 +671,9 @@ body{font-family:'Manrope',sans-serif;background:var(--bg);color:var(--text);dis
 </div><!-- end .main -->
 
 <script>
+// ── HTML escape (prevent injection when building markup from fetched/typed data) ──
+const escHtml = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
 // ── Router ────────────────────────────────────────
 const titles = {beranda:'Beranda',gender:'GenderSense',nik:'Cek NIK',tentang:'Tentang'};
 
@@ -758,7 +761,7 @@ function checkGender(){
 
         const conf = r.probability>=.95?'Sangat Tinggi':r.probability>=.80?'Tinggi':r.probability>=.60?'Sedang':'Rendah';
         document.getElementById('g-meta').innerHTML=`
-          <div class="meta-pill"><div class="mp-label">Nama</div><div class="mp-value">${r.name}</div></div>
+          <div class="meta-pill"><div class="mp-label">Nama</div><div class="mp-value">${escHtml(r.name)}</div></div>
           <div class="meta-pill"><div class="mp-label">Keyakinan</div><div class="mp-value">${conf}</div></div>
           <div class="meta-pill"><div class="mp-label">Sampel</div><div class="mp-value">${r.count?r.count.toLocaleString('id-ID'):'—'}</div></div>
         `;
@@ -870,7 +873,7 @@ function showNIKResult(r){
         <div style="width:36px;height:36px;background:rgba(255,77,77,.15);border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;color:#f87171;font-size:16px">✕</div>
         <div>
           <div style="font-weight:700;font-size:14px;color:#fca5a5;margin-bottom:4px">NIK Tidak Valid</div>
-          ${r.errors.map(e=>`<div style="font-size:13px;color:rgba(252,165,165,.7)">${e}</div>`).join('')}
+          ${r.errors.map(e=>`<div style="font-size:13px;color:rgba(252,165,165,.7)">${escHtml(e)}</div>`).join('')}
         </div>
       </div>`;
     return;
@@ -882,8 +885,8 @@ function showNIKResult(r){
       <div class="nik-data-card">
         <div class="nik-icon">${PROV_ICONS[label]||''}</div>
         <div>
-          <div class="nik-dl">${label}</div>
-          <div class="nik-dv" title="${value}">${value}</div>
+          <div class="nik-dl">${escHtml(label)}</div>
+          <div class="nik-dv" title="${escHtml(value)}">${escHtml(value)}</div>
         </div>
       </div>`;
   }

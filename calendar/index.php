@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Kalender Nusantara — Jawa · Cina · Hijriah</title>
 <link rel="stylesheet" href="/assets/brand.css">
-<script src="/assets/brand.js" data-app="calendar" defer></script>
+<script src="/assets/brand.js" data-app="calendar" data-theme-lock="dark" defer></script>
 
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<link rel="stylesheet" href="/calendar/tw-index.css">
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha384-1H217gwSVyLSIfaLxHbE7dRb3v4mYCKbpQvzx0cegeju1MVsGrX5xXxAvs/HgeFs" crossorigin="anonymous"></script>
 
   <!-- ============================================================
        KONVERSI SOLAR → LUNAR CINA (lunarInfo tabel 1900–2100)
@@ -84,13 +84,6 @@
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&family=Noto+Serif:ital,wght@0,400;0,600;1,400&family=Noto+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
 
-  <script>
-    tailwind.config={theme:{extend:{colors:{
-      batik:{50:'#f0faf5',100:'#d6f2e4',200:'#aae3c8',300:'#72ccab',400:'#3fb08b',500:'#1e9470',600:'#127558',700:'#0e5d46',800:'#0d4a38',900:'#0b3d2e'},
-      kraton:{50:'#fdf8ee',100:'#f9efd3',200:'#f2dba5',300:'#e9c06e',400:'#dfa040',500:'#d4852a',600:'#ba6720',700:'#994e1e',800:'#7c3f1e',900:'#66341c'},
-      parang:{dark:'#0a2818',mid:'#0f3d26',light:'#164d30'}
-    },fontFamily:{display:['"Cinzel Decorative"','serif'],serif:['"Noto Serif"','serif'],sans:['"Noto Sans"','sans-serif']}}}}
-  </script>
 
   <style>
     body{background-color:#0a2818;background-image:radial-gradient(ellipse at 20% 10%,rgba(30,148,112,.15) 0%,transparent 55%),radial-gradient(ellipse at 80% 90%,rgba(212,133,42,.10) 0%,transparent 50%);min-height:100vh;}

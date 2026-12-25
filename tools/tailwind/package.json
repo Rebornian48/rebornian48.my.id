@@ -1,0 +1,12 @@
+{
+  "name": "rebornian48-tailwind-build",
+  "private": true,
+  "type": "module",
+  "description": "Regenerates the per-page Tailwind CSS files (replaces the Tailwind Play CDN).",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "devDependencies": {
+    "tailwindcss": "^3.4.19"
+  }
+}

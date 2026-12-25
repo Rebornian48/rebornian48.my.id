@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Jadwal Imsakiyah Digital</title>
 <link rel="stylesheet" href="/assets/brand.css">
-<script src="/assets/brand.js" data-app="islamic·imsak" defer></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
-  <script src="https://cdn.tailwindcss.com"></script>
+<script src="/assets/brand.js" data-app="islamic·imsak" data-theme-lock="dark" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js" integrity="sha384-1H217gwSVyLSIfaLxHbE7dRb3v4mYCKbpQvzx0cegeju1MVsGrX5xXxAvs/HgeFs" crossorigin="anonymous"></script>
+<link rel="stylesheet" href="/islamic/tw-imsakiyah.css">
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Amiri:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
   <style>
     :root {
@@ -410,7 +410,7 @@
     <footer class="text-center mt-8 fade-in fade-in-delay-4">
       <div class="ornament-line-thin mb-4"></div>
       <p style="color:rgba(245,230,184,0.3);font-size:0.75rem;letter-spacing:0.1em;" class="uppercase">
-        Data oleh <a href="https://aladhan.com" target="_blank" style="color:var(--gold);text-decoration:none;">AlAdhan API</a> &nbsp;·&nbsp; Dibuat dengan ♥ untuk Umat Islam Dunia
+        Data oleh <a href="https://aladhan.com" target="_blank" rel="noopener noreferrer" style="color:var(--gold);text-decoration:none;">AlAdhan API</a> &nbsp;·&nbsp; Dibuat dengan ♥ untuk Umat Islam Dunia
       </p>
       <p class="arabic-text mt-2" style="color:rgba(201,168,76,0.4);font-size:1rem;">بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيم</p>
     </footer>
