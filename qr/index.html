@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QR Studio — rebornian48</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/theme.css">
+<link rel="stylesheet" href="/assets/brand.css">
+<script>(function(){var s=localStorage.getItem('rebornian.theme');var d=matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',s||(d?'dark':'light'));})();</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(1200px 500px at 90% -10%,var(--bg-2),transparent 60%),radial-gradient(900px 400px at -10% 110%,var(--bg-2),transparent 60%),var(--bg);color:var(--text);min-height:100vh;line-height:1.5;-webkit-font-smoothing:antialiased;transition:background-color .5s ease,color .5s ease}
+.wrap{max-width:860px;margin:0 auto;padding:24px clamp(14px,3vw,28px) 56px}
+.app-head{text-align:center;margin:10px 0 24px}
+.app-head .pill{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border:1px solid var(--border-strong);background:var(--surface);border-radius:999px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;box-shadow:3px 3px 0 var(--border-strong)}
+.app-head h1{margin:16px 0 8px;font-size:clamp(28px,5vw,44px);line-height:1.08;letter-spacing:-.03em;font-weight:800}
+.app-head h1 .accent{color:var(--accent)}
+.app-head p{color:var(--text-soft);max-width:48ch;margin:0 auto;font-size:15px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:22px}
+.tab{cursor:pointer;font:inherit;font-weight:700;font-size:13px;padding:9px 16px;border:1px solid var(--border-strong);border-radius:999px;background:var(--surface);color:var(--text);box-shadow:2px 2px 0 var(--border-strong)}
+.tab[aria-selected="true"]{background:var(--accent);color:var(--accent-ink)}
+.card{background:var(--surface);border:1px solid var(--border-strong);border-radius:20px;padding:22px;box-shadow:var(--pop)}
+.panel{display:none}.panel.on{display:block}
+label{display:block;font-size:13px;font-weight:700;margin:14px 0 6px;color:var(--text-soft)}
+label:first-child{margin-top:0}
+input,select,textarea{width:100%;font:inherit;padding:11px 13px;border:1px solid var(--border);border-radius:12px;background:var(--surface-2);color:var(--text);outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--accent)}
+textarea{resize:vertical;min-height:84px}
+.grid2{display:grid;gap:14px}@media(min-width:560px){.grid2{grid-template-columns:1fr 1fr}}
+.btn{appearance:none;cursor:pointer;font:inherit;font-weight:700;padding:11px 18px;border:1px solid var(--border-strong);border-radius:12px;background:var(--surface);color:var(--text);box-shadow:3px 3px 0 var(--border-strong);transition:transform .12s,box-shadow .12s}
+.btn:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--border-strong)}
+.btn:active{transform:translate(1px,1px);box-shadow:1px 1px 0 var(--border-strong)}
+.btn.primary{background:var(--accent);color:var(--accent-ink)}
+.btn.row{width:100%;margin-top:16px}
+.qrout{margin-top:20px;display:flex;flex-direction:column;align-items:center;gap:14px}
+.qrbox{background:#fff;padding:16px;border-radius:16px;border:1px solid var(--border-strong);box-shadow:3px 3px 0 var(--border-strong)}
+.qrbox canvas{display:block;image-rendering:pixelated;max-width:100%;height:auto}
+.btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.drop{border:2px dashed var(--border-strong);border-radius:16px;padding:28px;text-align:center;background:var(--surface-2);cursor:pointer;transition:background .15s}
+.drop:hover{background:var(--accent-soft)}
+.drop i,.drop .ic{font-size:30px;color:var(--accent)}
+.result{margin-top:16px;padding:14px;border-radius:12px;background:var(--surface-2);border:1px solid var(--border);word-break:break-all;font-family:"JetBrains Mono",monospace;font-size:13px}
+.result a{color:var(--accent)}
+.muted{color:var(--muted);font-size:13px}
+.hint{font-size:12px;color:var(--muted);margin-top:6px}
+video{width:100%;border-radius:12px;background:#000;max-height:320px;object-fit:cover}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="app-head">
+    <span class="pill">QR · Gratis · Tanpa Login</span>
+    <h1>QR <span class="accent">Studio</span></h1>
+    <p>Bikin QR code dari teks, URL, WiFi, atau kontak — lalu baca balik dari gambar atau kamera. Semua diproses di browser.</p>
+  </div>
+
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" aria-selected="true" data-tab="gen">Buat QR</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="read">Baca QR</button>
+  </div>
+
+  <!-- GENERATE -->
+  <div class="card panel on" id="gen">
+    <label for="qtype">Tipe konten</label>
+    <select id="qtype">
+      <option value="text">Teks / URL</option>
+      <option value="wifi">WiFi</option>
+      <option value="contact">Kontak (vCard)</option>
+      <option value="mail">Email</option>
+      <option value="tel">Telepon</option>
+    </select>
+
+    <div id="f-text">
+      <label for="qtext">Teks atau link</label>
+      <textarea id="qtext" placeholder="https://rebornian48.my.id">https://rebornian48.my.id</textarea>
+    </div>
+    <div id="f-wifi" style="display:none">
+      <div class="grid2">
+        <div><label>Nama WiFi (SSID)</label><input id="w-ssid" placeholder="RumahKita"></div>
+        <div><label>Enkripsi</label><select id="w-enc"><option value="WPA">WPA/WPA2</option><option value="WEP">WEP</option><option value="nopass">Tanpa sandi</option></select></div>
+      </div>
+      <label>Password</label><input id="w-pass" placeholder="••••••••">
+    </div>
+    <div id="f-contact" style="display:none">
+      <div class="grid2">
+        <div><label>Nama</label><input id="c-name" placeholder="Nama Lengkap"></div>
+        <div><label>Telepon</label><input id="c-tel" placeholder="+62…"></div>
+      </div>
+      <div class="grid2">
+        <div><label>Email</label><input id="c-mail" placeholder="nama@email.com"></div>
+        <div><label>Organisasi</label><input id="c-org" placeholder="(opsional)"></div>
+      </div>
+    </div>
+    <div id="f-mail" style="display:none">
+      <label>Email tujuan</label><input id="m-to" placeholder="nama@email.com">
+      <label>Subjek</label><input id="m-sub" placeholder="(opsional)">
+    </div>
+    <div id="f-tel" style="display:none">
+      <label>Nomor telepon</label><input id="t-num" placeholder="+62…">
+    </div>
+
+    <div class="grid2" style="margin-top:4px">
+      <div><label>Warna</label><input type="color" id="q-fg" value="#14213d" style="height:46px;padding:4px"></div>
+      <div><label>Koreksi error</label><select id="q-ec"><option value="M">M — Sedang (15%)</option><option value="L">L — Rendah (7%)</option><option value="Q">Q — Tinggi (25%)</option><option value="H">H — Maks (30%)</option></select></div>
+    </div>
+
+    <button class="btn primary row" id="q-make">Buat QR Code</button>
+
+    <div class="qrout" id="q-out" style="display:none">
+      <div class="qrbox"><canvas id="q-canvas"></canvas></div>
+      <div class="btns">
+        <button class="btn" id="q-png">⬇ PNG</button>
+        <button class="btn" id="q-svg">⬇ SVG</button>
+        <button class="btn" id="q-copy">Salin gambar</button>
+      </div>
+    </div>
+    <p class="hint" id="q-err" style="color:var(--crit)"></p>
+  </div>
+
+  <!-- READ -->
+  <div class="card panel" id="read">
+    <div class="drop" id="r-drop">
+      <div class="ic">🖼️</div>
+      <p style="font-weight:700;margin-top:8px">Klik atau jatuhkan gambar QR di sini</p>
+      <p class="muted">PNG · JPG · WEBP</p>
+      <input type="file" id="r-file" accept="image/*" hidden>
+    </div>
+    <div class="btns" style="margin-top:14px">
+      <button class="btn" id="r-cam">📷 Scan pakai kamera</button>
+      <button class="btn" id="r-stop" style="display:none">⏹ Stop kamera</button>
+    </div>
+    <video id="r-video" style="display:none;margin-top:14px" playsinline></video>
+    <div id="r-result"></div>
+  </div>
+</div>
+
+<script src="/assets/brand.js" data-app="qr" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+<script>
+(function(){
+  'use strict';
+  var $=function(s){return document.querySelector(s)};
+  // tabs
+  document.querySelectorAll('.tab').forEach(function(t){
+    t.addEventListener('click',function(){
+      document.querySelectorAll('.tab').forEach(function(x){x.setAttribute('aria-selected','false')});
+      t.setAttribute('aria-selected','true');
+      document.querySelectorAll('.panel').forEach(function(p){p.classList.remove('on')});
+      $('#'+t.dataset.tab).classList.add('on');
+    });
+  });
+  // type switch
+  var fields={text:'#f-text',wifi:'#f-wifi',contact:'#f-contact',mail:'#f-mail',tel:'#f-tel'};
+  $('#qtype').addEventListener('change',function(){
+    for(var k in fields){$(fields[k]).style.display='none'}
+    $(fields[this.value]).style.display='';
+  });
+  function esc(s){return String(s||'').replace(/([\\;,:"])/g,'\\$1')}
+  function buildPayload(){
+    var t=$('#qtype').value;
+    if(t==='text')return $('#qtext').value.trim();
+    if(t==='wifi'){var e=$('#w-enc').value;return 'WIFI:T:'+e+';S:'+esc($('#w-ssid').value)+';P:'+(e==='nopass'?'':esc($('#w-pass').value))+';;'}
+    if(t==='contact'){return 'BEGIN:VCARD\nVERSION:3.0\nN:'+$('#c-name').value+'\nFN:'+$('#c-name').value+'\nTEL:'+$('#c-tel').value+'\nEMAIL:'+$('#c-mail').value+'\nORG:'+$('#c-org').value+'\nEND:VCARD'}
+    if(t==='mail'){return 'mailto:'+$('#m-to').value+($('#m-sub').value?('?subject='+encodeURIComponent($('#m-sub').value)):'')}
+    if(t==='tel'){return 'tel:'+$('#t-num').value}
+    return '';
+  }
+  var lastModel=null;
+  function draw(){
+    $('#q-err').textContent='';
+    var data=buildPayload();
+    if(!data){$('#q-err').textContent='Isi dulu kontennya.';$('#q-out').style.display='none';return}
+    if(typeof qrcode==='undefined'){$('#q-err').textContent='Library QR gagal dimuat. Cek koneksi lalu refresh.';return}
+    var qr=qrcode(0,$('#q-ec').value);
+    try{qr.addData(data);qr.make();}catch(e){$('#q-err').textContent='Teks terlalu panjang untuk QR.';$('#q-out').style.display='none';return}
+    lastModel=qr;
+    var n=qr.getModuleCount(),cell=8,quiet=4,size=(n+quiet*2)*cell;
+    var cv=$('#q-canvas');cv.width=size;cv.height=size;
+    var ctx=cv.getContext('2d');
+    ctx.fillStyle='#ffffff';ctx.fillRect(0,0,size,size);
+    ctx.fillStyle=$('#q-fg').value;
+    for(var r=0;r<n;r++)for(var c=0;c<n;c++)if(qr.isDark(r,c))ctx.fillRect((c+quiet)*cell,(r+quiet)*cell,cell,cell);
+    $('#q-out').style.display='flex';
+  }
+  $('#q-make').addEventListener('click',draw);
+  $('#q-png').addEventListener('click',function(){var a=document.createElement('a');a.download='qr-rebornian48.png';a.href=$('#q-canvas').toDataURL('image/png');a.click()});
+  $('#q-svg').addEventListener('click',function(){
+    if(!lastModel)return;var n=lastModel.getModuleCount(),q=4,s=n+q*2,fg=$('#q-fg').value;
+    var p='';for(var r=0;r<n;r++)for(var c=0;c<n;c++)if(lastModel.isDark(r,c))p+='M'+(c+q)+' '+(r+q)+'h1v1h-1z';
+    var svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+s+' '+s+'" shape-rendering="crispEdges"><rect width="'+s+'" height="'+s+'" fill="#fff"/><path fill="'+fg+'" d="'+p+'"/></svg>';
+    var a=document.createElement('a');a.download='qr-rebornian48.svg';a.href='data:image/svg+xml,'+encodeURIComponent(svg);a.click();
+  });
+  $('#q-copy').addEventListener('click',function(){
+    $('#q-canvas').toBlob(function(b){
+      if(navigator.clipboard&&window.ClipboardItem){navigator.clipboard.write([new ClipboardItem({'image/png':b})]).then(function(){$('#q-copy').textContent='Tersalin ✓';setTimeout(function(){$('#q-copy').textContent='Salin gambar'},1400)}).catch(function(){$('#q-copy').textContent='Gagal salin'})}
+      else{$('#q-copy').textContent='Browser tak dukung'}
+    });
+  });
+  draw();
+
+  // READER
+  function decodeImageData(img){
+    var cv=document.createElement('canvas'),m=Math.min(1000,Math.max(img.width,img.height)),sc=m/Math.max(img.width,img.height);
+    cv.width=img.width*sc;cv.height=img.height*sc;
+    var ctx=cv.getContext('2d');ctx.drawImage(img,0,0,cv.width,cv.height);
+    var id=ctx.getImageData(0,0,cv.width,cv.height);
+    return (typeof jsQR!=='undefined')?jsQR(id.data,id.width,id.height):null;
+  }
+  function showResult(code){
+    var el=$('#r-result');
+    if(!code){el.innerHTML='<div class="result" style="color:var(--crit)">Tidak ada QR terdeteksi di gambar.</div>';return}
+    var v=code.data,link='';
+    if(/^https?:\/\//i.test(v))link='<div style="margin-top:8px"><a href="'+v.replace(/"/g,'')+'" target="_blank" rel="noopener">Buka link ↗</a></div>';
+    el.innerHTML='<div class="result">'+v.replace(/</g,'&lt;')+link+'</div><button class="btn" id="r-copy" style="margin-top:10px">Salin teks</button>';
+    $('#r-copy').addEventListener('click',function(){navigator.clipboard.writeText(v);this.textContent='Tersalin ✓'});
+  }
+  function handleFile(f){
+    if(!f)return;var img=new Image();img.onload=function(){showResult(decodeImageData(img))};img.src=URL.createObjectURL(f);
+  }
+  $('#r-drop').addEventListener('click',function(){$('#r-file').click()});
+  $('#r-file').addEventListener('change',function(){handleFile(this.files[0])});
+  $('#r-drop').addEventListener('dragover',function(e){e.preventDefault();this.style.background='var(--accent-soft)'});
+  $('#r-drop').addEventListener('dragleave',function(){this.style.background=''});
+  $('#r-drop').addEventListener('drop',function(e){e.preventDefault();this.style.background='';handleFile(e.dataTransfer.files[0])});
+  // camera
+  var stream=null,raf=null;
+  $('#r-cam').addEventListener('click',function(){
+    if(!navigator.mediaDevices){$('#r-result').innerHTML='<div class="result" style="color:var(--crit)">Kamera tidak tersedia di browser ini.</div>';return}
+    navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}}).then(function(s){
+      stream=s;var v=$('#r-video');v.srcObject=s;v.style.display='block';v.play();
+      $('#r-cam').style.display='none';$('#r-stop').style.display='';
+      var cv=document.createElement('canvas');
+      (function tick(){
+        if(v.readyState===v.HAVE_ENOUGH_DATA){cv.width=v.videoWidth;cv.height=v.videoHeight;var ctx=cv.getContext('2d');ctx.drawImage(v,0,0,cv.width,cv.height);var id=ctx.getImageData(0,0,cv.width,cv.height);var code=(typeof jsQR!=='undefined')?jsQR(id.data,id.width,id.height):null;if(code){showResult(code);stopCam();return}}
+        raf=requestAnimationFrame(tick);
+      })();
+    }).catch(function(){$('#r-result').innerHTML='<div class="result" style="color:var(--crit)">Izin kamera ditolak.</div>'});
+  });
+  function stopCam(){if(raf)cancelAnimationFrame(raf);if(stream){stream.getTracks().forEach(function(t){t.stop()})}$('#r-video').style.display='none';$('#r-cam').style.display='';$('#r-stop').style.display='none'}
+  $('#r-stop').addEventListener('click',stopCam);
+})();
+</script>
+</body>
+</html>

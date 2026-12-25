@@ -36,6 +36,18 @@ Monorepo static site untuk `rebornian48.my.id` di Hostinger shared hosting.
 ├── music-instruments/index.php  # 5 virtual instrument
 ├── randomizer/index.php     # 10-in-1 game/tools suite
 ├── tuang-sadayana/index.php # widget rehat sejenak (cangkir teh)
+├── qr/                      # QR generator + reader (teks/URL/WiFi/vCard)
+├── konverter/               # konverter satuan + mata uang (offline)
+├── zakat/                   # kalkulator zakat (mal/penghasilan/emas/dagang/fitrah)
+├── devformat/               # JSON · Base64 · URL · JWT decoder
+├── palette/                 # color palette + gradient builder
+├── pomodoro/                # focus timer Pomodoro
+├── imgtool/                 # kompres/resize/konversi gambar
+├── diff/                    # bandingkan dua teks (LCS)
+├── sehat/                   # BMI · kalori (TDEE) · kebutuhan air
+├── habit/                   # habit tracker (LocalStorage)
+├── meme/                    # meme generator (canvas)
+├── ascii/                   # gambar → ASCII art
 ├── DEPLOY.md                # panduan deploy Hostinger
 ├── CHANGELOG.md             # riwayat rilis
 └── .gitignore
@@ -105,6 +117,18 @@ Isi `theme.css`: variabel CSS `--bg`, `--bg-2`, `--surface`, `--surface-2`, `--t
 | music-instruments | `/music-instruments/` | Musik | Virtual instrument — piano, guitar, drum, violin, trumpet |
 | randomizer | `/randomizer/` | Game | 10-in-1 suite — Coin Flip, Dice, Random Number, Password Gen, Draw Cards, Seat Picker, dll |
 | tuang-sadayana | `/tuang-sadayana/` | Rehat | Widget rehat sejenak — cangkir teh + quote |
+| qr | `/qr/` | Utility | QR Studio — generate QR (teks/URL/WiFi/vCard, PNG/SVG) + reader dari gambar/kamera |
+| konverter | `/konverter/` | Konverter | Satuan (panjang, massa, suhu, luas, volume, kecepatan, data) + mata uang kurs editable |
+| zakat | `/zakat/` | Islami | Kalkulator zakat mal, penghasilan, emas/perak, perdagangan, fitrah (nisab 85g emas) |
+| devformat | `/devformat/` | Dev | JSON format/minify/validate · Base64 · URL · JWT decoder — client-side |
+| palette | `/palette/` | Kreatif | Color builder — shade/tint, harmoni, generator gradient CSS |
+| pomodoro | `/pomodoro/` | Fokus | Timer Pomodoro — ring countdown, siklus fokus/istirahat, bunyi + notifikasi |
+| imgtool | `/imgtool/` | Gambar | Kompres/resize/konversi gambar JPG/WEBP/PNG — tanpa upload |
+| diff | `/diff/` | Dev | Bandingkan dua teks (LCS) — baris ditambah/dihapus, abaikan spasi/kapital |
+| sehat | `/sehat/` | Kesehatan | BMI + berat ideal · kalori TDEE (Mifflin-St Jeor) · kebutuhan air |
+| habit | `/habit/` | Produktivitas | Habit tracker — centang harian, streak, rekap 7 hari, import/export |
+| meme | `/meme/` | Kreatif | Meme generator — teks atas/bawah ala klasik, atur font/outline, unduh PNG |
+| ascii | `/ascii/` | Kreatif | Gambar → ASCII art — atur lebar/karakter/invert, salin / unduh .txt / PNG |
 
 ## Dev lokal
 

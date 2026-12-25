@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Image Tool — rebornian48</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/theme.css">
+<link rel="stylesheet" href="/assets/brand.css">
+<script>(function(){var s=localStorage.getItem('rebornian.theme');var d=matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',s||(d?'dark':'light'));})();</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(1200px 500px at 90% -10%,var(--bg-2),transparent 60%),radial-gradient(900px 400px at -10% 110%,var(--bg-2),transparent 60%),var(--bg);color:var(--text);min-height:100vh;line-height:1.5;-webkit-font-smoothing:antialiased;transition:background-color .5s ease,color .5s ease}
+.wrap{max-width:820px;margin:0 auto;padding:24px clamp(14px,3vw,28px) 56px}
+.app-head{text-align:center;margin:10px 0 20px}
+.app-head .pill{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border:1px solid var(--border-strong);background:var(--surface);border-radius:999px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;box-shadow:3px 3px 0 var(--border-strong)}
+.app-head h1{margin:16px 0 8px;font-size:clamp(28px,5vw,44px);line-height:1.08;letter-spacing:-.03em;font-weight:800}
+.app-head h1 .accent{color:var(--accent)}
+.app-head p{color:var(--text-soft);max-width:48ch;margin:0 auto;font-size:15px}
+.card{background:var(--surface);border:1px solid var(--border-strong);border-radius:20px;padding:22px;box-shadow:var(--pop)}
+.drop{border:2px dashed var(--border-strong);border-radius:16px;padding:34px;text-align:center;background:var(--surface-2);cursor:pointer;transition:background .15s}
+.drop:hover{background:var(--accent-soft)}
+.drop .ic{font-size:34px}
+.controls{display:none;margin-top:20px}
+.controls.on{display:block}
+label{display:block;font-size:13px;font-weight:700;margin-bottom:6px;color:var(--text-soft)}
+.grid{display:grid;gap:16px}@media(min-width:560px){.grid{grid-template-columns:1fr 1fr}}
+input[type=range]{width:100%;accent-color:var(--accent)}
+select,input[type=number]{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--border);border-radius:11px;background:var(--surface-2);color:var(--text)}
+.preview{margin-top:18px;display:grid;gap:16px}@media(min-width:560px){.preview{grid-template-columns:1fr 1fr}}
+.pv{border:1px solid var(--border);border-radius:14px;padding:12px;text-align:center;background:var(--surface-2)}
+.pv img{max-width:100%;max-height:220px;border-radius:8px}
+.pv .label{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700;margin-bottom:8px}
+.pv .size{font-family:"JetBrains Mono",monospace;font-weight:600;margin-top:8px;font-size:13px}
+.save{color:var(--good);font-weight:700}
+.btn{appearance:none;cursor:pointer;font:inherit;font-weight:800;padding:13px 22px;border:1px solid var(--border-strong);border-radius:13px;background:var(--accent);color:var(--accent-ink);box-shadow:3px 3px 0 var(--border-strong);transition:transform .1s,box-shadow .1s;width:100%;margin-top:18px}
+.btn:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--border-strong)}
+.qval{font-family:"JetBrains Mono",monospace;font-weight:600;color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="app-head">
+    <span class="pill">Gambar · Kompres &amp; Konversi</span>
+    <h1>Image <span class="accent">Tool</span></h1>
+    <p>Kompres, perkecil, dan ubah format gambar (JPG/PNG/WEBP) langsung di browser. Tidak ada upload ke server.</p>
+  </div>
+
+  <div class="card">
+    <div class="drop" id="drop">
+      <div class="ic">🖼️</div>
+      <p style="font-weight:700;margin-top:8px">Klik atau jatuhkan gambar</p>
+      <p style="color:var(--muted)">JPG · PNG · WEBP · GIF</p>
+      <input type="file" id="file" accept="image/*" hidden>
+    </div>
+
+    <div class="controls" id="controls">
+      <div class="grid">
+        <div>
+          <label>Kualitas: <span class="qval" id="qv">80%</span></label>
+          <input type="range" id="quality" min="10" max="100" value="80">
+        </div>
+        <div>
+          <label>Format output</label>
+          <select id="format"><option value="image/jpeg">JPG</option><option value="image/webp">WEBP</option><option value="image/png">PNG</option></select>
+        </div>
+        <div>
+          <label>Lebar maks (px, 0 = asli)</label>
+          <input type="number" id="maxw" value="0" min="0" step="10">
+        </div>
+        <div>
+          <label>Tinggi maks (px, 0 = asli)</label>
+          <input type="number" id="maxh" value="0" min="0" step="10">
+        </div>
+      </div>
+
+      <div class="preview">
+        <div class="pv"><div class="label">Asli</div><img id="pv-src"><div class="size" id="sz-src"></div></div>
+        <div class="pv"><div class="label">Hasil</div><img id="pv-out"><div class="size" id="sz-out"></div></div>
+      </div>
+
+      <button class="btn" id="download">⬇ Unduh hasil</button>
+    </div>
+  </div>
+</div>
+
+<script src="/assets/brand.js" data-app="imgtool" defer></script>
+<script>
+(function(){
+  'use strict';
+  var $=function(s){return document.querySelector(s)};
+  var img=new Image(),srcSize=0,outBlob=null,srcName='gambar';
+  function human(b){if(b<1024)return b+' B';if(b<1048576)return (b/1024).toFixed(1)+' KB';return (b/1048576).toFixed(2)+' MB'}
+  function load(f){if(!f||!/^image\//.test(f.type))return;srcSize=f.size;srcName=(f.name||'gambar').replace(/\.[^.]+$/,'');var url=URL.createObjectURL(f);img.onload=function(){$('#pv-src').src=url;$('#sz-src').textContent=img.width+'×'+img.height+' · '+human(srcSize);$('#controls').classList.add('on');process()};img.src=url}
+  $('#drop').addEventListener('click',function(){$('#file').click()});
+  $('#file').addEventListener('change',function(){load(this.files[0])});
+  $('#drop').addEventListener('dragover',function(e){e.preventDefault();this.style.background='var(--accent-soft)'});
+  $('#drop').addEventListener('dragleave',function(){this.style.background=''});
+  $('#drop').addEventListener('drop',function(e){e.preventDefault();this.style.background='';load(e.dataTransfer.files[0])});
+  function process(){
+    if(!img.width)return;
+    var w=img.width,h=img.height,mw=+$('#maxw').value||0,mh=+$('#maxh').value||0;
+    var sc=1;if(mw&&w>mw)sc=Math.min(sc,mw/w);if(mh&&h>mh)sc=Math.min(sc,mh/h);
+    w=Math.round(w*sc);h=Math.round(h*sc);
+    var cv=document.createElement('canvas');cv.width=w;cv.height=h;var ctx=cv.getContext('2d');
+    if($('#format').value==='image/jpeg'){ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h)}
+    ctx.drawImage(img,0,0,w,h);
+    var fmt=$('#format').value,q=(+$('#quality').value)/100;
+    cv.toBlob(function(b){if(!b)return;outBlob=b;$('#pv-out').src=URL.createObjectURL(b);var pct=srcSize?Math.round((1-b.size/srcSize)*100):0;$('#sz-out').innerHTML=w+'×'+h+' · '+human(b.size)+(pct>0?' <span class="save">(−'+pct+'%)</span>':'');},fmt,fmt==='image/png'?undefined:q);
+  }
+  $('#quality').addEventListener('input',function(){$('#qv').textContent=this.value+'%';process()});
+  ['format','maxw','maxh'].forEach(function(id){$('#'+id).addEventListener('input',process)});
+  $('#download').addEventListener('click',function(){if(!outBlob)return;var ext=$('#format').value.split('/')[1].replace('jpeg','jpg');var a=document.createElement('a');a.download=srcName+'-rebornian48.'+ext;a.href=URL.createObjectURL(outBlob);a.click()});
+})();
+</script>
+</body>
+</html>

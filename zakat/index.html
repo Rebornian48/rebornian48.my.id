@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kalkulator Zakat — rebornian48</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/theme.css">
+<link rel="stylesheet" href="/assets/brand.css">
+<script>(function(){var s=localStorage.getItem('rebornian.theme');var d=matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',s||(d?'dark':'light'));})();</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(1200px 500px at 90% -10%,var(--bg-2),transparent 60%),radial-gradient(900px 400px at -10% 110%,var(--bg-2),transparent 60%),var(--bg);color:var(--text);min-height:100vh;line-height:1.5;-webkit-font-smoothing:antialiased;transition:background-color .5s ease,color .5s ease}
+.wrap{max-width:720px;margin:0 auto;padding:24px clamp(14px,3vw,28px) 56px}
+.app-head{text-align:center;margin:10px 0 22px}
+.app-head .pill{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border:1px solid var(--border-strong);background:var(--surface);border-radius:999px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;box-shadow:3px 3px 0 var(--border-strong)}
+.app-head h1{margin:16px 0 8px;font-size:clamp(28px,5vw,44px);line-height:1.08;letter-spacing:-.03em;font-weight:800}
+.app-head h1 .accent{color:var(--accent)}
+.app-head p{color:var(--text-soft);max-width:48ch;margin:0 auto;font-size:15px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:18px}
+.tab{cursor:pointer;font:inherit;font-weight:700;font-size:13px;padding:8px 14px;border:1px solid var(--border-strong);border-radius:999px;background:var(--surface);color:var(--text);box-shadow:2px 2px 0 var(--border-strong)}
+.tab[aria-selected="true"]{background:var(--accent);color:var(--accent-ink)}
+.card{background:var(--surface);border:1px solid var(--border-strong);border-radius:20px;padding:22px;box-shadow:var(--pop)}
+.setup{background:var(--surface-2);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:18px;display:grid;gap:12px}
+@media(min-width:520px){.setup{grid-template-columns:1fr 1fr}}
+label{display:block;font-size:13px;font-weight:700;margin-bottom:6px;color:var(--text-soft)}
+input{width:100%;font:inherit;padding:11px 13px;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:var(--text);outline:none}
+input:focus{border-color:var(--accent)}
+.panel{display:none}.panel.on{display:block}
+.fieldrow{margin-bottom:12px}
+.result{margin-top:18px;padding:18px;border-radius:14px;border:1px solid var(--border-strong);background:var(--accent-soft)}
+.result .amt{font-family:"JetBrains Mono",monospace;font-size:clamp(22px,5vw,32px);font-weight:600;color:var(--accent)}
+.result .note{font-size:13px;color:var(--text-soft);margin-top:6px}
+.wajib{color:var(--good);font-weight:700}.belum{color:var(--warn);font-weight:700}
+.hint{font-size:12px;color:var(--muted);margin-top:14px;line-height:1.55}
+.subtitle{font-weight:800;font-size:18px;margin-bottom:4px}
+.desc{font-size:13px;color:var(--text-soft);margin-bottom:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="app-head">
+    <span class="pill">Islami · Zakat</span>
+    <h1>Kalkulator <span class="accent">Zakat</span></h1>
+    <p>Hitung zakat mal, penghasilan, emas/perak, perdagangan, dan fitrah berdasarkan nisab emas.</p>
+  </div>
+
+  <div class="setup">
+    <div><label>Harga emas / gram (Rp)</label><input type="number" id="gold" value="1350000" step="any"></div>
+    <div><label>Harga beras / kg (Rp)</label><input type="number" id="rice" value="15000" step="any"></div>
+  </div>
+
+  <div class="tabs" id="tabs"></div>
+
+  <div class="card">
+    <!-- MAL -->
+    <div class="panel on" id="mal">
+      <div class="subtitle">Zakat Mal (Harta Simpanan)</div>
+      <div class="desc">Tabungan, uang tunai, emas, dan investasi yang mengendap ≥ 1 tahun (haul). Nisab = 85 gram emas, kadar 2,5%.</div>
+      <div class="fieldrow"><label>Total uang &amp; tabungan (Rp)</label><input type="number" class="z" data-g="mal" value="0" step="any"></div>
+      <div class="fieldrow"><label>Nilai emas, perak, logam mulia (Rp)</label><input type="number" class="z" data-g="mal" value="0" step="any"></div>
+      <div class="fieldrow"><label>Nilai investasi / surat berharga (Rp)</label><input type="number" class="z" data-g="mal" value="0" step="any"></div>
+      <div class="fieldrow"><label>Hutang jatuh tempo (Rp)</label><input type="number" class="z neg" data-g="mal" value="0" step="any"></div>
+    </div>
+    <!-- PENGHASILAN -->
+    <div class="panel" id="income">
+      <div class="subtitle">Zakat Penghasilan (Profesi)</div>
+      <div class="desc">Gaji &amp; pendapatan rutin. Nisab setahun = 85 gram emas. Kadar 2,5% dari penghasilan (boleh dibayar bulanan).</div>
+      <div class="fieldrow"><label>Penghasilan per bulan (Rp)</label><input type="number" id="inc-month" value="0" step="any"></div>
+      <div class="fieldrow"><label>Penghasilan lain / bonus per bulan (Rp)</label><input type="number" id="inc-extra" value="0" step="any"></div>
+      <div class="fieldrow"><label>Kebutuhan pokok per bulan (opsional, Rp)</label><input type="number" id="inc-need" value="0" step="any"></div>
+    </div>
+    <!-- EMAS -->
+    <div class="panel" id="goldz">
+      <div class="subtitle">Zakat Emas &amp; Perak</div>
+      <div class="desc">Simpanan emas ≥ 85 gram atau perak ≥ 595 gram, dimiliki ≥ 1 tahun. Kadar 2,5%.</div>
+      <div class="fieldrow"><label>Berat emas (gram)</label><input type="number" id="g-gold" value="0" step="any"></div>
+      <div class="fieldrow"><label>Berat perak (gram)</label><input type="number" id="g-silver" value="0" step="any"></div>
+      <div class="fieldrow"><label>Harga perak / gram (Rp)</label><input type="number" id="g-sprice" value="15000" step="any"></div>
+    </div>
+    <!-- DAGANG -->
+    <div class="panel" id="trade">
+      <div class="subtitle">Zakat Perdagangan</div>
+      <div class="desc">Aset usaha: modal + stok + laba + piutang lancar, dikurangi hutang. Nisab 85 gram emas, kadar 2,5%.</div>
+      <div class="fieldrow"><label>Modal &amp; nilai stok barang (Rp)</label><input type="number" class="z" data-g="trade" value="0" step="any"></div>
+      <div class="fieldrow"><label>Laba bersih (Rp)</label><input type="number" class="z" data-g="trade" value="0" step="any"></div>
+      <div class="fieldrow"><label>Piutang lancar (Rp)</label><input type="number" class="z" data-g="trade" value="0" step="any"></div>
+      <div class="fieldrow"><label>Hutang usaha (Rp)</label><input type="number" class="z neg" data-g="trade" value="0" step="any"></div>
+    </div>
+    <!-- FITRAH -->
+    <div class="panel" id="fitrah">
+      <div class="subtitle">Zakat Fitrah</div>
+      <div class="desc">Wajib tiap jiwa menjelang Idul Fitri: 2,5 kg (3,5 liter) beras, boleh diuangkan sesuai harga beras yang dikonsumsi.</div>
+      <div class="fieldrow"><label>Jumlah jiwa</label><input type="number" id="f-souls" value="1" min="1" step="1"></div>
+    </div>
+
+    <div class="result" id="res"></div>
+    <p class="hint" id="hint"></p>
+  </div>
+</div>
+
+<script src="/assets/brand.js" data-app="zakat" defer></script>
+<script>
+(function(){
+  'use strict';
+  var $=function(s){return document.querySelector(s)};
+  var tabsDef=[['mal','Mal'],['income','Penghasilan'],['goldz','Emas/Perak'],['trade','Dagang'],['fitrah','Fitrah']];
+  var cur='mal';
+  var tb=$('#tabs');
+  tabsDef.forEach(function(t){
+    var b=document.createElement('button');b.className='tab';b.textContent=t[1];b.setAttribute('aria-selected',t[0]===cur?'true':'false');
+    b.addEventListener('click',function(){cur=t[0];document.querySelectorAll('.tab').forEach(function(x){x.setAttribute('aria-selected','false')});b.setAttribute('aria-selected','true');document.querySelectorAll('.panel').forEach(function(p){p.classList.remove('on')});$('#'+t[0]).classList.add('on');calc()});
+    tb.appendChild(b);
+  });
+  function rp(n){return 'Rp '+Math.round(n).toLocaleString('id-ID')}
+  function goldVal(){return parseFloat($('#gold').value)||0}
+  function nisab(){return 85*goldVal()}
+  function sumGroup(g){var t=0;document.querySelectorAll('.z[data-g="'+g+'"]').forEach(function(i){var v=parseFloat(i.value)||0;t+=i.classList.contains('neg')?-v:v});return t}
+  function out(amount,base,wajib,extra){
+    var nis=nisab();
+    var html='';
+    if(wajib){html+='<div class="amt">'+rp(amount)+'</div><div class="note"><span class="wajib">Wajib zakat ✓</span> — '+extra+'</div>';}
+    else{html+='<div class="amt" style="color:var(--text)">'+rp(amount)+'</div><div class="note"><span class="belum">Belum wajib</span> — '+extra+'</div>';}
+    $('#res').innerHTML=html;
+  }
+  function calc(){
+    var nis=nisab();
+    if(cur==='mal'){
+      var base=sumGroup('mal');var z=base>=nis?base*0.025:0;
+      out(z,base,base>=nis,'Harta bersih '+rp(base)+' · nisab '+rp(nis));
+    }else if(cur==='income'){
+      var m=(parseFloat($('#inc-month').value)||0)+(parseFloat($('#inc-extra').value)||0)-(parseFloat($('#inc-need').value)||0);
+      var yr=m*12;var wajib=yr>=nis;var z=wajib&&m>0?m*0.025:0;
+      out(z,m,wajib,'Zakat per bulan. Setahun '+rp(yr>0?yr:0)+' · nisab '+rp(nis));
+    }else if(cur==='goldz'){
+      var gg=parseFloat($('#g-gold').value)||0,gs=parseFloat($('#g-silver').value)||0,sp=parseFloat($('#g-sprice').value)||0;
+      var wajib=gg>=85||gs>=595;var val=gg*goldVal()+gs*sp;var z=wajib?val*0.025:0;
+      out(z,val,wajib,'Nilai '+rp(val)+' · nisab emas 85g / perak 595g');
+    }else if(cur==='trade'){
+      var base=sumGroup('trade');var z=base>=nis?base*0.025:0;
+      out(z,base,base>=nis,'Aset usaha bersih '+rp(base)+' · nisab '+rp(nis));
+    }else if(cur==='fitrah'){
+      var souls=Math.max(0,parseInt($('#f-souls').value)||0);var perKg=parseFloat($('#rice').value)||0;
+      var total=souls*2.5*perKg;
+      $('#res').innerHTML='<div class="amt">'+rp(total)+'</div><div class="note">'+souls+' jiwa × 2,5 kg beras × '+rp(perKg)+'/kg ≈ <b>'+(souls*2.5)+' kg</b> beras</div>';
+    }
+    $('#hint').textContent='Perhitungan mengikuti kadar 2,5% dan nisab 85 gram emas (BAZNAS). Angka bersifat estimasi — untuk kepastian, rujuk lembaga amil zakat resmi.';
+  }
+  document.querySelectorAll('input').forEach(function(i){i.addEventListener('input',calc)});
+  calc();
+})();
+</script>
+</body>
+</html>

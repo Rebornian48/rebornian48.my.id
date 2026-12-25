@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ASCII Art — rebornian48</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/theme.css">
+<link rel="stylesheet" href="/assets/brand.css">
+<script>(function(){var s=localStorage.getItem('rebornian.theme');var d=matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',s||(d?'dark':'light'));})();</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(1200px 500px at 90% -10%,var(--bg-2),transparent 60%),radial-gradient(900px 400px at -10% 110%,var(--bg-2),transparent 60%),var(--bg);color:var(--text);min-height:100vh;line-height:1.5;-webkit-font-smoothing:antialiased;transition:background-color .5s ease,color .5s ease}
+.wrap{max-width:960px;margin:0 auto;padding:24px clamp(14px,3vw,28px) 56px}
+.app-head{text-align:center;margin:10px 0 20px}
+.app-head .pill{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border:1px solid var(--border-strong);background:var(--surface);border-radius:999px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;box-shadow:3px 3px 0 var(--border-strong)}
+.app-head h1{margin:16px 0 8px;font-size:clamp(28px,5vw,44px);line-height:1.08;letter-spacing:-.03em;font-weight:800}
+.app-head h1 .accent{color:var(--accent)}
+.app-head p{color:var(--text-soft);max-width:50ch;margin:0 auto;font-size:15px}
+.card{background:var(--surface);border:1px solid var(--border-strong);border-radius:18px;box-shadow:var(--pop);padding:18px;margin-bottom:18px}
+.drop{border:2px dashed var(--border-strong);border-radius:14px;padding:22px;text-align:center;background:var(--surface-2);cursor:pointer;font-weight:700}
+.drop:hover{background:var(--accent-soft)}
+.drop .ic{font-size:32px}
+.controls{display:grid;gap:16px;margin-top:16px}@media(min-width:620px){.controls{grid-template-columns:repeat(3,1fr)}}
+.controls.hide{display:none}
+label{display:block;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-bottom:5px}
+input[type=range]{width:100%;accent-color:var(--accent)}
+select{width:100%;font:inherit;padding:9px 11px;border:1px solid var(--border);border-radius:10px;background:var(--surface-2);color:var(--text)}
+.chk{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600}
+.chk input{width:17px;height:17px;accent-color:var(--accent)}
+.bar{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.btn{appearance:none;cursor:pointer;font:inherit;font-weight:700;font-size:13px;padding:10px 16px;border:1px solid var(--border-strong);border-radius:11px;background:var(--surface);color:var(--text);box-shadow:2px 2px 0 var(--border-strong)}
+.btn.primary{background:var(--accent);color:var(--accent-ink)}
+.outwrap{overflow:auto;background:#0d1220;border-radius:12px;border:1px solid var(--border-strong)}
+pre#out{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:6px;line-height:1;letter-spacing:0;color:#eef2fb;padding:14px;white-space:pre;margin:0}
+.val{color:var(--accent);font-family:monospace}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="app-head">
+    <span class="pill">Kreatif · ASCII</span>
+    <h1>ASCII <span class="accent">Art</span></h1>
+    <p>Ubah gambar jadi seni teks ASCII. Atur lebar, karakter, dan invert — lalu salin atau unduh.</p>
+  </div>
+
+  <div class="card">
+    <div class="drop" id="drop"><div class="ic">🖼️</div><p style="margin-top:8px">Klik atau jatuhkan gambar</p></div>
+    <input type="file" id="file" accept="image/*" hidden>
+    <div class="controls hide" id="controls">
+      <div><label>Lebar (karakter): <span class="val" id="wv">100</span></label><input type="range" id="w" min="30" max="220" value="100"></div>
+      <div><label>Set karakter</label><select id="set">
+        <option value=" .:-=+*#%@">Standar (10)</option>
+        <option value=" .,:;i1tfLCG08@">Detail (14)</option>
+        <option value=" ░▒▓█">Blok</option>
+        <option value=" .oO0">Bulat</option>
+      </select></div>
+      <div style="display:flex;align-items:flex-end"><label class="chk"><input type="checkbox" id="inv"> Invert (latar gelap)</label></div>
+    </div>
+    <div class="bar" id="bar" style="display:none">
+      <button class="btn primary" id="copy">Salin teks</button>
+      <button class="btn" id="dl">⬇ Unduh .txt</button>
+      <button class="btn" id="png">⬇ Unduh PNG</button>
+    </div>
+  </div>
+
+  <div class="card" id="outcard" style="display:none">
+    <div class="outwrap"><pre id="out"></pre></div>
+  </div>
+</div>
+
+<script src="/assets/brand.js" data-app="ascii" defer></script>
+<script>
+(function(){
+  'use strict';
+  var $=function(s){return document.querySelector(s)};
+  var img=new Image(),loaded=false,ascii='';
+  function load(f){if(!f||!/^image\//.test(f.type))return;var url=URL.createObjectURL(f);img.onload=function(){loaded=true;$('#controls').classList.remove('hide');$('#bar').style.display='flex';$('#outcard').style.display='block';gen()};img.src=url}
+  $('#drop').addEventListener('click',function(){$('#file').click()});
+  $('#file').addEventListener('change',function(){load(this.files[0])});
+  $('#drop').addEventListener('dragover',function(e){e.preventDefault();this.style.background='var(--accent-soft)'});
+  $('#drop').addEventListener('dragleave',function(){this.style.background=''});
+  $('#drop').addEventListener('drop',function(e){e.preventDefault();this.style.background='';load(e.dataTransfer.files[0])});
+  function gen(){
+    if(!loaded)return;
+    var W=+$('#w').value,ratio=img.height/img.width,H=Math.round(W*ratio*0.5);
+    var cv=document.createElement('canvas');cv.width=W;cv.height=H;var ctx=cv.getContext('2d');ctx.drawImage(img,0,0,W,H);
+    var data=ctx.getImageData(0,0,W,H).data,chars=$('#set').value,inv=$('#inv').checked;
+    var out='';
+    for(var y=0;y<H;y++){
+      for(var x=0;x<W;x++){
+        var i=(y*W+x)*4,lum=(0.299*data[i]+0.587*data[i+1]+0.114*data[i+2])/255;
+        if(inv)lum=1-lum;
+        var idx=Math.round(lum*(chars.length-1));
+        out+=chars[chars.length-1-idx];
+      }
+      out+='\n';
+    }
+    ascii=out;$('#out').textContent=out;
+  }
+  $('#w').addEventListener('input',function(){$('#wv').textContent=this.value;gen()});
+  $('#set').addEventListener('change',gen);
+  $('#inv').addEventListener('change',gen);
+  $('#copy').addEventListener('click',function(){navigator.clipboard.writeText(ascii);var o=this.textContent;this.textContent='Tersalin ✓';var b=this;setTimeout(function(){b.textContent=o},1200)});
+  $('#dl').addEventListener('click',function(){var a=document.createElement('a');a.download='ascii-rebornian48.txt';a.href='data:text/plain;charset=utf-8,'+encodeURIComponent(ascii);a.click()});
+  $('#png').addEventListener('click',function(){
+    var lines=ascii.split('\n'),fs=8,cv=document.createElement('canvas');
+    var ctx=cv.getContext('2d');ctx.font=fs+'px monospace';
+    var cw=ctx.measureText('M').width;cv.width=Math.ceil((lines[0]||'').length*cw)+20;cv.height=lines.length*fs+20;
+    ctx=cv.getContext('2d');ctx.fillStyle='#0d1220';ctx.fillRect(0,0,cv.width,cv.height);
+    ctx.fillStyle='#eef2fb';ctx.font=fs+'px monospace';ctx.textBaseline='top';
+    lines.forEach(function(l,i){ctx.fillText(l,10,10+i*fs)});
+    var a=document.createElement('a');a.download='ascii-rebornian48.png';a.href=cv.toDataURL('image/png');a.click();
+  });
+})();
+</script>
+</body>
+</html>
