@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Calculator</title>
+<title>Calculator Suite — rebornian48</title>
 <link rel="stylesheet" href="/assets/brand.css">
 <script src="/assets/brand.js" data-app="calc" defer></script>
 <link rel="stylesheet" href="/calc/tw.css">
@@ -678,6 +678,9 @@
     <div class="nav-item" data-mode="date">
       <span class="icon">📅</span> Date Calculation
     </div>
+    <div class="nav-item" data-mode="geometri">
+      <span class="icon">📐</span> Geometri
+    </div>
     <div class="nav-divider"></div>
     <div class="sidebar-section">Converter</div>
     <div class="nav-item" data-mode="converter">
@@ -710,6 +713,10 @@
       <div class="bnav-item" data-mode="date">
         <span class="icon">📅</span>
         Date
+      </div>
+      <div class="bnav-item" data-mode="geometri">
+        <span class="icon">📐</span>
+        Geometri
       </div>
       <div class="bnav-item" data-mode="converter">
         <span class="icon">⇄</span>
@@ -954,6 +961,14 @@
     </div>
 
     <!-- ======== UNIT CONVERTER ======== -->
+    <!-- ======== GEOMETRI (embedded GeoCalc) ======== -->
+    <div class="mode-panel" id="panel-geometri" style="padding:0;">
+      <div class="topbar"><span class="topbar-title">Geometri</span></div>
+      <iframe id="geo-frame" title="GeoCalc — Kalkulator Geometri" data-src="/geocalc/"
+        style="flex:1;width:100%;border:0;background:var(--bg-primary,transparent);min-height:0;"></iframe>
+    </div>
+
+    <!-- ======== UNIT CONVERTER ======== -->
     <div class="mode-panel" id="panel-converter">
       <div class="topbar"><span class="topbar-title">Unit Converter</span></div>
       <div class="conv-container">
@@ -966,6 +981,7 @@
             <option value="area">Area</option>
             <option value="speed">Speed</option>
             <option value="volume">Volume</option>
+            <option value="data">Data (Digital)</option>
           </select>
         </div>
         <div style="display:flex; gap:10px; align-items:flex-end; flex-wrap:wrap;">
@@ -1578,7 +1594,8 @@ const converters = {
   },
   area: { units: ['m²','km²','cm²','mm²','ft²','in²','acre','hectare'], toBase: [1,1e6,1e-4,1e-6,0.092903,0.000645,4046.86,10000] },
   speed: { units: ['m/s','km/h','mph','knot','ft/s'], toBase: [1,0.277778,0.44704,0.514444,0.3048] },
-  volume: { units: ['Liter','Milliliter','Cubic meter','Gallon (US)','Quart','Pint','Cup','Fluid oz'], toBase: [1,0.001,1000,3.78541,0.946353,0.473176,0.236588,0.0295735] }
+  volume: { units: ['Liter','Milliliter','Cubic meter','Gallon (US)','Quart','Pint','Cup','Fluid oz'], toBase: [1,0.001,1000,3.78541,0.946353,0.473176,0.236588,0.0295735] },
+  data: { units: ['Bit','Byte','Kilobyte','Megabyte','Gigabyte','Terabyte','Petabyte'], toBase: [0.125,1,1024,1048576,1073741824,1099511627776,1125899906842624] }
 };
 
 function populateConvUnits(cat) {
@@ -1615,6 +1632,7 @@ function switchMode(mode) {
   $('.mode-panel').removeClass('active');
   $(`#panel-${mode}`).addClass('active');
   if (mode === 'graphing') { setTimeout(plotGraph, 80); }
+  if (mode === 'geometri') { const f = document.getElementById('geo-frame'); if (f && !f.src && f.dataset.src) f.src = f.dataset.src; }
 }
 
 $('.nav-item').on('click', function(){ switchMode($(this).data('mode')); });

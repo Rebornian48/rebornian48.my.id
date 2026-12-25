@@ -17,7 +17,7 @@ Monorepo static site untuk `rebornian48.my.id` di Hostinger shared hosting.
 ├── choropleth/              # peta 38 provinsi · upload CSV/Excel
 │   ├── index.html
 │   └── styles.css
-├── geocalc/                 # kalkulator geometri 2D & 3D
+├── geocalc/                 # kalkulator geometri 2D & 3D (di-embed sbg mode "Geometri" di /calc/)
 ├── basajawatools/           # Ngalam · Dagadu · Aksara Jawa
 ├── codevault/               # snippet manager + api.php
 ├── support/index.php        # donation hub (Saweria, Trakteer, dll)
@@ -29,7 +29,7 @@ Monorepo static site untuk `rebornian48.my.id` di Hostinger shared hosting.
 ├── calendar/                # Kalender Nusantara
 │   ├── index.php
 │   └── agecalc.php          # kalkulator usia (shio, windu, Maya Long Count)
-├── calc/index.php           # kalkulator programmer + scientific
+├── calc/index.php           # Calculator Suite — standard/scientific/graphing/programmer/date/geometri/converter/currency
 ├── asetku/index.php         # personal finance tracker
 ├── notepad/index.php        # LocalStorage editor
 ├── paint/index.php          # Pixel Studio
@@ -37,13 +37,13 @@ Monorepo static site untuk `rebornian48.my.id` di Hostinger shared hosting.
 ├── randomizer/index.php     # 10-in-1 game/tools suite
 ├── tuang-sadayana/index.php # widget rehat sejenak (cangkir teh)
 ├── qr/                      # QR generator + reader (teks/URL/WiFi/vCard)
-├── konverter/               # konverter satuan + mata uang (offline)
+├── konverter/               # redirect → /calc/ (konverter satuan kini mode Unit Converter di calc)
 ├── zakat/                   # kalkulator zakat (mal/penghasilan/emas/dagang/fitrah)
-├── devformat/               # JSON · Base64 · URL · JWT decoder
+├── devformat/               # Dev tools — JSON · Base64 · URL · JWT decoder · Diff
 ├── palette/                 # color palette + gradient builder
 ├── pomodoro/                # focus timer Pomodoro
 ├── imgtool/                 # kompres/resize/konversi gambar
-├── diff/                    # bandingkan dua teks (LCS)
+├── diff/                    # redirect → /devformat/ (diff kini tab di devformat)
 ├── sehat/                   # BMI · kalori (TDEE) · kebutuhan air
 ├── habit/                   # habit tracker (LocalStorage)
 ├── meme/                    # meme generator (canvas)
@@ -105,12 +105,12 @@ Isi `theme.css`: variabel CSS `--bg`, `--bg-2`, `--surface`, `--surface-2`, `--t
 | choropleth | `/choropleth/` | Data Viz | Peta 38 provinsi Indonesia · upload CSV/Excel · neraca produksi · export SVG/PNG |
 | basajawatools | `/basajawatools/` | Bahasa | Walikan Ngalam · Dagadu Jogja · transliterasi Aksara Jawa |
 | codevault | `/codevault/` | Dev | Snippet manager — filter per bahasa/tag, backend PHP API |
-| geocalc | `/geocalc/` | Kalkulator | Kalkulator geometri 2D & 3D — luas, keliling, volume + preview SVG |
+| geocalc | `/geocalc/` | Kalkulator | Kalkulator geometri 2D & 3D — luas, keliling, volume + preview SVG (juga tampil sbg mode **Geometri** di `/calc/`) |
 | support | `/support/` | Dukungan | Donation hub — Saweria, Trakteer, Karyakarsa, Sociabuzz, Tako, Nih Buat Jajan |
 | devkit | `/devkit/` | Utility | Hub tools ID — Cek NIK (parsing 16 digit) + GenderSense (deteksi gender dari nama) |
 | islamic | `/islamic/` | Islami | Al-Quran (EQuran.id) + Doa & Dzikir + Jadwal Shalat + Imsakiyah worldwide + Cari Kota multi-metode |
 | calendar | `/calendar/` | Kalender | Kalender Nusantara (Masehi × Hijriah × Cina × Jawa, neptu, pranata mangsa) + Kalkulator Usia (shio, windu, Maya Long Count) via `/calendar/agecalc.php` |
-| calc | `/calc/` | Kalkulator | Kalkulator programmer (DEC/BIN/HEX/OCT) + scientific |
+| calc | `/calc/` | Kalkulator | **Calculator Suite** — standard · scientific · graphing · programmer (DEC/BIN/HEX/OCT) · date · geometri 2D/3D (embed GeoCalc) · unit converter (termasuk Data digital) · currency |
 | asetku | `/asetku/` | Finansial | Personal finance tracker — net worth, distribusi aset, import/export |
 | notepad | `/notepad/` | Produktivitas | LocalStorage editor — undo/redo, find/replace, autosave, export .TXT/.MD/.HTML |
 | paint | `/paint/` | Kreatif | Pixel Studio — brush, layer, zoom, palette |
@@ -118,13 +118,13 @@ Isi `theme.css`: variabel CSS `--bg`, `--bg-2`, `--surface`, `--surface-2`, `--t
 | randomizer | `/randomizer/` | Game | 10-in-1 suite — Coin Flip, Dice, Random Number, Password Gen, Draw Cards, Seat Picker, dll |
 | tuang-sadayana | `/tuang-sadayana/` | Rehat | Widget rehat sejenak — cangkir teh + quote |
 | qr | `/qr/` | Utility | QR Studio — generate QR (teks/URL/WiFi/vCard, PNG/SVG) + reader dari gambar/kamera |
-| konverter | `/konverter/` | Konverter | Satuan (panjang, massa, suhu, luas, volume, kecepatan, data) + mata uang kurs editable |
+| konverter | `/konverter/` | Konverter | **Redirect → `/calc/`** (mode Unit Converter + Currency) |
 | zakat | `/zakat/` | Islami | Kalkulator zakat mal, penghasilan, emas/perak, perdagangan, fitrah (nisab 85g emas) |
-| devformat | `/devformat/` | Dev | JSON format/minify/validate · Base64 · URL · JWT decoder — client-side |
+| devformat | `/devformat/` | Dev | **Dev tools** — JSON format/minify/validate · Base64 · URL · JWT decoder · Diff teks (LCS) — client-side |
 | palette | `/palette/` | Kreatif | Color builder — shade/tint, harmoni, generator gradient CSS |
 | pomodoro | `/pomodoro/` | Fokus | Timer Pomodoro — ring countdown, siklus fokus/istirahat, bunyi + notifikasi |
 | imgtool | `/imgtool/` | Gambar | Kompres/resize/konversi gambar JPG/WEBP/PNG — tanpa upload |
-| diff | `/diff/` | Dev | Bandingkan dua teks (LCS) — baris ditambah/dihapus, abaikan spasi/kapital |
+| diff | `/diff/` | Dev | **Redirect → `/devformat/`** (tab Diff) |
 | sehat | `/sehat/` | Kesehatan | BMI + berat ideal · kalori TDEE (Mifflin-St Jeor) · kebutuhan air |
 | habit | `/habit/` | Produktivitas | Habit tracker — centang harian, streak, rekap 7 hari, import/export |
 | meme | `/meme/` | Kreatif | Meme generator — teks atas/bawah ala klasik, atur font/outline, unduh PNG |

@@ -4,6 +4,13 @@ Format ikut [Keep a Changelog](https://keepachangelog.com/id/1.1.0/). Versi tanp
 
 ## [Unreleased]
 
+### Changed
+- **Konsolidasi mini-app (pola "suite" ala `randomizer`)** — menyatukan tool sejenis ke satu platform, mengurangi duplikasi:
+  - **`calc` → Calculator Suite**: `geocalc` ditambahkan sebagai mode **Geometri** (embed via iframe, seperti pendekatan iframe di randomizer); mode **Unit Converter** diberi kategori **Data (Digital)** (Bit→Petabyte). `konverter` jadi redundan (calc sudah punya Unit Converter + Currency) → di-redirect ke `/calc/`.
+  - **`devformat` → Dev tools**: `diff` (bandingkan teks, LCS) ditambahkan sebagai tab ke-5 (JSON · Base64 · URL · JWT · **Diff**). `/diff/` di-redirect ke `/devformat/`.
+  - **`devkit` tetap berdiri sendiri** — isinya alat kependudukan ID (Cek NIK + GenderSense), bukan dev tools, jadi tidak digabung ke `devformat` meski namanya mirip.
+  - `/konverter/` dan `/diff/` kini stub redirect (`meta refresh` + canonical) agar bookmark lama tidak rusak. Katalog root diperbarui.
+
 ### Added
 - **12 mini-app baru** (client-side, ikut design system waktukita: token `theme.css`, brand-bar `/assets/brand.js`, theme toggle `rebornian.theme`). Semua diproses di browser — aman untuk static hosting.
   - `qr` — QR Studio: buat QR dari teks/URL/WiFi/vCard/email/telp (warna + koreksi error, export PNG/SVG) & baca balik dari gambar/kamera (qrcode-generator + jsQR via jsDelivr).
