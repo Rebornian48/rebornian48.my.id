@@ -65,7 +65,46 @@
     if (!document.body) return;
     if (embedded) { wireEmbeddedThemeSync(); return; }
     if (document.querySelector('.r48-bar')) return;
-    document.body.insertBefore(bar, document.body.firstChild);
+    var body = document.body;
+    var cs = window.getComputedStyle(body);
+    var disp = cs.display;
+
+    // App-shell apps set display:flex/grid on <body> itself (e.g. devkit, calc,
+    // codevault use a sidebar + main row). Dropping the full-width bar straight
+    // in as a flex/grid item collapses the layout (main → width 0 → blank page).
+    // Move the app into a wrapper that keeps its original layout, and stack the
+    // bar above it in a fresh column.
+    if (disp === 'flex' || disp === 'inline-flex' || disp === 'grid' || disp === 'inline-grid') {
+      var wrap = document.createElement('div');
+      wrap.className = 'r48-appwrap';
+      var st = wrap.style;
+      st.display = disp;
+      st.flexDirection = cs.flexDirection;
+      st.flexWrap = cs.flexWrap;
+      st.alignItems = cs.alignItems;
+      st.justifyContent = cs.justifyContent;
+      st.alignContent = cs.alignContent;
+      st.gap = cs.gap;
+      if (disp.indexOf('grid') !== -1) {
+        st.gridTemplateColumns = cs.gridTemplateColumns;
+        st.gridTemplateRows = cs.gridTemplateRows;
+        st.gridTemplateAreas = cs.gridTemplateAreas;
+        st.gridAutoFlow = cs.gridAutoFlow;
+      }
+      st.flex = '1 1 auto';
+      st.minHeight = '0';
+      st.minWidth = '0';
+      st.width = '100%';
+      while (body.firstChild) wrap.appendChild(body.firstChild);
+      body.style.display = 'flex';
+      body.style.flexDirection = 'column';
+      body.appendChild(wrap);
+      body.insertBefore(bar, body.firstChild);
+      wireToggle();
+      return;
+    }
+
+    body.insertBefore(bar, body.firstChild);
     wireToggle();
   }
 
