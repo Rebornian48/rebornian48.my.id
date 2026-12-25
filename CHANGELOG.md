@@ -4,6 +4,21 @@ Format ikut [Keep a Changelog](https://keepachangelog.com/id/1.1.0/). Versi tanp
 
 ## [Unreleased]
 
+### Changed
+- **Konsolidasi mini-app (pola "suite" ala `randomizer`)** — menyatukan tool sejenis ke satu platform, mengurangi duplikasi:
+  - **`calc` → Calculator Suite**: `geocalc` ditambahkan sebagai mode **Geometri** (embed via iframe, seperti pendekatan iframe di randomizer); mode **Unit Converter** diberi kategori **Data (Digital)** (Bit→Petabyte). `konverter` jadi redundan (calc sudah punya Unit Converter + Currency) → di-redirect ke `/calc/`.
+  - **`devformat` → Dev tools**: `diff` (bandingkan teks, LCS) ditambahkan sebagai tab ke-5 (JSON · Base64 · URL · JWT · **Diff**). `/diff/` di-redirect ke `/devformat/`.
+  - **`devkit` tetap berdiri sendiri** — isinya alat kependudukan ID (Cek NIK + GenderSense), bukan dev tools, jadi tidak digabung ke `devformat` meski namanya mirip.
+  - `/konverter/` dan `/diff/` kini stub redirect (`meta refresh` + canonical) agar bookmark lama tidak rusak. Katalog root diperbarui.
+  - **`studio` (Image Studio) baru** — shell bertab menyatukan `imgtool` · `meme` · `ascii` · `palette` (tiap alat dimuat lazy via iframe). App aslinya tetap bisa diakses langsung.
+  - **`wellness` baru** — shell bertab menyatukan `sehat` · `habit` · `pomodoro` (lazy iframe).
+  - **`islamic` + Zakat**: kalkulator zakat di-port jadi `islamic/zakat.php` bertema Islamic (navy/gold, Cinzel) dan ditambahkan sebagai tab di nav islamic. `/zakat/` standalone tetap ada.
+  - **`brand.js`**: brand-bar otomatis disembunyikan saat halaman dimuat di dalam iframe (deteksi `self !== top`) agar tidak ada bar ganda di suite shell (studio/wellness) maupun embed geocalc di calc; sinkronisasi tema tetap jalan lewat `localStorage`.
+  - **`studio` → Creative Studio**: `paint` (pixel art) &amp; `music-instruments` (studio musik) ditambahkan sebagai tab (lazy iframe). Jadi: gambar · meme · ASCII · warna · lukis · musik.
+  - **`devformat` + Vault**: `codevault` (snippet manager, backend PHP) ditambahkan sebagai tab "Vault" (lazy iframe).
+  - **`waktu` baru (Waktu & Kalender)**: shell bertab menyatukan `waktukita` (dashboard jam/cuaca/adzan) · `calendar` (kalender Nusantara) · `calendar/agecalc.php` (kalkulator usia), tiap alat via lazy iframe.
+  - App asli (`paint`, `music-instruments`, `codevault`, `waktukita`, `calendar`) tetap bisa diakses langsung; katalog root dirapikan.
+
 ### Added
 - **12 mini-app baru** (client-side, ikut design system waktukita: token `theme.css`, brand-bar `/assets/brand.js`, theme toggle `rebornian.theme`). Semua diproses di browser — aman untuk static hosting.
   - `qr` — QR Studio: buat QR dari teks/URL/WiFi/vCard/email/telp (warna + koreksi error, export PNG/SVG) & baca balik dari gambar/kamera (qrcode-generator + jsQR via jsDelivr).

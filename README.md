@@ -13,41 +13,44 @@ Monorepo static site untuk `rebornian48.my.id` di Hostinger shared hosting.
 │   ├── waktukita.js         # logic app-specific waktukita (jam, cuaca, adzan, peta)
 │   ├── choropleth.js        # logic app-specific choropleth (peta + parsing data)
 │   └── json/                # geojson besar (exclude dari git, upload manual ke server)
-├── waktukita/               # jam lokal · cuaca · adzan · peta
+├── waktukita/               # jam lokal · cuaca · adzan · peta  → tab di /waktu/
+├── studio/                  # Creative Studio (shell tab iframe: imgtool · meme · ascii · palette · paint · music)
+├── wellness/                # Wellness (shell tab iframe: sehat · habit · pomodoro)
+├── waktu/                   # Waktu & Kalender (shell tab iframe: waktukita · calendar · agecalc)
 ├── choropleth/              # peta 38 provinsi · upload CSV/Excel
 │   ├── index.html
 │   └── styles.css
-├── geocalc/                 # kalkulator geometri 2D & 3D
+├── geocalc/                 # kalkulator geometri 2D & 3D (di-embed sbg mode "Geometri" di /calc/)
 ├── basajawatools/           # Ngalam · Dagadu · Aksara Jawa
-├── codevault/               # snippet manager + api.php
+├── codevault/               # snippet manager + api.php  → tab "Vault" di /devformat/
 ├── support/index.php        # donation hub (Saweria, Trakteer, dll)
 ├── devkit/index.php         # hub tools ID — Cek NIK + GenderSense
 ├── islamic/                 # Al-Quran · Doa · Jadwal Shalat
 │   ├── index.php
 │   ├── imsakiyah.php        # multi-metode kiblat + puasa
 │   └── waktu-shalat.php     # 500+ kota worldwide
-├── calendar/                # Kalender Nusantara
+├── calendar/                # Kalender Nusantara  → tab di /waktu/
 │   ├── index.php
 │   └── agecalc.php          # kalkulator usia (shio, windu, Maya Long Count)
-├── calc/index.php           # kalkulator programmer + scientific
+├── calc/index.php           # Calculator Suite — standard/scientific/graphing/programmer/date/geometri/converter/currency
 ├── asetku/index.php         # personal finance tracker
 ├── notepad/index.php        # LocalStorage editor
-├── paint/index.php          # Pixel Studio
-├── music-instruments/index.php  # 5 virtual instrument
+├── paint/index.php          # Pixel Studio  → tab di /studio/
+├── music-instruments/index.php  # 5 virtual instrument  → tab di /studio/
 ├── randomizer/index.php     # 10-in-1 game/tools suite
 ├── tuang-sadayana/index.php # widget rehat sejenak (cangkir teh)
 ├── qr/                      # QR generator + reader (teks/URL/WiFi/vCard)
-├── konverter/               # konverter satuan + mata uang (offline)
-├── zakat/                   # kalkulator zakat (mal/penghasilan/emas/dagang/fitrah)
-├── devformat/               # JSON · Base64 · URL · JWT decoder
-├── palette/                 # color palette + gradient builder
-├── pomodoro/                # focus timer Pomodoro
-├── imgtool/                 # kompres/resize/konversi gambar
-├── diff/                    # bandingkan dua teks (LCS)
-├── sehat/                   # BMI · kalori (TDEE) · kebutuhan air
-├── habit/                   # habit tracker (LocalStorage)
-├── meme/                    # meme generator (canvas)
-├── ascii/                   # gambar → ASCII art
+├── konverter/               # redirect → /calc/ (konverter satuan kini mode Unit Converter di calc)
+├── zakat/                   # kalkulator zakat (standalone; juga di /islamic/ sbg tab Zakat → islamic/zakat.php)
+├── devformat/               # Dev tools — JSON · Base64 · URL · JWT decoder · Diff
+├── palette/                 # color palette + gradient builder  → tab di /studio/
+├── pomodoro/                # focus timer Pomodoro  → tab di /wellness/
+├── imgtool/                 # kompres/resize/konversi gambar  → tab di /studio/
+├── diff/                    # redirect → /devformat/ (diff kini tab di devformat)
+├── sehat/                   # BMI · kalori (TDEE) · kebutuhan air  → tab di /wellness/
+├── habit/                   # habit tracker (LocalStorage)  → tab di /wellness/
+├── meme/                    # meme generator (canvas)  → tab di /studio/
+├── ascii/                   # gambar → ASCII art  → tab di /studio/
 ├── DEPLOY.md                # panduan deploy Hostinger
 ├── CHANGELOG.md             # riwayat rilis
 └── .gitignore
@@ -101,34 +104,37 @@ Isi `theme.css`: variabel CSS `--bg`, `--bg-2`, `--surface`, `--surface-2`, `--t
 
 | App | Path | Tag | Fungsi |
 |---|---|---|---|
-| waktukita | `/waktukita/` | Utility | Jam lokal · cuaca real-time · jadwal adzan Kemenag RI · peta Leaflet |
+| waktu | `/waktu/` | Waktu | **Waktu & Kalender** — shell bertab: dashboard jam/cuaca/adzan (waktukita) · kalender Nusantara (calendar) · kalkulator usia (agecalc), via iframe |
+| waktukita | `/waktukita/` | Utility | Jam lokal · cuaca real-time · jadwal adzan Kemenag RI · peta Leaflet — **tab di `/waktu/`** |
 | choropleth | `/choropleth/` | Data Viz | Peta 38 provinsi Indonesia · upload CSV/Excel · neraca produksi · export SVG/PNG |
 | basajawatools | `/basajawatools/` | Bahasa | Walikan Ngalam · Dagadu Jogja · transliterasi Aksara Jawa |
-| codevault | `/codevault/` | Dev | Snippet manager — filter per bahasa/tag, backend PHP API |
-| geocalc | `/geocalc/` | Kalkulator | Kalkulator geometri 2D & 3D — luas, keliling, volume + preview SVG |
+| codevault | `/codevault/` | Dev | Snippet manager — filter per bahasa/tag, backend PHP API — **tab "Vault" di `/devformat/`** |
+| geocalc | `/geocalc/` | Kalkulator | Kalkulator geometri 2D & 3D — luas, keliling, volume + preview SVG (juga tampil sbg mode **Geometri** di `/calc/`) |
 | support | `/support/` | Dukungan | Donation hub — Saweria, Trakteer, Karyakarsa, Sociabuzz, Tako, Nih Buat Jajan |
 | devkit | `/devkit/` | Utility | Hub tools ID — Cek NIK (parsing 16 digit) + GenderSense (deteksi gender dari nama) |
 | islamic | `/islamic/` | Islami | Al-Quran (EQuran.id) + Doa & Dzikir + Jadwal Shalat + Imsakiyah worldwide + Cari Kota multi-metode |
-| calendar | `/calendar/` | Kalender | Kalender Nusantara (Masehi × Hijriah × Cina × Jawa, neptu, pranata mangsa) + Kalkulator Usia (shio, windu, Maya Long Count) via `/calendar/agecalc.php` |
-| calc | `/calc/` | Kalkulator | Kalkulator programmer (DEC/BIN/HEX/OCT) + scientific |
+| calendar | `/calendar/` | Kalender | Kalender Nusantara (Masehi × Hijriah × Cina × Jawa, neptu, pranata mangsa) + Kalkulator Usia via `/calendar/agecalc.php` — **tab di `/waktu/`** |
+| calc | `/calc/` | Kalkulator | **Calculator Suite** — standard · scientific · graphing · programmer (DEC/BIN/HEX/OCT) · date · geometri 2D/3D (embed GeoCalc) · unit converter (termasuk Data digital) · currency |
+| studio | `/studio/` | Kreatif | **Creative Studio** — shell bertab: kompres/konversi (imgtool) · meme · ASCII · palet/gradient (palette) · pixel paint · alat musik, tiap alat via iframe |
+| wellness | `/wellness/` | Kesehatan | **Wellness** — shell bertab: BMI/kalori/air (sehat) · habit tracker · Pomodoro, tiap alat via iframe |
 | asetku | `/asetku/` | Finansial | Personal finance tracker — net worth, distribusi aset, import/export |
 | notepad | `/notepad/` | Produktivitas | LocalStorage editor — undo/redo, find/replace, autosave, export .TXT/.MD/.HTML |
-| paint | `/paint/` | Kreatif | Pixel Studio — brush, layer, zoom, palette |
-| music-instruments | `/music-instruments/` | Musik | Virtual instrument — piano, guitar, drum, violin, trumpet |
+| paint | `/paint/` | Kreatif | Pixel Studio — brush, layer, zoom, palette — **tab di `/studio/`** |
+| music-instruments | `/music-instruments/` | Musik | Virtual instrument — piano, guitar, drum, violin, trumpet — **tab di `/studio/`** |
 | randomizer | `/randomizer/` | Game | 10-in-1 suite — Coin Flip, Dice, Random Number, Password Gen, Draw Cards, Seat Picker, dll |
 | tuang-sadayana | `/tuang-sadayana/` | Rehat | Widget rehat sejenak — cangkir teh + quote |
 | qr | `/qr/` | Utility | QR Studio — generate QR (teks/URL/WiFi/vCard, PNG/SVG) + reader dari gambar/kamera |
-| konverter | `/konverter/` | Konverter | Satuan (panjang, massa, suhu, luas, volume, kecepatan, data) + mata uang kurs editable |
-| zakat | `/zakat/` | Islami | Kalkulator zakat mal, penghasilan, emas/perak, perdagangan, fitrah (nisab 85g emas) |
-| devformat | `/devformat/` | Dev | JSON format/minify/validate · Base64 · URL · JWT decoder — client-side |
-| palette | `/palette/` | Kreatif | Color builder — shade/tint, harmoni, generator gradient CSS |
-| pomodoro | `/pomodoro/` | Fokus | Timer Pomodoro — ring countdown, siklus fokus/istirahat, bunyi + notifikasi |
-| imgtool | `/imgtool/` | Gambar | Kompres/resize/konversi gambar JPG/WEBP/PNG — tanpa upload |
-| diff | `/diff/` | Dev | Bandingkan dua teks (LCS) — baris ditambah/dihapus, abaikan spasi/kapital |
-| sehat | `/sehat/` | Kesehatan | BMI + berat ideal · kalori TDEE (Mifflin-St Jeor) · kebutuhan air |
-| habit | `/habit/` | Produktivitas | Habit tracker — centang harian, streak, rekap 7 hari, import/export |
-| meme | `/meme/` | Kreatif | Meme generator — teks atas/bawah ala klasik, atur font/outline, unduh PNG |
-| ascii | `/ascii/` | Kreatif | Gambar → ASCII art — atur lebar/karakter/invert, salin / unduh .txt / PNG |
+| konverter | `/konverter/` | Konverter | **Redirect → `/calc/`** (mode Unit Converter + Currency) |
+| zakat | `/zakat/` | Islami | Kalkulator zakat mal, penghasilan, emas/perak, perdagangan, fitrah (nisab 85g emas) — **juga di `/islamic/` → `islamic/zakat.php`** |
+| devformat | `/devformat/` | Dev | **Dev tools** — JSON · Base64 · URL · JWT decoder · Diff teks (LCS) · **Vault** (codevault snippet manager, iframe) |
+| palette | `/palette/` | Kreatif | Color builder — shade/tint, harmoni, generator gradient CSS — **tab di `/studio/`** |
+| pomodoro | `/pomodoro/` | Fokus | Timer Pomodoro — ring countdown, siklus fokus/istirahat, bunyi + notifikasi — **tab di `/wellness/`** |
+| imgtool | `/imgtool/` | Gambar | Kompres/resize/konversi gambar JPG/WEBP/PNG — tanpa upload — **tab di `/studio/`** |
+| diff | `/diff/` | Dev | **Redirect → `/devformat/`** (tab Diff) |
+| sehat | `/sehat/` | Kesehatan | BMI + berat ideal · kalori TDEE (Mifflin-St Jeor) · kebutuhan air — **tab di `/wellness/`** |
+| habit | `/habit/` | Produktivitas | Habit tracker — centang harian, streak, rekap 7 hari, import/export — **tab di `/wellness/`** |
+| meme | `/meme/` | Kreatif | Meme generator — teks atas/bawah ala klasik, atur font/outline, unduh PNG — **tab di `/studio/`** |
+| ascii | `/ascii/` | Kreatif | Gambar → ASCII art — atur lebar/karakter/invert, salin / unduh .txt / PNG — **tab di `/studio/`** |
 
 ## Dev lokal
 

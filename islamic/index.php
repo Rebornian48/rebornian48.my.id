@@ -110,6 +110,9 @@
   <a href="waktu-shalat.php" class="nav-tab relative flex items-center gap-2 px-6 py-4 font-cinzel text-xs font-semibold tracking-widest uppercase text-muted no-underline transition-colors hover:text-gray-300">
     <span>🌍</span><span class="hidden sm:inline">Cari Kota</span>
   </a>
+  <a href="zakat.php" class="nav-tab relative flex items-center gap-2 px-6 py-4 font-cinzel text-xs font-semibold tracking-widest uppercase text-muted no-underline transition-colors hover:text-gray-300">
+    <span>💰</span><span class="hidden sm:inline">Zakat</span>
+  </a>
 </nav>
 
 <!-- MAIN -->

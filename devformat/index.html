@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>DevFormat — rebornian48</title>
+<title>DevFormat — Dev Tools · rebornian48</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -38,6 +38,22 @@ textarea:focus{border-color:var(--accent)}
 .jwt-grid{display:grid;gap:14px}@media(min-width:720px){.jwt-grid{grid-template-columns:1fr 1fr}}
 .jwt-box h4{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:6px}
 pre{font-family:"JetBrains Mono",monospace;font-size:12.5px;background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:14px;overflow:auto;white-space:pre-wrap;word-break:break-word;min-height:120px}
+/* Diff */
+.diff-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0 14px}
+.chk{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:600}
+.chk input{width:17px;height:17px;accent-color:var(--accent)}
+.stats{text-align:center;font-family:"JetBrains Mono",monospace;font-size:13px;font-weight:600;margin-bottom:12px}
+.stats .add{color:var(--good)}.stats .del{color:var(--crit)}
+.out{background:var(--surface-2);border:1px solid var(--border);border-radius:14px;overflow:hidden}
+.line{display:grid;grid-template-columns:48px 20px 1fr;font-family:"JetBrains Mono",monospace;font-size:13px;line-height:1.6}
+.line>.n{text-align:right;padding:0 8px;color:var(--muted);user-select:none;background:var(--surface);border-right:1px solid var(--border)}
+.line>.s{text-align:center;color:var(--muted)}
+.line>.t{padding:0 10px;white-space:pre-wrap;word-break:break-word}
+.line.add{background:color-mix(in srgb,var(--good) 16%,transparent)}
+.line.add>.s{color:var(--good)}
+.line.del{background:color-mix(in srgb,var(--crit) 16%,transparent)}
+.line.del>.s{color:var(--crit)}
+.empty{padding:28px;text-align:center;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -45,7 +61,7 @@ pre{font-family:"JetBrains Mono",monospace;font-size:12.5px;background:var(--sur
   <div class="app-head">
     <span class="pill">Dev · Format &amp; Decode</span>
     <h1>Dev<span class="accent">Format</span></h1>
-    <p>Rapikan JSON, encode/decode Base64 &amp; URL, dan bedah token JWT — semuanya di browser, tanpa kirim data ke server.</p>
+    <p>Rapikan JSON, encode/decode Base64 &amp; URL, bedah token JWT, bandingkan teks (diff), dan simpan snippet kode (Vault) — satu kit buat ngoding.</p>
   </div>
 
   <div class="tabs" role="tablist">
@@ -53,6 +69,8 @@ pre{font-family:"JetBrains Mono",monospace;font-size:12.5px;background:var(--sur
     <button class="tab" aria-selected="false" data-tab="b64">Base64</button>
     <button class="tab" aria-selected="false" data-tab="url">URL</button>
     <button class="tab" aria-selected="false" data-tab="jwt">JWT</button>
+    <button class="tab" aria-selected="false" data-tab="diff">Diff</button>
+    <button class="tab" aria-selected="false" data-tab="vault">Vault</button>
   </div>
 
   <!-- JSON -->
@@ -110,6 +128,29 @@ pre{font-family:"JetBrains Mono",monospace;font-size:12.5px;background:var(--sur
     </div>
     <p style="font-size:12px;color:var(--muted);margin-top:12px">Hanya men-decode (tidak memverifikasi signature). Jangan tempel token produksi/rahasia di tool publik.</p>
   </div>
+
+  <!-- DIFF -->
+  <div class="card panel" id="diff">
+    <div class="io">
+      <div><label>Teks asli (A)</label><textarea id="a" placeholder="Versi lama..."></textarea></div>
+      <div><label>Teks baru (B)</label><textarea id="b" placeholder="Versi baru..."></textarea></div>
+    </div>
+    <div class="diff-bar">
+      <button class="btn primary" id="run">Bandingkan</button>
+      <label class="chk"><input type="checkbox" id="ws"> Abaikan spasi</label>
+      <label class="chk"><input type="checkbox" id="ci"> Abaikan huruf besar/kecil</label>
+      <button class="btn" id="swap">Tukar A↔B</button>
+      <button class="btn" id="clear">Bersihkan</button>
+    </div>
+    <div class="stats" id="stats"></div>
+    <div class="out" id="out"><div class="empty">Hasil perbandingan muncul di sini.</div></div>
+  </div>
+
+  <!-- VAULT (embedded CodeVault) -->
+  <div class="card panel" id="vault" style="padding:0;overflow:hidden">
+    <iframe id="vault-frame" title="CodeVault — snippet manager" data-src="/codevault/"
+      style="width:100%;height:calc(100vh - 240px);min-height:520px;border:0;display:block;background:transparent"></iframe>
+  </div>
 </div>
 
 <script src="/assets/brand.js" data-app="devformat" defer></script>
@@ -117,7 +158,7 @@ pre{font-family:"JetBrains Mono",monospace;font-size:12.5px;background:var(--sur
 (function(){
   'use strict';
   var $=function(s){return document.querySelector(s)};
-  document.querySelectorAll('.tab').forEach(function(t){t.addEventListener('click',function(){document.querySelectorAll('.tab').forEach(function(x){x.setAttribute('aria-selected','false')});t.setAttribute('aria-selected','true');document.querySelectorAll('.panel').forEach(function(p){p.classList.remove('on')});$('#'+t.dataset.tab).classList.add('on')})});
+  document.querySelectorAll('.tab').forEach(function(t){t.addEventListener('click',function(){document.querySelectorAll('.tab').forEach(function(x){x.setAttribute('aria-selected','false')});t.setAttribute('aria-selected','true');document.querySelectorAll('.panel').forEach(function(p){p.classList.remove('on')});$('#'+t.dataset.tab).classList.add('on');if(t.dataset.tab==='vault'){var vf=document.getElementById('vault-frame');if(vf&&!vf.src&&vf.dataset.src)vf.src=vf.dataset.src;}})});
   function copy(el,btn){navigator.clipboard.writeText(el.value||el.textContent||'').then(function(){var o=btn.textContent;btn.textContent='Tersalin ✓';setTimeout(function(){btn.textContent=o},1200)})}
   // JSON
   function jstat(msg,ok){$('#j-status').innerHTML='<span class="'+(ok?'ok':'bad')+'">'+msg+'</span>'}
@@ -153,6 +194,41 @@ pre{font-family:"JetBrains Mono",monospace;font-size:12.5px;background:var(--sur
       $('#jwt-status').innerHTML='<span class="ok">✓ Ter-decode'+extra+'</span>';
     }catch(e){$('#jwt-status').innerHTML='<span class="bad">✗ Gagal decode: '+e.message+'</span>'}
   });
+  // Diff
+  function dnorm(s){if($('#ws').checked)s=s.replace(/\s+/g,' ').trim();if($('#ci').checked)s=s.toLowerCase();return s}
+  function lcs(a,b){
+    var n=a.length,m=b.length,dp=[],i,j;
+    for(i=0;i<=n;i++){dp[i]=new Array(m+1).fill(0)}
+    for(i=n-1;i>=0;i--)for(j=m-1;j>=0;j--)dp[i][j]=dnorm(a[i])===dnorm(b[j])?dp[i+1][j+1]+1:Math.max(dp[i+1][j],dp[i][j+1]);
+    var res=[];i=0;j=0;
+    while(i<n&&j<m){
+      if(dnorm(a[i])===dnorm(b[j])){res.push({t:'eq',l:a[i]});i++;j++}
+      else if(dp[i+1][j]>=dp[i][j+1]){res.push({t:'del',l:a[i]});i++}
+      else{res.push({t:'add',l:b[j]});j++}
+    }
+    while(i<n){res.push({t:'del',l:a[i++]})}
+    while(j<m){res.push({t:'add',l:b[j++]})}
+    return res;
+  }
+  function desc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+  function drun(){
+    if(!$('#a'))return;
+    var a=$('#a').value.split('\n'),b=$('#b').value.split('\n');
+    if($('#a').value===''&&$('#b').value===''){$('#out').innerHTML='<div class="empty">Isi kedua kolom dulu.</div>';$('#stats').textContent='';return}
+    var d=lcs(a,b),html='',na=0,nb=0,add=0,del=0;
+    d.forEach(function(r){
+      if(r.t==='eq'){na++;nb++;html+='<div class="line"><div class="n">'+na+'</div><div class="s"></div><div class="t">'+desc(r.l)+'</div></div>'}
+      else if(r.t==='del'){na++;del++;html+='<div class="line del"><div class="n">'+na+'</div><div class="s">−</div><div class="t">'+desc(r.l)+'</div></div>'}
+      else{nb++;add++;html+='<div class="line add"><div class="n">'+nb+'</div><div class="s">+</div><div class="t">'+desc(r.l)+'</div></div>'}
+    });
+    $('#out').innerHTML=html;
+    $('#stats').innerHTML='<span class="add">+'+add+' ditambah</span> · <span class="del">−'+del+' dihapus</span> · '+(d.length-add-del)+' sama';
+  }
+  $('#run').addEventListener('click',drun);
+  ['ws','ci'].forEach(function(id){$('#'+id).addEventListener('change',drun)});
+  $('#swap').addEventListener('click',function(){var t=$('#a').value;$('#a').value=$('#b').value;$('#b').value=t;drun()});
+  $('#clear').addEventListener('click',function(){$('#a').value='';$('#b').value='';drun()});
+  $('#a').addEventListener('input',drun);$('#b').addEventListener('input',drun);
 })();
 </script>
 </body>

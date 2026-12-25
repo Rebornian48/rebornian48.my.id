@@ -15,6 +15,12 @@
   // so pin it and hide the toggle instead of showing a control that does nothing.
   const lockTheme = (selfScript && selfScript.dataset.themeLock) || '';
 
+  // Embedded in an iframe (e.g. inside a suite shell like /studio/, /wellness/,
+  // or /calc/ geometri)? Skip the brand bar to avoid a stacked double bar —
+  // the host shell already shows one. Theme still syncs live (below).
+  let embedded = false;
+  try { embedded = window.self !== window.top; } catch (e) { embedded = true; }
+
   // 2. init theme
   const savedTheme = localStorage.getItem('rebornian.theme');
   if (lockTheme) {
@@ -57,9 +63,22 @@
 
   function insertBar() {
     if (!document.body) return;
+    if (embedded) { wireEmbeddedThemeSync(); return; }
     if (document.querySelector('.r48-bar')) return;
     document.body.insertBefore(bar, document.body.firstChild);
     wireToggle();
+  }
+
+  // When embedded (no bar/toggle of our own), still follow theme changes the
+  // host or another tab makes via localStorage, so the embedded tool matches.
+  function wireEmbeddedThemeSync() {
+    if (lockTheme) return;
+    window.addEventListener('storage', ev => {
+      if (ev.key === 'rebornian.theme' && ev.newValue) {
+        document.documentElement.setAttribute('data-theme', ev.newValue);
+        window.dispatchEvent(new CustomEvent('r48:theme', { detail: { theme: ev.newValue } }));
+      }
+    });
   }
 
   function wireToggle() {
