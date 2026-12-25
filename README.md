@@ -14,6 +14,8 @@ Monorepo static site untuk `rebornian48.my.id` di Hostinger shared hosting.
 │   ├── choropleth.js        # logic app-specific choropleth (peta + parsing data)
 │   └── json/                # geojson besar (exclude dari git, upload manual ke server)
 ├── waktukita/               # jam lokal · cuaca · adzan · peta
+├── studio/                  # Image Studio (shell tab iframe: imgtool · meme · ascii · palette)
+├── wellness/                # Wellness (shell tab iframe: sehat · habit · pomodoro)
 ├── choropleth/              # peta 38 provinsi · upload CSV/Excel
 │   ├── index.html
 │   └── styles.css
@@ -38,16 +40,16 @@ Monorepo static site untuk `rebornian48.my.id` di Hostinger shared hosting.
 ├── tuang-sadayana/index.php # widget rehat sejenak (cangkir teh)
 ├── qr/                      # QR generator + reader (teks/URL/WiFi/vCard)
 ├── konverter/               # redirect → /calc/ (konverter satuan kini mode Unit Converter di calc)
-├── zakat/                   # kalkulator zakat (mal/penghasilan/emas/dagang/fitrah)
+├── zakat/                   # kalkulator zakat (standalone; juga di /islamic/ sbg tab Zakat → islamic/zakat.php)
 ├── devformat/               # Dev tools — JSON · Base64 · URL · JWT decoder · Diff
-├── palette/                 # color palette + gradient builder
-├── pomodoro/                # focus timer Pomodoro
-├── imgtool/                 # kompres/resize/konversi gambar
+├── palette/                 # color palette + gradient builder  → tab di /studio/
+├── pomodoro/                # focus timer Pomodoro  → tab di /wellness/
+├── imgtool/                 # kompres/resize/konversi gambar  → tab di /studio/
 ├── diff/                    # redirect → /devformat/ (diff kini tab di devformat)
-├── sehat/                   # BMI · kalori (TDEE) · kebutuhan air
-├── habit/                   # habit tracker (LocalStorage)
-├── meme/                    # meme generator (canvas)
-├── ascii/                   # gambar → ASCII art
+├── sehat/                   # BMI · kalori (TDEE) · kebutuhan air  → tab di /wellness/
+├── habit/                   # habit tracker (LocalStorage)  → tab di /wellness/
+├── meme/                    # meme generator (canvas)  → tab di /studio/
+├── ascii/                   # gambar → ASCII art  → tab di /studio/
 ├── DEPLOY.md                # panduan deploy Hostinger
 ├── CHANGELOG.md             # riwayat rilis
 └── .gitignore
@@ -111,6 +113,8 @@ Isi `theme.css`: variabel CSS `--bg`, `--bg-2`, `--surface`, `--surface-2`, `--t
 | islamic | `/islamic/` | Islami | Al-Quran (EQuran.id) + Doa & Dzikir + Jadwal Shalat + Imsakiyah worldwide + Cari Kota multi-metode |
 | calendar | `/calendar/` | Kalender | Kalender Nusantara (Masehi × Hijriah × Cina × Jawa, neptu, pranata mangsa) + Kalkulator Usia (shio, windu, Maya Long Count) via `/calendar/agecalc.php` |
 | calc | `/calc/` | Kalkulator | **Calculator Suite** — standard · scientific · graphing · programmer (DEC/BIN/HEX/OCT) · date · geometri 2D/3D (embed GeoCalc) · unit converter (termasuk Data digital) · currency |
+| studio | `/studio/` | Kreatif | **Image Studio** — shell bertab: kompres/konversi gambar (imgtool) · meme · gambar→ASCII · palet/gradient (palette), tiap alat via iframe |
+| wellness | `/wellness/` | Kesehatan | **Wellness** — shell bertab: BMI/kalori/air (sehat) · habit tracker · Pomodoro, tiap alat via iframe |
 | asetku | `/asetku/` | Finansial | Personal finance tracker — net worth, distribusi aset, import/export |
 | notepad | `/notepad/` | Produktivitas | LocalStorage editor — undo/redo, find/replace, autosave, export .TXT/.MD/.HTML |
 | paint | `/paint/` | Kreatif | Pixel Studio — brush, layer, zoom, palette |
@@ -119,16 +123,16 @@ Isi `theme.css`: variabel CSS `--bg`, `--bg-2`, `--surface`, `--surface-2`, `--t
 | tuang-sadayana | `/tuang-sadayana/` | Rehat | Widget rehat sejenak — cangkir teh + quote |
 | qr | `/qr/` | Utility | QR Studio — generate QR (teks/URL/WiFi/vCard, PNG/SVG) + reader dari gambar/kamera |
 | konverter | `/konverter/` | Konverter | **Redirect → `/calc/`** (mode Unit Converter + Currency) |
-| zakat | `/zakat/` | Islami | Kalkulator zakat mal, penghasilan, emas/perak, perdagangan, fitrah (nisab 85g emas) |
+| zakat | `/zakat/` | Islami | Kalkulator zakat mal, penghasilan, emas/perak, perdagangan, fitrah (nisab 85g emas) — **juga di `/islamic/` → `islamic/zakat.php`** |
 | devformat | `/devformat/` | Dev | **Dev tools** — JSON format/minify/validate · Base64 · URL · JWT decoder · Diff teks (LCS) — client-side |
-| palette | `/palette/` | Kreatif | Color builder — shade/tint, harmoni, generator gradient CSS |
-| pomodoro | `/pomodoro/` | Fokus | Timer Pomodoro — ring countdown, siklus fokus/istirahat, bunyi + notifikasi |
-| imgtool | `/imgtool/` | Gambar | Kompres/resize/konversi gambar JPG/WEBP/PNG — tanpa upload |
+| palette | `/palette/` | Kreatif | Color builder — shade/tint, harmoni, generator gradient CSS — **tab di `/studio/`** |
+| pomodoro | `/pomodoro/` | Fokus | Timer Pomodoro — ring countdown, siklus fokus/istirahat, bunyi + notifikasi — **tab di `/wellness/`** |
+| imgtool | `/imgtool/` | Gambar | Kompres/resize/konversi gambar JPG/WEBP/PNG — tanpa upload — **tab di `/studio/`** |
 | diff | `/diff/` | Dev | **Redirect → `/devformat/`** (tab Diff) |
-| sehat | `/sehat/` | Kesehatan | BMI + berat ideal · kalori TDEE (Mifflin-St Jeor) · kebutuhan air |
-| habit | `/habit/` | Produktivitas | Habit tracker — centang harian, streak, rekap 7 hari, import/export |
-| meme | `/meme/` | Kreatif | Meme generator — teks atas/bawah ala klasik, atur font/outline, unduh PNG |
-| ascii | `/ascii/` | Kreatif | Gambar → ASCII art — atur lebar/karakter/invert, salin / unduh .txt / PNG |
+| sehat | `/sehat/` | Kesehatan | BMI + berat ideal · kalori TDEE (Mifflin-St Jeor) · kebutuhan air — **tab di `/wellness/`** |
+| habit | `/habit/` | Produktivitas | Habit tracker — centang harian, streak, rekap 7 hari, import/export — **tab di `/wellness/`** |
+| meme | `/meme/` | Kreatif | Meme generator — teks atas/bawah ala klasik, atur font/outline, unduh PNG — **tab di `/studio/`** |
+| ascii | `/ascii/` | Kreatif | Gambar → ASCII art — atur lebar/karakter/invert, salin / unduh .txt / PNG — **tab di `/studio/`** |
 
 ## Dev lokal
 

@@ -12,9 +12,10 @@ rebornian48/
 │   ├── waktukita.css, waktukita.js
 │   └── choropleth.js
 ├── waktukita/, choropleth/, geocalc/, basajawatools/, codevault/  # HTML apps
+├── studio/, wellness/       # suite shell (tab + iframe ke mini-app lain)
 ├── support/, devkit/, calc/, asetku/, notepad/, paint/            # PHP apps
 ├── music-instruments/, randomizer/, tuang-sadayana/               # PHP apps
-├── islamic/{index,imsakiyah,waktu-shalat}.php    # multi-page app
+├── islamic/{index,imsakiyah,waktu-shalat,zakat}.php    # multi-page app
 └── calendar/{index,agecalc}.php                  # multi-page app
 ```
 

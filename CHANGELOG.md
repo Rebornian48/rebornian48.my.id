@@ -10,6 +10,10 @@ Format ikut [Keep a Changelog](https://keepachangelog.com/id/1.1.0/). Versi tanp
   - **`devformat` → Dev tools**: `diff` (bandingkan teks, LCS) ditambahkan sebagai tab ke-5 (JSON · Base64 · URL · JWT · **Diff**). `/diff/` di-redirect ke `/devformat/`.
   - **`devkit` tetap berdiri sendiri** — isinya alat kependudukan ID (Cek NIK + GenderSense), bukan dev tools, jadi tidak digabung ke `devformat` meski namanya mirip.
   - `/konverter/` dan `/diff/` kini stub redirect (`meta refresh` + canonical) agar bookmark lama tidak rusak. Katalog root diperbarui.
+  - **`studio` (Image Studio) baru** — shell bertab menyatukan `imgtool` · `meme` · `ascii` · `palette` (tiap alat dimuat lazy via iframe). App aslinya tetap bisa diakses langsung.
+  - **`wellness` baru** — shell bertab menyatukan `sehat` · `habit` · `pomodoro` (lazy iframe).
+  - **`islamic` + Zakat**: kalkulator zakat di-port jadi `islamic/zakat.php` bertema Islamic (navy/gold, Cinzel) dan ditambahkan sebagai tab di nav islamic. `/zakat/` standalone tetap ada.
+  - **`brand.js`**: brand-bar otomatis disembunyikan saat halaman dimuat di dalam iframe (deteksi `self !== top`) agar tidak ada bar ganda di suite shell (studio/wellness) maupun embed geocalc di calc; sinkronisasi tema tetap jalan lewat `localStorage`.
 
 ### Added
 - **12 mini-app baru** (client-side, ikut design system waktukita: token `theme.css`, brand-bar `/assets/brand.js`, theme toggle `rebornian.theme`). Semua diproses di browser — aman untuk static hosting.
