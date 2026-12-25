@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Image Studio — rebornian48</title>
+<title>Creative Studio — rebornian48</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -33,9 +33,9 @@ iframe{width:100%;height:calc(100vh - 230px);min-height:520px;border:0;display:b
 <body>
 <div class="wrap">
   <div class="app-head">
-    <span class="pill">Kreatif · Gambar &amp; Warna</span>
-    <h1>Image <span class="accent">Studio</span></h1>
-    <p>Satu tempat untuk olah gambar: kompres &amp; konversi, bikin meme, ubah foto jadi ASCII art, dan racik palet warna — semuanya diproses di browser.</p>
+    <span class="pill">Kreatif · Gambar · Lukis · Musik</span>
+    <h1>Creative <span class="accent">Studio</span></h1>
+    <p>Satu tempat berkarya: kompres &amp; konversi gambar, bikin meme, ubah foto jadi ASCII art, racik palet warna, melukis piksel, dan main alat musik — semuanya di browser.</p>
   </div>
 
   <div class="tabs" role="tablist">
@@ -43,6 +43,8 @@ iframe{width:100%;height:calc(100vh - 230px);min-height:520px;border:0;display:b
     <button class="tab" aria-selected="false" data-tab="meme"><span class="ic">😂</span> Meme</button>
     <button class="tab" aria-selected="false" data-tab="ascii"><span class="ic">🔡</span> ASCII</button>
     <button class="tab" aria-selected="false" data-tab="palette"><span class="ic">🎨</span> Warna</button>
+    <button class="tab" aria-selected="false" data-tab="paint"><span class="ic">🖌️</span> Lukis</button>
+    <button class="tab" aria-selected="false" data-tab="music"><span class="ic">🎹</span> Musik</button>
   </div>
 
   <div class="frame-card">
@@ -50,8 +52,10 @@ iframe{width:100%;height:calc(100vh - 230px);min-height:520px;border:0;display:b
     <div class="panel" id="panel-meme"><iframe title="Meme Generator" data-src="/meme/"></iframe></div>
     <div class="panel" id="panel-ascii"><iframe title="ASCII Art" data-src="/ascii/"></iframe></div>
     <div class="panel" id="panel-palette"><iframe title="Palette — color &amp; gradient" data-src="/palette/"></iframe></div>
+    <div class="panel" id="panel-paint"><iframe title="Pixel Studio — Web Paint" data-src="/paint/"></iframe></div>
+    <div class="panel" id="panel-music"><iframe title="Music Studio — virtual instruments" data-src="/music-instruments/"></iframe></div>
   </div>
-  <p class="hint">Tiap alat tetap bisa dibuka langsung: /imgtool/ · /meme/ · /ascii/ · /palette/</p>
+  <p class="hint">Tiap alat tetap bisa dibuka langsung: /imgtool/ · /meme/ · /ascii/ · /palette/ · /paint/ · /music-instruments/</p>
 </div>
 
 <script src="/assets/brand.js" data-app="studio" defer></script>

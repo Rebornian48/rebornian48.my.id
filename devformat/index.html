@@ -61,7 +61,7 @@ pre{font-family:"JetBrains Mono",monospace;font-size:12.5px;background:var(--sur
   <div class="app-head">
     <span class="pill">Dev · Format &amp; Decode</span>
     <h1>Dev<span class="accent">Format</span></h1>
-    <p>Rapikan JSON, encode/decode Base64 &amp; URL, bedah token JWT, dan bandingkan dua versi teks — semuanya di browser, tanpa kirim data ke server.</p>
+    <p>Rapikan JSON, encode/decode Base64 &amp; URL, bedah token JWT, bandingkan teks (diff), dan simpan snippet kode (Vault) — satu kit buat ngoding.</p>
   </div>
 
   <div class="tabs" role="tablist">
@@ -70,6 +70,7 @@ pre{font-family:"JetBrains Mono",monospace;font-size:12.5px;background:var(--sur
     <button class="tab" aria-selected="false" data-tab="url">URL</button>
     <button class="tab" aria-selected="false" data-tab="jwt">JWT</button>
     <button class="tab" aria-selected="false" data-tab="diff">Diff</button>
+    <button class="tab" aria-selected="false" data-tab="vault">Vault</button>
   </div>
 
   <!-- JSON -->
@@ -144,6 +145,12 @@ pre{font-family:"JetBrains Mono",monospace;font-size:12.5px;background:var(--sur
     <div class="stats" id="stats"></div>
     <div class="out" id="out"><div class="empty">Hasil perbandingan muncul di sini.</div></div>
   </div>
+
+  <!-- VAULT (embedded CodeVault) -->
+  <div class="card panel" id="vault" style="padding:0;overflow:hidden">
+    <iframe id="vault-frame" title="CodeVault — snippet manager" data-src="/codevault/"
+      style="width:100%;height:calc(100vh - 240px);min-height:520px;border:0;display:block;background:transparent"></iframe>
+  </div>
 </div>
 
 <script src="/assets/brand.js" data-app="devformat" defer></script>
@@ -151,7 +158,7 @@ pre{font-family:"JetBrains Mono",monospace;font-size:12.5px;background:var(--sur
 (function(){
   'use strict';
   var $=function(s){return document.querySelector(s)};
-  document.querySelectorAll('.tab').forEach(function(t){t.addEventListener('click',function(){document.querySelectorAll('.tab').forEach(function(x){x.setAttribute('aria-selected','false')});t.setAttribute('aria-selected','true');document.querySelectorAll('.panel').forEach(function(p){p.classList.remove('on')});$('#'+t.dataset.tab).classList.add('on')})});
+  document.querySelectorAll('.tab').forEach(function(t){t.addEventListener('click',function(){document.querySelectorAll('.tab').forEach(function(x){x.setAttribute('aria-selected','false')});t.setAttribute('aria-selected','true');document.querySelectorAll('.panel').forEach(function(p){p.classList.remove('on')});$('#'+t.dataset.tab).classList.add('on');if(t.dataset.tab==='vault'){var vf=document.getElementById('vault-frame');if(vf&&!vf.src&&vf.dataset.src)vf.src=vf.dataset.src;}})});
   function copy(el,btn){navigator.clipboard.writeText(el.value||el.textContent||'').then(function(){var o=btn.textContent;btn.textContent='Tersalin ✓';setTimeout(function(){btn.textContent=o},1200)})}
   // JSON
   function jstat(msg,ok){$('#j-status').innerHTML='<span class="'+(ok?'ok':'bad')+'">'+msg+'</span>'}
