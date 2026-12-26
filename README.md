@@ -19,8 +19,8 @@ Monorepo static site untuk `rebornian48.my.id` di Hostinger shared hosting.
 │   └── json/                # geojson besar (exclude dari git, upload manual ke server)
 ├── waktukita/               # jam lokal · cuaca · adzan · peta  → tab di /waktu/
 ├── studio/                  # Creative Studio — 1 halaman inline, 6 tab: kompres · meme · ascii · palet · paint · musik
-├── wellness/                # Wellness (shell tab iframe: sehat · habit · pomodoro)
-├── waktu/                   # Waktu & Kalender (shell tab iframe: waktukita · calendar · agecalc)
+├── wellness/                # Wellness — 1 halaman inline, 3 tab: sehat · habit · pomodoro
+├── waktu/                   # Waktu & Kalender — 1 halaman inline, 3 tab: waktukita · calendar · agecalc
 ├── choropleth/              # peta 38 provinsi · upload CSV/Excel
 │   ├── index.html
 │   └── styles.css
@@ -29,10 +29,11 @@ Monorepo static site untuk `rebornian48.my.id` di Hostinger shared hosting.
 ├── codevault/               # backend api.php + data snippet (frontend kini native tab "Vault" di /devformat/; index.html = redirect)
 ├── support/index.php        # donation hub (Saweria, Trakteer, dll)
 ├── devkit/index.php         # hub tools ID — Cek NIK + GenderSense
-├── islamic/                 # Al-Quran · Doa · Jadwal Shalat
-│   ├── index.php
-│   ├── imsakiyah.php        # multi-metode kiblat + puasa
-│   └── waktu-shalat.php     # 500+ kota worldwide
+├── islamic/                 # Islami — 1 halaman inline, 6 tab: Quran · Doa · Shalat · Imsakiyah · Cari Kota · Zakat
+│   ├── index.php            # semua tab inline di sini (scope per #isl-*, ID sub-halaman di-prefix)
+│   ├── imsakiyah.php        # standalone, tak ditautkan lagi (kini tab Imsakiyah)
+│   ├── waktu-shalat.php     # standalone, tak ditautkan lagi (kini tab Cari Kota, 500+ kota)
+│   └── zakat.php            # standalone, tak ditautkan lagi (kini tab Zakat; /zakat/ redirect ke sini)
 ├── calendar/                # Kalender Nusantara  → tab di /waktu/
 │   ├── index.php
 │   └── agecalc.php          # kalkulator usia (shio, windu, Maya Long Count)
@@ -100,7 +101,7 @@ Isi `theme.css`: variabel CSS `--bg`, `--bg-2`, `--surface`, `--surface-2`, `--t
 
 | App | Path | Tag | Fungsi |
 |---|---|---|---|
-| waktu | `/waktu/` | Waktu | **Waktu & Kalender** — shell bertab: dashboard jam/cuaca/adzan (waktukita) · kalender Nusantara (calendar) · kalkulator usia (agecalc), via iframe |
+| waktu | `/waktu/` | Waktu | **Waktu & Kalender** — satu halaman, 3 tab inline (tanpa iframe): dashboard jam/cuaca/adzan (waktukita) · kalender Nusantara (calendar) · kalkulator usia (agecalc) |
 | waktukita | `/waktukita/` | Utility | Jam lokal · cuaca real-time · jadwal adzan Kemenag RI · peta Leaflet — **tab di `/waktu/`** |
 | choropleth | `/choropleth/` | Data Viz | Peta 38 provinsi Indonesia · upload CSV/Excel · neraca produksi · export SVG/PNG |
 | sejarah-indonesia | `/sejarah-indonesia/` | Sejarah | Peta linimasa sejarah Indonesia (prasejarah → kini) — D3, geser/putar timeline, filter per zaman/tema/kota, kronologi kerajaan |
@@ -109,11 +110,11 @@ Isi `theme.css`: variabel CSS `--bg`, `--bg-2`, `--surface`, `--surface-2`, `--t
 | codevault | `/codevault/` | Dev | **Redirect → `/devformat/?tab=vault`** — frontend snippet manager kini native tab **Vault** di devformat; folder tetap menyimpan backend `api.php` + `snippets_data.json` |
 | support | `/support/` | Dukungan | Donation hub — Saweria, Trakteer, Karyakarsa, Sociabuzz, Tako, Nih Buat Jajan |
 | devkit | `/devkit/` | Utility | Hub tools ID — Cek NIK (parsing 16 digit) + GenderSense (deteksi gender dari nama) |
-| islamic | `/islamic/` | Islami | Al-Quran (EQuran.id) + Doa & Dzikir + Jadwal Shalat + Imsakiyah worldwide + Cari Kota multi-metode |
+| islamic | `/islamic/` | Islami | **Satu halaman, 6 tab inline** (tanpa iframe, tanpa pindah halaman): Al-Quran (EQuran.id) · Doa & Dzikir · Jadwal Shalat · Imsakiyah · Cari Kota (500+ kota multi-metode) · Zakat |
 | calendar | `/calendar/` | Kalender | Kalender Nusantara (Masehi × Hijriah × Cina × Jawa, neptu, pranata mangsa) + Kalkulator Usia via `/calendar/agecalc.php` — **tab di `/waktu/`** |
 | calc | `/calc/` | Kalkulator | **Calculator Suite** — standard · scientific · graphing · programmer (DEC/BIN/HEX/OCT) · date · geometri 2D/3D (native, eks-GeoCalc) · unit converter (termasuk Data digital) · currency |
 | studio | `/studio/` | Kreatif | **Creative Studio** — satu halaman, 6 tab inline (tanpa iframe, tanpa folder terpisah): kompres & konversi gambar · meme · ASCII art · palet/gradient · pixel paint · alat musik virtual. Semua 100% di browser |
-| wellness | `/wellness/` | Kesehatan | **Wellness** — shell bertab: BMI/kalori/air (sehat) · habit tracker · Pomodoro, tiap alat via iframe |
+| wellness | `/wellness/` | Kesehatan | **Wellness** — satu halaman, 3 tab inline (tanpa iframe): BMI/kalori/air (sehat) · habit tracker · Pomodoro |
 | asetku | `/asetku/` | Finansial | Personal finance tracker — net worth, distribusi aset, import/export |
 | notepad | `/notepad/` | Produktivitas | LocalStorage editor — undo/redo, find/replace, autosave, export .TXT/.MD/.HTML |
 | randomizer | `/randomizer/` | Game | 10-in-1 suite — Coin Flip, Dice, Random Number, Password Gen, Draw Cards, Seat Picker, dll |
@@ -164,7 +165,7 @@ Sebelas app dari `miniapps.zip` di-integrate as-is (styling asli dipertahankan) 
 - **JANGAN pakai `require_once /assets/theme.php`** — file itu ga ada, PHP fatal error → page blank setelah brand-bar. Kalau app asalnya punya baris itu (misal `agecalc`, `cek_nik`), hapus.
 - **`body { display: flex; align-items: center; }`** — bikin brand-bar shrink ke pill kecil. Sudah di-fix di `brand.css` v3 (width:100% + align-self:stretch).
 - **App yang dark-native** (randomizer, devkit, calc) — jangan force `body{background !important}` ke cream. Kartu + text mereka didesain untuk dark surface. Shim `miniapp-restyle.css` v2 sudah tidak force body paint.
-- **Sub-route pattern**: kalau 2 app punya domain sama, merge as `parent/child.php` dengan pill nav switcher (lihat `islamic/imsakiyah.php`, `islamic/waktu-shalat.php`, `calendar/agecalc.php`).
+- **Pola inline multi-tab** (menggantikan sub-route pill-nav lama): app sejenis dilebur ke SATU halaman bertab (`studio`, `wellness`, `waktu`, `islamic`) — tiap modul di-scope ke root sendiri (`#tool-*` / `#isl-*`): CSS di-prefix via scoper, JS dibungkus per-root. Kalau ID antar-modul bentrok (mis. `imsakiyah` ↔ `waktu-shalat` berbagi `#clock-display`, `#city-search`, dll.), ID sub-halaman diberi prefix unik (`im-`/`ws-`/`zk-`) di markup+CSS+JS supaya jQuery/`getElementById` global tetap benar. Init API/geolokasi di-**lazy** per tab (hanya jalan saat tab pertama dibuka → tak ada prompt lokasi ganda saat load). Pustaka bersama (jQuery/Leaflet/Tone.js/dll.) dimuat sekali. File standalone modul tetap ada tapi tak ditautkan.
 
 ## Riwayat perubahan
 
