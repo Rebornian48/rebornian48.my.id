@@ -370,6 +370,33 @@ body{font-family:'Manrope',sans-serif;background:var(--bg);color:var(--text);dis
 <link rel="stylesheet" href="/assets/theme.css">
 <link rel="stylesheet" href="/assets/miniapp-restyle.css">
 <script>(function(){var s=localStorage.getItem("rebornian.theme");var d=matchMedia("(prefers-color-scheme: dark)").matches;document.documentElement.setAttribute("data-theme",s||(d?"dark":"light"));})();</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "DevKit ID — Tools & Utilities",
+  "url": "https://rebornian48.my.id/devkit/",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Any",
+  "browserRequirements": "Requires JavaScript",
+  "inLanguage": "id-ID",
+  "isPartOf": {
+    "@type": "WebSite",
+    "@id": "https://rebornian48.my.id/#website"
+  },
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "IDR"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "rebornian48",
+    "url": "https://rebornian48.my.id/"
+  },
+  "description": "Tools kependudukan Indonesia: parsing dan cek NIK 16 digit (wilayah, tanggal lahir, gender) plus deteksi gender dari nama."
+}
+</script>
 </head>
 <body>
 

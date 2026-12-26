@@ -85,6 +85,33 @@
 <link rel="stylesheet" href="/assets/theme.css">
 <link rel="stylesheet" href="/assets/miniapp-restyle.css">
 <script>(function(){var s=localStorage.getItem("rebornian.theme");var d=matchMedia("(prefers-color-scheme: dark)").matches;document.documentElement.setAttribute("data-theme",s||(d?"dark":"light"));})();</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Al-Quran Digital — EQuran.id",
+  "url": "https://rebornian48.my.id/islamic/",
+  "applicationCategory": "LifestyleApplication",
+  "operatingSystem": "Any",
+  "browserRequirements": "Requires JavaScript",
+  "inLanguage": "id-ID",
+  "isPartOf": {
+    "@type": "WebSite",
+    "@id": "https://rebornian48.my.id/#website"
+  },
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "IDR"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "rebornian48",
+    "url": "https://rebornian48.my.id/"
+  },
+  "description": "Al-Quran digital: baca 30 juz lengkap dengan terjemahan, doa harian, dan jadwal shalat. Sumber data EQuran.id."
+}
+</script>
 </head>
 <body class="min-h-screen text-gray-100 relative">
 

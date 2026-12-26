@@ -512,6 +512,22 @@
 <link rel="stylesheet" href="/assets/theme.css">
 <link rel="stylesheet" href="/assets/miniapp-restyle.css">
 <script>(function(){var s=localStorage.getItem("rebornian.theme");var d=matchMedia("(prefers-color-scheme: dark)").matches;document.documentElement.setAttribute("data-theme",s||(d?"dark":"light"));})();</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "NOTEPAD — Local Storage Edition",
+  "url": "https://rebornian48.my.id/notepad/",
+  "applicationCategory": "UtilitiesApplication",
+  "operatingSystem": "Any",
+  "browserRequirements": "Requires JavaScript",
+  "inLanguage": "id-ID",
+  "isPartOf": { "@type": "WebSite", "@id": "https://rebornian48.my.id/#website" },
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "IDR" },
+  "publisher": { "@type": "Organization", "name": "rebornian48", "url": "https://rebornian48.my.id/" },
+  "description": "Notepad berbasis LocalStorage — tulis catatan cepat yang otomatis tersimpan di browser, tanpa login dan tanpa server."
+}
+</script>
 </head>
 <body>
 <div class="app-wrap">
