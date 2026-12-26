@@ -6,9 +6,7 @@
 <title>Calculator Suite — rebornian48</title>
 <link rel="stylesheet" href="/assets/brand.css">
 <script src="/assets/brand.js" data-app="calc" defer></script>
-<link rel="stylesheet" href="/calc/tw.css">
-<script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha384-1H217gwSVyLSIfaLxHbE7dRb3v4mYCKbpQvzx0cegeju1MVsGrX5xXxAvs/HgeFs" crossorigin="anonymous"></script>
-<link href="https://fonts.googleapis.com/css2?family=Segoe+UI:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/calc/tw.css"><link href="https://fonts.googleapis.com/css2?family=Segoe+UI:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   :root {
@@ -1086,7 +1084,22 @@
 </div><!-- app-container -->
 
 <script>
-$(function(){
+document.addEventListener('DOMContentLoaded', function(){
+
+const $  = s => document.querySelector(s);
+const $$ = s => document.querySelectorAll(s);
+// Mirror jQuery's .data() coercion (true/false/null/number/JSON, else string)
+function dataVal(el, key){
+  const v = el.dataset[key];
+  if (v === undefined) return undefined;
+  if (v === 'true') return true;
+  if (v === 'false') return false;
+  if (v === 'null') return null;
+  if (v === '') return v;
+  if (v === +v + '') return +v;
+  if (/^(?:\{[\w\W]*\}|\[[\w\W]*\])$/.test(v)) { try { return JSON.parse(v); } catch(e){} }
+  return v;
+}
 
 /* ============================================================
    SHARED CALC ENGINE
@@ -1102,25 +1115,25 @@ function resetState(s) {
   s.display = '0'; s.history = ''; s.firstOperand = null;
   s.operator = null; s.waitingForSecond = false; s.justCalc = false;
 }
-let sciState = $.extend(true, {}, calcState);
-let progState = $.extend(true, {}, calcState);
+let sciState = { ...calcState };
+let progState = { ...calcState };
 
-function fitDisplay(val, $el) {
+function fitDisplay(val, el) {
   const len = val.toString().length;
-  $el.removeClass('sm xs');
-  if (len > 18) $el.addClass('xs');
-  else if (len > 12) $el.addClass('sm');
+  el.classList.remove('sm','xs');
+  if (len > 18) el.classList.add('xs');
+  else if (len > 12) el.classList.add('sm');
 }
 
 function renderStd() {
   fitDisplay(calcState.display, $('#std-display'));
-  $('#std-display').text(calcState.display);
-  $('#std-history').text(calcState.history);
+  $('#std-display').textContent = calcState.display;
+  $('#std-history').textContent = calcState.history;
 }
 function renderSci() {
   fitDisplay(sciState.display, $('#sci-display'));
-  $('#sci-display').text(sciState.display);
-  $('#sci-history').text(sciState.history);
+  $('#sci-display').textContent = sciState.display;
+  $('#sci-history').textContent = sciState.history;
 }
 
 function applyOperator(a, op, b) {
@@ -1155,14 +1168,14 @@ function pushHistory(expr, val) {
   renderHistory();
 }
 function renderHistory() {
-  const $list = $('#history-list');
+  const list = $('#history-list');
   if (historyLog.length === 0) {
-    $list.html('<div style="text-align:center;color:var(--text-dim);font-size:12px;padding:20px;">No history yet</div>');
+    list.innerHTML = '<div style="text-align:center;color:var(--text-dim);font-size:12px;padding:20px;">No history yet</div>';
     return;
   }
-  $list.empty();
+  list.innerHTML = '';
   historyLog.forEach((h) => {
-    $list.append(`
+    list.insertAdjacentHTML('beforeend', `
       <div class="history-entry" data-val="${h.val}">
         <div class="history-expr">${h.expr}</div>
         <div class="history-val">${h.val}</div>
@@ -1217,8 +1230,10 @@ function handleStdAction(action) {
   renderStd();
 }
 
-$('#panel-standard').on('click', '.btn', function(){
-  handleStdAction($(this).data('action'));
+$('#panel-standard').addEventListener('click', function(e){
+  const btn = e.target.closest('.btn');
+  if (!btn || !this.contains(btn)) return;
+  handleStdAction(dataVal(btn, 'action'));
 });
 
 /* ============================================================
@@ -1227,23 +1242,23 @@ $('#panel-standard').on('click', '.btn', function(){
 let sciInverse = false;
 let sciAngleMode = 'deg';
 
-$('#sci-inv-toggle').on('click', function(){
+$('#sci-inv-toggle').addEventListener('click', function(){
   sciInverse = !sciInverse;
-  $(this).css('color', sciInverse ? 'var(--accent)' : '');
+  this.style.color = sciInverse ? 'var(--accent)' : '';
   updateSciLabels();
 });
-$('#sci-deg-toggle').on('click', function(){
+$('#sci-deg-toggle').addEventListener('click', function(){
   sciAngleMode = sciAngleMode === 'deg' ? 'rad' : 'deg';
-  $(this).text(sciAngleMode.toUpperCase());
+  this.textContent = sciAngleMode.toUpperCase();
 });
 
 function updateSciLabels() {
   if (sciInverse) {
-    $('#sci-sin').text('sin⁻¹'); $('#sci-cos').text('cos⁻¹'); $('#sci-tan').text('tan⁻¹');
-    $('#sci-sq').text('√x'); $('#sci-sqrt').text('x²'); $('#sci-cube').text('y√x');
+    $('#sci-sin').textContent='sin⁻¹'; $('#sci-cos').textContent='cos⁻¹'; $('#sci-tan').textContent='tan⁻¹';
+    $('#sci-sq').textContent='√x'; $('#sci-sqrt').textContent='x²'; $('#sci-cube').textContent='y√x';
   } else {
-    $('#sci-sin').text('sin'); $('#sci-cos').text('cos'); $('#sci-tan').text('tan');
-    $('#sci-sq').text('x²'); $('#sci-sqrt').text('√x'); $('#sci-cube').text('x³');
+    $('#sci-sin').textContent='sin'; $('#sci-cos').textContent='cos'; $('#sci-tan').textContent='tan';
+    $('#sci-sq').textContent='x²'; $('#sci-sqrt').textContent='√x'; $('#sci-cube').textContent='x³';
   }
 }
 
@@ -1304,7 +1319,7 @@ function handleSciAction(action, fn) {
       case 'cos': res = sciInverse ? fromRad(Math.acos(x)) : Math.cos(toRad(x)); break;
       case 'tan': res = sciInverse ? fromRad(Math.atan(x)) : Math.tan(toRad(x)); break;
       case 'pow': s.firstOperand = x; s.operator = '^'; s.history = `${x} ^`; s.waitingForSecond = true; renderSci(); return;
-      case 'inv_toggle': sciInverse = !sciInverse; $('#sci-inv-toggle').css('color', sciInverse ? 'var(--accent)' : ''); updateSciLabels(); return;
+      case 'inv_toggle': sciInverse = !sciInverse; $('#sci-inv-toggle').style.color = sciInverse ? 'var(--accent)' : ''; updateSciLabels(); return;
     }
     s.display = formatNum(res);
     s.justCalc = true;
@@ -1312,8 +1327,10 @@ function handleSciAction(action, fn) {
   renderSci();
 }
 
-$('#panel-scientific').on('click', '.btn', function(){
-  handleSciAction($(this).data('action'), $(this).data('fn'));
+$('#panel-scientific').addEventListener('click', function(e){
+  const btn = e.target.closest('.btn');
+  if (!btn || !this.contains(btn)) return;
+  handleSciAction(dataVal(btn, 'action'), dataVal(btn, 'fn'));
 });
 
 /* ============================================================
@@ -1325,7 +1342,7 @@ let progFirst = null;
 let progWaiting = false;
 
 function getProgVal() {
-  const txt = $('#prog-display').text().replace(/\s/g,'');
+  const txt = $('#prog-display').textContent.replace(/\s/g,'');
   if (txt === '' || txt === '0') return 0;
   switch(progBase) {
     case 'HEX': return parseInt(txt, 16);
@@ -1346,58 +1363,60 @@ function setProgVal(n) {
     case 'BIN': disp = n.toString(2); break;
     default: disp = n.toString();
   }
-  $('#prog-display').text(disp);
+  $('#prog-display').textContent = disp;
   updateProgBases(n);
   updateBitDisplay(n);
 }
 
 function updateProgBases(n) {
   n = Math.trunc(n);
-  $('#pb-hex').text(n.toString(16).toUpperCase() || '0');
-  $('#pb-dec').text(n.toString(10) || '0');
-  $('#pb-oct').text(n.toString(8) || '0');
+  $('#pb-hex').textContent = n.toString(16).toUpperCase() || '0';
+  $('#pb-dec').textContent = n.toString(10) || '0';
+  $('#pb-oct').textContent = n.toString(8) || '0';
   let bin = n.toString(2);
   bin = bin.padStart(Math.ceil(bin.length/4)*4, '0');
   bin = bin.replace(/(.{4})/g, '$1 ').trim();
-  $('#pb-bin').text(bin || '0');
+  $('#pb-bin').textContent = bin || '0';
 }
 
 function updateBitDisplay(n) {
   n = Math.trunc(n) & 0xFFFFFFFF;
   const bin = (n >>> 0).toString(2).padStart(32, '0');
-  const $bd = $('#bit-display');
-  $bd.empty();
+  const bd = $('#bit-display');
+  bd.innerHTML = '';
   for (let i = 0; i < 32; i++) {
-    if (i > 0 && i % 4 === 0) $bd.append('<span class="bit-sep"></span>');
+    if (i > 0 && i % 4 === 0) bd.insertAdjacentHTML('beforeend', '<span class="bit-sep"></span>');
     const bit = bin[i];
-    $bd.append(`<span class="bit ${bit==='1'?'on':''}" data-bit="${31-i}">${bit}</span>`);
+    bd.insertAdjacentHTML('beforeend', `<span class="bit ${bit==='1'?'on':''}" data-bit="${31-i}">${bit}</span>`);
   }
 }
 
-$('#bit-display').on('click', '.bit', function(){
-  const bitPos = parseInt($(this).data('bit'));
+$('#bit-display').addEventListener('click', function(e){
+  const el = e.target.closest('.bit');
+  if (!el || !this.contains(el)) return;
+  const bitPos = parseInt(dataVal(el, 'bit'));
   let n = Math.trunc(getProgVal()) & 0xFFFFFFFF;
   n ^= (1 << bitPos);
   setProgVal(n);
 });
 
-$('.base-btn').on('click', function(){
-  const newBase = $(this).data('base');
+$$('.base-btn').forEach(bb => bb.addEventListener('click', function(){
+  const newBase = dataVal(this, 'base');
   const curVal = getProgVal();
   progBase = newBase;
-  $('.base-btn').removeClass('active');
-  $(this).addClass('active');
+  $$('.base-btn').forEach(x => x.classList.remove('active'));
+  this.classList.add('active');
   updateProgButtons();
   setProgVal(curVal);
-});
+}));
 
 function updateProgButtons() {
-  $('.prog-hex').each(function(){
+  $$('.prog-hex').forEach(function(el){
     const isHex = progBase === 'HEX';
-    $(this).css('opacity', isHex ? '1' : '0.3').prop('disabled', !isHex);
+    el.style.opacity = isHex ? '1' : '0.3'; el.disabled = !isHex;
   });
-  $('#prog-grid .btn').each(function(){
-    const action = $(this).data('action');
+  $$('#prog-grid .btn').forEach(function(el){
+    const action = dataVal(el, 'action');
     if (action === undefined || action === null) return;
     const str = String(action);
     if (!/^[0-9]$/.test(str)) return;
@@ -1405,13 +1424,15 @@ function updateProgButtons() {
     let enabled = true;
     if (progBase === 'BIN' && d > 1) enabled = false;
     else if (progBase === 'OCT' && d > 7) enabled = false;
-    $(this).css('opacity', enabled ? '1' : '0.3').prop('disabled', !enabled);
+    el.style.opacity = enabled ? '1' : '0.3'; el.disabled = !enabled;
   });
 }
 
-$('#panel-programmer').on('click', '.btn', function(){
-  const action = $(this).data('action');
-  const prog = $(this).data('prog');
+$('#panel-programmer').addEventListener('click', function(e){
+  const btn = e.target.closest('.btn');
+  if (!btn || !this.contains(btn)) return;
+  const action = dataVal(btn, 'action');
+  const prog = dataVal(btn, 'prog');
   if (prog) {
     const a = getProgVal();
     if (['and','or','xor','lsh','rsh'].includes(prog)) { progFirst = a; progOp = prog; progWaiting = true; return; }
@@ -1419,11 +1440,11 @@ $('#panel-programmer').on('click', '.btn', function(){
     if (prog === 'mod') { progFirst = a; progOp = 'mod'; progWaiting = true; return; }
   }
   if (!action) return;
-  const cur = $('#prog-display').text();
-  if (action === 'ac') { $('#prog-display').text('0'); progFirst = null; progOp = null; progWaiting = false; updateProgBases(0); updateBitDisplay(0); return; }
+  const cur = $('#prog-display').textContent;
+  if (action === 'ac') { $('#prog-display').textContent = '0'; progFirst = null; progOp = null; progWaiting = false; updateProgBases(0); updateBitDisplay(0); return; }
   if (action === 'del') {
     const t = cur.length > 1 ? cur.slice(0,-1) : '0';
-    $('#prog-display').text(t); updateProgBases(getProgVal()); updateBitDisplay(getProgVal()); return;
+    $('#prog-display').textContent = t; updateProgBases(getProgVal()); updateBitDisplay(getProgVal()); return;
   }
   if (action === 'eq') {
     if (progFirst !== null && progOp) {
@@ -1441,8 +1462,8 @@ $('#panel-programmer').on('click', '.btn', function(){
   const ch = action.toString();
   const validChars = { HEX: /^[0-9A-Fa-f]$/, DEC: /^[0-9]$/, OCT: /^[0-7]$/, BIN: /^[01]$/ };
   if (validChars[progBase].test(ch)) {
-    if (progWaiting) { $('#prog-display').text(ch); progWaiting = false; }
-    else { const t = cur === '0' ? ch : cur + ch; $('#prog-display').text(t); }
+    if (progWaiting) { $('#prog-display').textContent = ch; progWaiting = false; }
+    else { const t = cur === '0' ? ch : cur + ch; $('#prog-display').textContent = t; }
     updateProgBases(getProgVal()); updateBitDisplay(getProgVal());
   }
 });
@@ -1518,29 +1539,29 @@ function drawGraph() {
     if (!started) { ctx.moveTo(cx, cy); started = true; } else ctx.lineTo(cx, cy);
   }
   ctx.stroke(); ctx.shadowBlur = 0;
-  $('#g-range-label').text(`x: [${xMin.toFixed(1)}, ${xMax.toFixed(1)}]`);
+  $('#g-range-label').textContent = `x: [${xMin.toFixed(1)}, ${xMax.toFixed(1)}]`;
 }
 
 function plotGraph() {
-  graphExpr = $('#graph-expr').val().trim();
-  $('#graph-error').text('');
-  try { drawGraph(); } catch(e) { $('#graph-error').text('Invalid expression: ' + e.message); }
+  graphExpr = $('#graph-expr').value.trim();
+  $('#graph-error').textContent = '';
+  try { drawGraph(); } catch(e) { $('#graph-error').textContent = 'Invalid expression: ' + e.message; }
 }
 
-$('#graph-plot-btn').on('click', plotGraph);
-$('#graph-expr').on('keypress', function(e){ if (e.which === 13) plotGraph(); });
-$('#g-zoom-in').on('click', function(){ const c = (graphRange.xMin + graphRange.xMax)/2, r = (graphRange.xMax - graphRange.xMin)/4; graphRange.xMin = c-r; graphRange.xMax = c+r; drawGraph(); });
-$('#g-zoom-out').on('click', function(){ const c = (graphRange.xMin + graphRange.xMax)/2, r = (graphRange.xMax - graphRange.xMin); graphRange.xMin = c-r; graphRange.xMax = c+r; drawGraph(); });
-$('#g-reset').on('click', function(){ graphRange = { xMin: -10, xMax: 10 }; drawGraph(); });
+$('#graph-plot-btn').addEventListener('click', plotGraph);
+$('#graph-expr').addEventListener('keypress', function(e){ if (e.key === 'Enter') plotGraph(); });
+$('#g-zoom-in').addEventListener('click', function(){ const c = (graphRange.xMin + graphRange.xMax)/2, r = (graphRange.xMax - graphRange.xMin)/4; graphRange.xMin = c-r; graphRange.xMax = c+r; drawGraph(); });
+$('#g-zoom-out').addEventListener('click', function(){ const c = (graphRange.xMin + graphRange.xMax)/2, r = (graphRange.xMax - graphRange.xMin); graphRange.xMin = c-r; graphRange.xMax = c+r; drawGraph(); });
+$('#g-reset').addEventListener('click', function(){ graphRange = { xMin: -10, xMax: 10 }; drawGraph(); });
 
 /* ============================================================
    DATE CALCULATION
    ============================================================ */
 function today() { return new Date().toISOString().split('T')[0]; }
-$('#date-start').val(today()); $('#date-end').val(today()); $('#date-add-start').val(today());
+$('#date-start').value = today(); $('#date-end').value = today(); $('#date-add-start').value = today();
 
 function calcDateDiff() {
-  const s = new Date($('#date-start').val()), e = new Date($('#date-end').val());
+  const s = new Date($('#date-start').value), e = new Date($('#date-end').value);
   if (isNaN(s) || isNaN(e)) return;
   const diff = e - s;
   const sign = diff >= 0 ? '' : '-';
@@ -1550,35 +1571,35 @@ function calcDateDiff() {
   const months = Math.floor(rem / 30.44);
   const days = Math.round(rem - months * 30.44);
   let mainText = years > 0 ? `${sign}${years}y ${months}m ${days}d` : months > 0 ? `${sign}${months}m ${days}d` : `${sign}${totalDays} days`;
-  $('#date-diff-main').text(mainText);
+  $('#date-diff-main').textContent = mainText;
   const weeks = Math.floor(totalDays / 7);
-  $('#date-diff-sub').html(`<b>${sign}${totalDays}</b> total days<br><b>${sign}${weeks}</b> weeks, <b>${totalDays%7}</b> days<br><b>${sign}${Math.round(totalDays * 24)}</b> hours`);
+  $('#date-diff-sub').innerHTML = `<b>${sign}${totalDays}</b> total days<br><b>${sign}${weeks}</b> weeks, <b>${totalDays%7}</b> days<br><b>${sign}${Math.round(totalDays * 24)}</b> hours`;
 }
 
-$('#date-start, #date-end').on('change', calcDateDiff);
+$$('#date-start, #date-end').forEach(el => el.addEventListener('change', calcDateDiff));
 calcDateDiff();
 
-$('.date-mode-tab').on('click', function(){
-  $('.date-mode-tab').removeClass('active'); $(this).addClass('active');
-  const mode = $(this).data('dmode');
-  if (mode === 'diff') { $('#date-diff-panel').show(); $('#date-add-panel').hide(); }
-  else { $('#date-diff-panel').hide(); $('#date-add-panel').show(); }
-});
+$$('.date-mode-tab').forEach(tab => tab.addEventListener('click', function(){
+  $$('.date-mode-tab').forEach(t => t.classList.remove('active')); this.classList.add('active');
+  const mode = dataVal(this, 'dmode');
+  if (mode === 'diff') { $('#date-diff-panel').style.display = ''; $('#date-add-panel').style.display = 'none'; }
+  else { $('#date-diff-panel').style.display = 'none'; $('#date-add-panel').style.display = ''; }
+}));
 
 function calcDateAdd(sign) {
-  const s = new Date($('#date-add-start').val());
+  const s = new Date($('#date-add-start').value);
   if (isNaN(s)) return;
-  const amount = parseInt($('#date-add-amount').val()) * sign;
-  const unit = $('#date-add-unit').val();
+  const amount = parseInt($('#date-add-amount').value) * sign;
+  const unit = $('#date-add-unit').value;
   let result = new Date(s);
   if (unit === 'days') result.setDate(result.getDate() + amount);
   else if (unit === 'weeks') result.setDate(result.getDate() + amount * 7);
   else if (unit === 'months') result.setMonth(result.getMonth() + amount);
   else if (unit === 'years') result.setFullYear(result.getFullYear() + amount);
-  $('#date-add-result').text(result.toLocaleDateString('id-ID', { weekday:'long', year:'numeric', month:'long', day:'numeric' }));
+  $('#date-add-result').textContent = result.toLocaleDateString('id-ID', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
 }
-$('#date-add-plus').on('click', function(){ calcDateAdd(1); });
-$('#date-add-minus').on('click', function(){ calcDateAdd(-1); });
+$('#date-add-plus').addEventListener('click', function(){ calcDateAdd(1); });
+$('#date-add-minus').addEventListener('click', function(){ calcDateAdd(-1); });
 
 /* ============================================================
    UNIT CONVERTER
@@ -1600,63 +1621,66 @@ const converters = {
 
 function populateConvUnits(cat) {
   const c = converters[cat];
-  $('#conv-from-unit, #conv-to-unit').empty();
-  c.units.forEach(u => { $('#conv-from-unit').append(`<option>${u}</option>`); $('#conv-to-unit').append(`<option>${u}</option>`); });
-  $('#conv-to-unit option:eq(1)').prop('selected', true);
+  $('#conv-from-unit').innerHTML = ''; $('#conv-to-unit').innerHTML = '';
+  c.units.forEach(u => { $('#conv-from-unit').insertAdjacentHTML('beforeend', `<option>${u}</option>`); $('#conv-to-unit').insertAdjacentHTML('beforeend', `<option>${u}</option>`); });
+  if ($('#conv-to-unit').options[1]) $('#conv-to-unit').options[1].selected = true;
   doConvert();
 }
 
 function doConvert() {
-  const cat = $('#conv-category').val(), c = converters[cat];
-  const from = $('#conv-from-unit').val(), to = $('#conv-to-unit').val();
-  const val = parseFloat($('#conv-input').val());
+  const cat = $('#conv-category').value, c = converters[cat];
+  const from = $('#conv-from-unit').value, to = $('#conv-to-unit').value;
+  const val = parseFloat($('#conv-input').value);
   if (isNaN(val)) return;
   let result = c.convert ? c.convert(val, from, to) : val * c.toBase[c.units.indexOf(from)] / c.toBase[c.units.indexOf(to)];
   const formatted = result % 1 === 0 ? result : parseFloat(result.toPrecision(8));
-  $('#conv-output').val(formatted);
-  $('#conv-formula').text(`${val} ${from} = ${formatted} ${to}`);
+  $('#conv-output').value = formatted;
+  $('#conv-formula').textContent = `${val} ${from} = ${formatted} ${to}`;
 }
 
-$('#conv-category').on('change', function(){ populateConvUnits($(this).val()); });
-$('#conv-from-unit, #conv-to-unit, #conv-input').on('change input', doConvert);
+$('#conv-category').addEventListener('change', function(){ populateConvUnits(this.value); });
+$$('#conv-from-unit, #conv-to-unit, #conv-input').forEach(el => { el.addEventListener('change', doConvert); el.addEventListener('input', doConvert); });
 populateConvUnits('length');
 
 /* ============================================================
    MODE SWITCHING (sidebar + bottom nav)
    ============================================================ */
 function switchMode(mode) {
-  $('.nav-item').removeClass('active');
-  $(`.nav-item[data-mode="${mode}"]`).addClass('active');
-  $('.bnav-item').removeClass('active');
-  $(`.bnav-item[data-mode="${mode}"]`).addClass('active');
-  $('.mode-panel').removeClass('active');
-  $(`#panel-${mode}`).addClass('active');
+  $$('.nav-item').forEach(x => x.classList.remove('active'));
+  { const el = $(`.nav-item[data-mode="${mode}"]`); if (el) el.classList.add('active'); }
+  $$('.bnav-item').forEach(x => x.classList.remove('active'));
+  { const el = $(`.bnav-item[data-mode="${mode}"]`); if (el) el.classList.add('active'); }
+  $$('.mode-panel').forEach(x => x.classList.remove('active'));
+  { const el = $(`#panel-${mode}`); if (el) el.classList.add('active'); }
   if (mode === 'graphing') { setTimeout(plotGraph, 80); }
   if (mode === 'geometri') { const f = document.getElementById('geo-frame'); if (f && !f.src && f.dataset.src) f.src = f.dataset.src; }
 }
 
-$('.nav-item').on('click', function(){ switchMode($(this).data('mode')); });
-$('.bnav-item').on('click', function(){ switchMode($(this).data('mode')); });
+$$('.nav-item').forEach(el => el.addEventListener('click', function(){ switchMode(dataVal(this, 'mode')); }));
+$$('.bnav-item').forEach(el => el.addEventListener('click', function(){ switchMode(dataVal(this, 'mode')); }));
 
 /* ============================================================
    HISTORY
    ============================================================ */
-$('#history-toggle').on('click', function(){ $('#history-panel').toggleClass('open'); });
-$('#history-close').on('click', function(){ $('#history-panel').removeClass('open'); });
-$('#history-clear').on('click', function(){ historyLog = []; renderHistory(); });
-$(document).on('click', '.history-entry', function(){
-  const val = $(this).data('val');
+$('#history-toggle').addEventListener('click', function(){ $('#history-panel').classList.toggle('open'); });
+$('#history-close').addEventListener('click', function(){ $('#history-panel').classList.remove('open'); });
+$('#history-clear').addEventListener('click', function(){ historyLog = []; renderHistory(); });
+document.addEventListener('click', function(e){
+  const entry = e.target.closest('.history-entry');
+  if (!entry) return;
+  const val = dataVal(entry, 'val');
   calcState.display = val.toString(); calcState.justCalc = true;
   renderStd();
-  $('#history-panel').removeClass('open');
+  $('#history-panel').classList.remove('open');
   switchMode('standard');
 });
 
 /* ============================================================
    KEYBOARD SUPPORT
    ============================================================ */
-$(document).on('keydown', function(e) {
-  const activeMode = $('.nav-item.active').data('mode') || $('.bnav-item.active').data('mode');
+document.addEventListener('keydown', function(e) {
+  const am1 = $('.nav-item.active'), am2 = $('.bnav-item.active');
+  const activeMode = (am1 && dataVal(am1, 'mode')) || (am2 && dataVal(am2, 'mode'));
   if (activeMode !== 'standard' && activeMode !== 'scientific') return;
   const s = activeMode === 'standard' ? handleStdAction : handleSciAction;
   const key = e.key;
@@ -1708,13 +1732,14 @@ async function ccFetchWithFallback(path) {
 }
 
 function ccSetStatus(msg, type) {
-  const $s = $('#cc-status');
-  $s.removeClass('loading error ok');
-  if (!msg) { $s.html(''); return; }
+  const sEl = $('#cc-status');
+  sEl.classList.remove('loading','error','ok');
+  if (!msg) { sEl.innerHTML = ''; return; }
   const icon = type === 'loading' ? '<span class="spin">⟳</span> '
              : type === 'error'   ? '⚠ '
              : '✓ ';
-  $s.addClass(type).html(icon + msg);
+  if (type) sEl.classList.add(type);
+  sEl.innerHTML = icon + msg;
 }
 
 async function ccLoadCurrencies() {
@@ -1731,7 +1756,7 @@ async function ccLoadCurrencies() {
     // Set sensible defaults
     ccSetFromTo('usd', 'idr');
     ccSetStatus('', '');
-    $('#cc-convert-btn').prop('disabled', false);
+    $('#cc-convert-btn').disabled = false;
     await ccConvert();
   } catch(e) {
     ccSetStatus('Failed to load currencies. Check connection.', 'error');
@@ -1746,19 +1771,19 @@ function buildCcOptions(codes) {
     html += `<option value="${code}" title="${name}">${label}</option>`;
   });
   ccAllOptions = html;
-  $('#cc-from, #cc-to').html(html);
+  $$('#cc-from, #cc-to').forEach(el => el.innerHTML = html);
 }
 
 function ccSetFromTo(from, to) {
-  if (ccCurrencies[from]) $('#cc-from').val(from);
-  if (ccCurrencies[to])   $('#cc-to').val(to);
+  if (ccCurrencies[from]) $('#cc-from').value = from;
+  if (ccCurrencies[to])   $('#cc-to').value = to;
 }
 
 // Filter: rebuild selects based on search input
-$('#currency-filter').on('input', function() {
-  const q = $(this).val().toLowerCase().trim();
-  const fromVal = $('#cc-from').val();
-  const toVal   = $('#cc-to').val();
+$('#currency-filter').addEventListener('input', function() {
+  const q = this.value.toLowerCase().trim();
+  const fromVal = $('#cc-from').value;
+  const toVal   = $('#cc-to').value;
   let filtered;
   if (!q) {
     filtered = Object.keys(ccCurrencies).sort();
@@ -1773,41 +1798,41 @@ $('#currency-filter').on('input', function() {
     const name = ccCurrencies[code] || code;
     html += `<option value="${code}">${code.toUpperCase()} – ${name}</option>`;
   });
-  $('#cc-from, #cc-to').html(html);
+  $$('#cc-from, #cc-to').forEach(el => el.innerHTML = html);
   // Restore previous selection if still in filtered list
-  if (filtered.includes(fromVal)) $('#cc-from').val(fromVal);
-  if (filtered.includes(toVal))   $('#cc-to').val(toVal);
+  if (filtered.includes(fromVal)) $('#cc-from').value = fromVal;
+  if (filtered.includes(toVal))   $('#cc-to').value = toVal;
 });
 
 // Swap button
-$('#cc-swap').on('click', function() {
-  const from = $('#cc-from').val();
-  const to   = $('#cc-to').val();
-  $(this).addClass('spinning');
-  setTimeout(() => $(this).removeClass('spinning'), 300);
-  $('#cc-from').val(to);
-  $('#cc-to').val(from);
+$('#cc-swap').addEventListener('click', function() {
+  const from = $('#cc-from').value;
+  const to   = $('#cc-to').value;
+  this.classList.add('spinning');
+  setTimeout(() => this.classList.remove('spinning'), 300);
+  $('#cc-from').value = to;
+  $('#cc-to').value = from;
   ccConvert();
 });
 
 // Convert on button or input change
-$('#cc-convert-btn').on('click', ccConvert);
-$('#cc-amount').on('input', function() {
+$('#cc-convert-btn').addEventListener('click', ccConvert);
+$('#cc-amount').addEventListener('input', function() {
   if (Object.keys(ccCurrencies).length > 0) ccConvert();
 });
-$('#cc-from, #cc-to').on('change', ccConvert);
+$$('#cc-from, #cc-to').forEach(el => el.addEventListener('change', ccConvert));
 
 async function ccConvert() {
-  const fromCode = $('#cc-from').val();
-  const toCode   = $('#cc-to').val();
-  const amount   = parseFloat($('#cc-amount').val());
+  const fromCode = $('#cc-from').value;
+  const toCode   = $('#cc-to').value;
+  const amount   = parseFloat($('#cc-amount').value);
   if (!fromCode || !toCode || isNaN(amount)) return;
 
   if (fromCode === toCode) {
-    $('#cc-result-from').text(`${amount.toLocaleString()} ${fromCode.toUpperCase()}`);
-    $('#cc-result-main').text(amount.toLocaleString('en-US', { maximumFractionDigits: 6 }));
-    $('#cc-result-code').text(toCode.toUpperCase() + ' – ' + (ccCurrencies[toCode] || ''));
-    $('#cc-result-rate').text('1 ' + fromCode.toUpperCase() + ' = 1 ' + toCode.toUpperCase());
+    $('#cc-result-from').textContent = `${amount.toLocaleString()} ${fromCode.toUpperCase()}`;
+    $('#cc-result-main').textContent = amount.toLocaleString('en-US', { maximumFractionDigits: 6 });
+    $('#cc-result-code').textContent = toCode.toUpperCase() + ' – ' + (ccCurrencies[toCode] || '');
+    $('#cc-result-rate').textContent = '1 ' + fromCode.toUpperCase() + ' = 1 ' + toCode.toUpperCase();
     ccSetStatus('', '');
     return;
   }
@@ -1832,7 +1857,7 @@ async function ccConvert() {
     }
     ccDisplayResult(fromCode, toCode, amount, rate, data.date);
     ccSetStatus('', '');
-    $('#currency-updated').text('Updated: ' + (data.date || 'latest'));
+    $('#currency-updated').textContent = 'Updated: ' + (data.date || 'latest');
   } catch(e) {
     ccSetStatus('Failed to fetch rate. Try again.', 'error');
   }
@@ -1843,17 +1868,14 @@ function ccDisplayResult(from, to, amount, rate, date) {
   const fromName = ccCurrencies[from] || from.toUpperCase();
   const toName   = ccCurrencies[to]   || to.toUpperCase();
 
-  $('#cc-result-from').text(
-    `${amount.toLocaleString('en-US', { maximumFractionDigits: 6 })} ${from.toUpperCase()} (${fromName})`
-  );
-  $('#cc-result-main').text(
-    result.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 6 })
-  );
-  $('#cc-result-code').text(to.toUpperCase() + ' – ' + toName);
-  $('#cc-result-rate').text(
+  $('#cc-result-from').textContent =
+    `${amount.toLocaleString('en-US', { maximumFractionDigits: 6 })} ${from.toUpperCase()} (${fromName})`;
+  $('#cc-result-main').textContent =
+    result.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 6 });
+  $('#cc-result-code').textContent = to.toUpperCase() + ' – ' + toName;
+  $('#cc-result-rate').textContent =
     `1 ${from.toUpperCase()} = ${rate.toLocaleString('en-US', { maximumFractionDigits: 8 })} ${to.toUpperCase()}`
-    + (date ? `  ·  Rate date: ${date}` : '')
-  );
+    + (date ? `  ·  Rate date: ${date}` : '');
   ccSetStatus('', '');
 }
 
