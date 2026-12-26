@@ -18,7 +18,7 @@ Monorepo static site untuk `rebornian48.my.id` di Hostinger shared hosting.
 │   ├── choropleth.js        # logic app-specific choropleth (peta + parsing data)
 │   └── json/                # geojson besar (exclude dari git, upload manual ke server)
 ├── waktukita/               # jam lokal · cuaca · adzan · peta  → tab di /waktu/
-├── studio/                  # Creative Studio (shell tab iframe: imgtool · meme · ascii · palette · paint · music)
+├── studio/                  # Creative Studio — 1 halaman inline, 6 tab: kompres · meme · ascii · palet · paint · musik
 ├── wellness/                # Wellness (shell tab iframe: sehat · habit · pomodoro)
 ├── waktu/                   # Waktu & Kalender (shell tab iframe: waktukita · calendar · agecalc)
 ├── choropleth/              # peta 38 provinsi · upload CSV/Excel
@@ -39,21 +39,15 @@ Monorepo static site untuk `rebornian48.my.id` di Hostinger shared hosting.
 ├── calc/index.php           # Calculator Suite — standard/scientific/graphing/programmer/date/geometri/converter/currency
 ├── asetku/index.php         # personal finance tracker
 ├── notepad/index.php        # LocalStorage editor
-├── paint/index.php          # Pixel Studio  → tab di /studio/
-├── music-instruments/index.php  # 5 virtual instrument  → tab di /studio/
 ├── randomizer/index.php     # 10-in-1 game/tools suite
 ├── tuang-sadayana/index.php # widget rehat sejenak (cangkir teh)
 ├── qr/                      # QR generator + reader (teks/URL/WiFi/vCard)
 ├── zakat/                   # redirect → /islamic/zakat.php (kalkulator zakat kini tab Zakat di islamic)
 ├── devformat/               # Dev tools — JSON · Base64 · URL · JWT decoder · Diff · Vault (codevault native)
-├── palette/                 # color palette + gradient builder  → tab di /studio/
 ├── pomodoro/                # focus timer Pomodoro  → tab di /wellness/
-├── imgtool/                 # kompres/resize/konversi gambar  → tab di /studio/
 ├── diff/                    # redirect → /devformat/ (diff kini tab di devformat)
 ├── sehat/                   # BMI · kalori (TDEE) · kebutuhan air  → tab di /wellness/
 ├── habit/                   # habit tracker (LocalStorage)  → tab di /wellness/
-├── meme/                    # meme generator (canvas)  → tab di /studio/
-├── ascii/                   # gambar → ASCII art  → tab di /studio/
 ├── tools/tailwind/          # build Tailwind kecil (tw.css) untuk halaman PHP — committed, tidak di-serve
 ├── DEPLOY.md                # panduan deploy Hostinger
 ├── CHANGELOG.md             # riwayat rilis
@@ -120,25 +114,19 @@ Isi `theme.css`: variabel CSS `--bg`, `--bg-2`, `--surface`, `--surface-2`, `--t
 | islamic | `/islamic/` | Islami | Al-Quran (EQuran.id) + Doa & Dzikir + Jadwal Shalat + Imsakiyah worldwide + Cari Kota multi-metode |
 | calendar | `/calendar/` | Kalender | Kalender Nusantara (Masehi × Hijriah × Cina × Jawa, neptu, pranata mangsa) + Kalkulator Usia via `/calendar/agecalc.php` — **tab di `/waktu/`** |
 | calc | `/calc/` | Kalkulator | **Calculator Suite** — standard · scientific · graphing · programmer (DEC/BIN/HEX/OCT) · date · geometri 2D/3D (native, eks-GeoCalc) · unit converter (termasuk Data digital) · currency |
-| studio | `/studio/` | Kreatif | **Creative Studio** — satu halaman bertab (inline, tanpa iframe): kompres/konversi (imgtool) · meme · ASCII · palet/gradient (palette) · pixel paint · alat musik |
+| studio | `/studio/` | Kreatif | **Creative Studio** — satu halaman, 6 tab inline (tanpa iframe, tanpa folder terpisah): kompres & konversi gambar · meme · ASCII art · palet/gradient · pixel paint · alat musik virtual. Semua 100% di browser |
 | wellness | `/wellness/` | Kesehatan | **Wellness** — shell bertab: BMI/kalori/air (sehat) · habit tracker · Pomodoro, tiap alat via iframe |
 | asetku | `/asetku/` | Finansial | Personal finance tracker — net worth, distribusi aset, import/export |
 | notepad | `/notepad/` | Produktivitas | LocalStorage editor — undo/redo, find/replace, autosave, export .TXT/.MD/.HTML |
-| paint | `/paint/` | Kreatif | Pixel Studio — brush, layer, zoom, palette — **tab di `/studio/`** |
-| music-instruments | `/music-instruments/` | Musik | Virtual instrument — piano, guitar, drum, violin, trumpet — **tab di `/studio/`** |
 | randomizer | `/randomizer/` | Game | 10-in-1 suite — Coin Flip, Dice, Random Number, Password Gen, Draw Cards, Seat Picker, dll |
 | tuang-sadayana | `/tuang-sadayana/` | Rehat | Widget rehat sejenak — cangkir teh + quote |
 | qr | `/qr/` | Utility | QR Studio — generate QR (teks/URL/WiFi/vCard, PNG/SVG) + reader dari gambar/kamera |
 | zakat | `/zakat/` | Islami | **Redirect → `/islamic/zakat.php`** — kalkulator zakat mal, penghasilan, emas/perak, perdagangan, fitrah (nisab 85g emas) kini tab **Zakat** di `/islamic/` |
 | devformat | `/devformat/` | Dev | **Dev tools** — JSON · Base64 · URL · JWT decoder · Diff teks (LCS) · **Vault** (codevault snippet manager, native; backend `/codevault/api.php`). Deep-link `?tab=<json\|b64\|url\|jwt\|diff\|vault>` |
-| palette | `/palette/` | Kreatif | Color builder — shade/tint, harmoni, generator gradient CSS — **tab di `/studio/`** |
 | pomodoro | `/pomodoro/` | Fokus | Timer Pomodoro — ring countdown, siklus fokus/istirahat, bunyi + notifikasi — **tab di `/wellness/`** |
-| imgtool | `/imgtool/` | Gambar | Kompres/resize/konversi gambar JPG/WEBP/PNG — tanpa upload — **tab di `/studio/`** |
 | diff | `/diff/` | Dev | **Redirect → `/devformat/`** (tab Diff) |
 | sehat | `/sehat/` | Kesehatan | BMI + berat ideal · kalori TDEE (Mifflin-St Jeor) · kebutuhan air — **tab di `/wellness/`** |
 | habit | `/habit/` | Produktivitas | Habit tracker — centang harian, streak, rekap 7 hari, import/export — **tab di `/wellness/`** |
-| meme | `/meme/` | Kreatif | Meme generator — teks atas/bawah ala klasik, atur font/outline, unduh PNG — **tab di `/studio/`** |
-| ascii | `/ascii/` | Kreatif | Gambar → ASCII art — atur lebar/karakter/invert, salin / unduh .txt / PNG — **tab di `/studio/`** |
 
 ## Dev lokal
 
