@@ -12,7 +12,7 @@ rebornian48/
 │   ├── waktukita.css, waktukita.js
 │   └── choropleth.js
 ├── waktukita/, choropleth/, basajawatools/, codevault/, sejarah-indonesia/  # HTML apps
-├── geocalc/, konverter/, diff/  # redirect stub (meta refresh) ke app pengganti
+├── geocalc/, konverter/, diff/, zakat/  # redirect stub (meta refresh) ke app pengganti
 ├── studio/, wellness/, waktu/  # suite shell (tab + iframe ke mini-app lain)
 ├── support/, devkit/, calc/, asetku/, notepad/, paint/            # PHP apps
 ├── music-instruments/, randomizer/, tuang-sadayana/               # PHP apps

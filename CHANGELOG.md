@@ -13,7 +13,7 @@ Format ikut [Keep a Changelog](https://keepachangelog.com/id/1.1.0/). Versi tanp
   - `/konverter/` dan `/diff/` kini stub redirect (`meta refresh` + canonical) agar bookmark lama tidak rusak. Katalog root diperbarui.
   - **`studio` (Image Studio) baru** — shell bertab menyatukan `imgtool` · `meme` · `ascii` · `palette` (tiap alat dimuat lazy via iframe). App aslinya tetap bisa diakses langsung.
   - **`wellness` baru** — shell bertab menyatukan `sehat` · `habit` · `pomodoro` (lazy iframe).
-  - **`islamic` + Zakat**: kalkulator zakat di-port jadi `islamic/zakat.php` bertema Islamic (navy/gold, Cinzel) dan ditambahkan sebagai tab di nav islamic. `/zakat/` standalone tetap ada.
+  - **`islamic` + Zakat**: kalkulator zakat di-port jadi `islamic/zakat.php` bertema Islamic (navy/gold, Cinzel) dan ditambahkan sebagai tab di nav islamic. `/zakat/` standalone kini **di-redirect** ke `/islamic/zakat.php` (menghentikan duplikasi agar tidak drift — logika & field kedua salinan sudah identik; `islamic/zakat.php` jadi kanonik, tidak diubah).
   - **`brand.js`**: brand-bar otomatis disembunyikan saat halaman dimuat di dalam iframe (deteksi `self !== top`) agar tidak ada bar ganda di suite shell (studio/wellness); sinkronisasi tema tetap jalan lewat `localStorage`.
   - **`studio` → Creative Studio**: `paint` (pixel art) &amp; `music-instruments` (studio musik) ditambahkan sebagai tab (lazy iframe). Jadi: gambar · meme · ASCII · warna · lukis · musik.
   - **`devformat` + Vault**: `codevault` (snippet manager, backend PHP) ditambahkan sebagai tab "Vault" (lazy iframe).

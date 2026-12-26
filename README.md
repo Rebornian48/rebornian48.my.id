@@ -42,7 +42,7 @@ Monorepo static site untuk `rebornian48.my.id` di Hostinger shared hosting.
 ├── tuang-sadayana/index.php # widget rehat sejenak (cangkir teh)
 ├── qr/                      # QR generator + reader (teks/URL/WiFi/vCard)
 ├── konverter/               # redirect → /calc/ (konverter satuan kini mode Unit Converter di calc)
-├── zakat/                   # kalkulator zakat (standalone; juga di /islamic/ sbg tab Zakat → islamic/zakat.php)
+├── zakat/                   # redirect → /islamic/zakat.php (kalkulator zakat kini tab Zakat di islamic)
 ├── devformat/               # Dev tools — JSON · Base64 · URL · JWT decoder · Diff
 ├── palette/                 # color palette + gradient builder  → tab di /studio/
 ├── pomodoro/                # focus timer Pomodoro  → tab di /wellness/
@@ -129,7 +129,7 @@ Isi `theme.css`: variabel CSS `--bg`, `--bg-2`, `--surface`, `--surface-2`, `--t
 | tuang-sadayana | `/tuang-sadayana/` | Rehat | Widget rehat sejenak — cangkir teh + quote |
 | qr | `/qr/` | Utility | QR Studio — generate QR (teks/URL/WiFi/vCard, PNG/SVG) + reader dari gambar/kamera |
 | konverter | `/konverter/` | Konverter | **Redirect → `/calc/`** (mode Unit Converter + Currency) |
-| zakat | `/zakat/` | Islami | Kalkulator zakat mal, penghasilan, emas/perak, perdagangan, fitrah (nisab 85g emas) — **juga di `/islamic/` → `islamic/zakat.php`** |
+| zakat | `/zakat/` | Islami | **Redirect → `/islamic/zakat.php`** — kalkulator zakat mal, penghasilan, emas/perak, perdagangan, fitrah (nisab 85g emas) kini tab **Zakat** di `/islamic/` |
 | devformat | `/devformat/` | Dev | **Dev tools** — JSON · Base64 · URL · JWT decoder · Diff teks (LCS) · **Vault** (codevault snippet manager, iframe) |
 | palette | `/palette/` | Kreatif | Color builder — shade/tint, harmoni, generator gradient CSS — **tab di `/studio/`** |
 | pomodoro | `/pomodoro/` | Fokus | Timer Pomodoro — ring countdown, siklus fokus/istirahat, bunyi + notifikasi — **tab di `/wellness/`** |
