@@ -21,12 +21,12 @@ npm run build
 
 The script scans each page for the utility classes it uses and emits only those,
 replicating the old inline `tailwind.config` (custom colors, fonts, `darkMode:'class'`
-for asetku, `preflight:false` for support/codevault).
+for asetku, `preflight:false` for support).
 
 ## When you must rebuild
 
 After adding or changing any Tailwind utility class in one of these pages:
 `music-instruments`, `randomizer`, `notepad`, `calc`, `asetku`, `choropleth`,
-`support`, `codevault`, `islamic/{index,waktu-shalat,imsakiyah}`,
+`support`, `islamic/{index,waktu-shalat,imsakiyah}`,
 `calendar/index`. If you add classes built dynamically in JS (string concatenation
 rather than full literal class names), add them to a `safelist` in `build.mjs`.
