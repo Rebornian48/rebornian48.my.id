@@ -6,7 +6,6 @@
 <title>Pixel Studio — Web Paint</title>
 <link rel="stylesheet" href="/assets/brand.css">
 <script src="/assets/brand.js" data-app="paint" defer></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js" integrity="sha384-1H217gwSVyLSIfaLxHbE7dRb3v4mYCKbpQvzx0cegeju1MVsGrX5xXxAvs/HgeFs" crossorigin="anonymous"></script>
 <link href="https://cdnjs.cloudflare.com/ajax/libs/tailwindcss/2.2.19/tailwind.min.css" rel="stylesheet" integrity="sha384-HtMZLkYo+pR5/u7zCzXxMJP6QoNnQJt1qkHM0EaOPvGDIzaVZbmYr/TlvUZ/sKAg" crossorigin="anonymous">
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -548,7 +547,9 @@
 </div>
 
 <script>
-$(function() {
+document.addEventListener('DOMContentLoaded', function() {
+  const $ = s => document.querySelector(s);
+  const $$ = s => document.querySelectorAll(s);
   // ==== State ====
   const canvas = document.getElementById('paintCanvas');
   const ctx = canvas.getContext('2d');
@@ -578,68 +579,70 @@ $(function() {
     '#dd7e6b','#ea9999','#f9cb9c','#ffe599','#b6d7a8','#a2c4c9','#a4c2f4','#9fc5e8','#b4a7d6','#d5a6bd',
   ];
 
-  const $grid = $('#swatchGrid');
+  const grid = $('#swatchGrid');
   swatches.forEach((c, i) => {
-    const $s = $('<div>')
-      .addClass('color-swatch')
-      .css('background', c)
-      .attr('data-color', c);
-    if (i === 0) $s.addClass('active');
-    $grid.append($s);
+    const s = document.createElement('div');
+    s.className = 'color-swatch';
+    s.style.background = c;
+    s.setAttribute('data-color', c);
+    if (i === 0) s.classList.add('active');
+    grid.appendChild(s);
   });
 
   // ==== Color Events ====
-  $(document).on('click', '.color-swatch', function() {
-    const c = $(this).data('color');
-    setColor(c);
+  document.addEventListener('click', function(e) {
+    const sw = e.target.closest('.color-swatch');
+    if (sw) setColor(sw.dataset.color);
   });
 
-  $('#currentColorPreview').click(() => $('#colorPicker').click());
-  $('#colorPicker').on('input', function() { setColor(this.value); });
+  $('#currentColorPreview').addEventListener('click', () => $('#colorPicker').click());
+  $('#colorPicker').addEventListener('input', function() { setColor(this.value); });
 
   function setColor(c) {
     currentColor = c;
-    $('#currentColorPreview').css('background', c);
-    $('#colorHexLabel').text(c.toUpperCase());
-    $('#colorPicker').val(c);
-    $('.color-swatch').removeClass('active');
-    $(`.color-swatch[data-color="${c}"]`).addClass('active');
+    $('#currentColorPreview').style.background = c;
+    $('#colorHexLabel').textContent = c.toUpperCase();
+    $('#colorPicker').value = c;
+    $$('.color-swatch').forEach(el => el.classList.remove('active'));
+    const active = $(`.color-swatch[data-color="${c}"]`);
+    if (active) active.classList.add('active');
   }
 
   // ==== Brush Size ====
-  $('#brushSize').on('input', function() {
+  $('#brushSize').addEventListener('input', function() {
     brushSize = parseInt(this.value);
-    $('#brushSizeLabel').text(brushSize + 'px');
+    $('#brushSizeLabel').textContent = brushSize + 'px';
     const s = Math.min(brushSize, 50);
-    $('#brushPreviewDot').css({ width: s + 'px', height: s + 'px' });
+    const dot = $('#brushPreviewDot'); dot.style.width = s + 'px'; dot.style.height = s + 'px';
   });
 
   // ==== Opacity ====
-  $('#opacityRange').on('input', function() {
+  $('#opacityRange').addEventListener('input', function() {
     opacity = parseInt(this.value) / 100;
-    $('#opacityLabel').text(this.value + '%');
+    $('#opacityLabel').textContent = this.value + '%';
   });
 
   // ==== Text Size ====
-  $('#textSize').on('input', function() {
-    $('#textSizeLabel').text(this.value + 'px');
+  $('#textSize').addEventListener('input', function() {
+    $('#textSizeLabel').textContent = this.value + 'px';
   });
 
   // ==== Tool Selection ====
-  $(document).on('click', '.tool-btn[data-tool]', function() {
-    selectTool($(this).data('tool'));
+  document.addEventListener('click', function(e) {
+    const btn = e.target.closest('.tool-btn[data-tool]');
+    if (btn) selectTool(btn.dataset.tool);
   });
 
   function selectTool(tool) {
     currentTool = tool;
-    $('.tool-btn[data-tool]').removeClass('active');
-    $(`.tool-btn[data-tool="${tool}"]`).addClass('active');
-    $('#currentToolLabel').text(tool.charAt(0).toUpperCase() + tool.slice(1));
+    $$('.tool-btn[data-tool]').forEach(el => el.classList.remove('active'));
+    const b = $(`.tool-btn[data-tool="${tool}"]`); if (b) b.classList.add('active');
+    $('#currentToolLabel').textContent = tool.charAt(0).toUpperCase() + tool.slice(1);
 
     // Show/hide panels
     const shapeTools = ['rect','circle','line'];
-    $('#shapeOptions').toggle(shapeTools.includes(tool));
-    $('#textOptions').toggle(tool === 'text');
+    $('#shapeOptions').style.display = shapeTools.includes(tool) ? '' : 'none';
+    $('#textOptions').style.display = tool === 'text' ? '' : 'none';
 
     // Cursor
     if (tool === 'eyedropper') {
@@ -667,7 +670,7 @@ $(function() {
     };
   }
 
-  $(canvas).on('mousedown', function(e) {
+  canvas.addEventListener('mousedown', function(e) {
     const pos = getPos(e);
     isDrawing = true;
     lastX = pos.x;
@@ -689,11 +692,11 @@ $(function() {
     }
 
     if (currentTool === 'text') {
-      const text = $('#textInput').val();
+      const text = $('#textInput').value;
       if (text) {
         ctx.globalAlpha = opacity;
         ctx.fillStyle = currentColor;
-        ctx.font = `${$('#textSize').val()}px Outfit, sans-serif`;
+        ctx.font = `${$('#textSize').value}px Outfit, sans-serif`;
         ctx.fillText(text, pos.x, pos.y);
         ctx.globalAlpha = 1;
         saveState('Text');
@@ -720,9 +723,9 @@ $(function() {
     }
   });
 
-  $(canvas).on('mousemove', function(e) {
+  canvas.addEventListener('mousemove', function(e) {
     const pos = getPos(e);
-    $('#cursorPos').text(`X: ${Math.round(pos.x)}  Y: ${Math.round(pos.y)}`);
+    $('#cursorPos').textContent = `X: ${Math.round(pos.x)}  Y: ${Math.round(pos.y)}`;
 
     if (!isDrawing) return;
 
@@ -747,7 +750,7 @@ $(function() {
     }
   });
 
-  $(document).on('mouseup', function() {
+  document.addEventListener('mouseup', function() {
     if (!isDrawing) return;
     isDrawing = false;
     ctx.globalAlpha = 1;
@@ -767,7 +770,7 @@ $(function() {
     ctx.globalAlpha = opacity;
     ctx.lineCap = 'round';
 
-    const fill = $('#shapeFill').is(':checked');
+    const fill = $('#shapeFill').checked;
 
     if (currentTool === 'line') {
       ctx.beginPath();
@@ -886,20 +889,22 @@ $(function() {
   }
 
   function updateHistory() {
-    const $list = $('#historyList').empty();
+    const list = $('#historyList'); list.innerHTML = '';
     historyNames.forEach((name, i) => {
-      const $item = $('<div>').addClass('history-item').text(name);
-      if (i === historyNames.length - 1) $item.addClass('current');
-      $list.append($item);
+      const item = document.createElement('div');
+      item.className = 'history-item';
+      item.textContent = name;
+      if (i === historyNames.length - 1) item.classList.add('current');
+      list.appendChild(item);
     });
-    $list.scrollTop($list[0].scrollHeight);
+    list.scrollTop = list.scrollHeight;
   }
 
-  $('#undoBtn').click(undo);
-  $('#redoBtn').click(redo);
+  $('#undoBtn').addEventListener('click', undo);
+  $('#redoBtn').addEventListener('click', redo);
 
   // ==== Clear ====
-  $('#clearBtn').click(function() {
+  $('#clearBtn').addEventListener('click', function() {
     if (confirm('Clear entire canvas?')) {
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -908,7 +913,7 @@ $(function() {
   });
 
   // ==== Save ====
-  $('#saveBtn').click(function() {
+  $('#saveBtn').addEventListener('click', function() {
     const link = document.createElement('a');
     link.download = 'pixel-studio-' + Date.now() + '.png';
     link.href = canvas.toDataURL();
@@ -918,24 +923,24 @@ $(function() {
   // ==== Zoom ====
   function setZoom(z) {
     zoom = Math.max(0.25, Math.min(3, z));
-    $(canvas).css('transform', `scale(${zoom})`);
-    $('#zoomLevel').text(Math.round(zoom * 100) + '%');
+    canvas.style.transform = `scale(${zoom})`;
+    $('#zoomLevel').textContent = Math.round(zoom * 100) + '%';
   }
 
-  $('#zoomIn').click(() => setZoom(zoom + 0.25));
-  $('#zoomOut').click(() => setZoom(zoom - 0.25));
-  $('#zoomReset').click(() => setZoom(1));
+  $('#zoomIn').addEventListener('click', () => setZoom(zoom + 0.25));
+  $('#zoomOut').addEventListener('click', () => setZoom(zoom - 0.25));
+  $('#zoomReset').addEventListener('click', () => setZoom(1));
 
   // Mouse wheel zoom
-  $('#canvasWrapper').on('wheel', function(e) {
+  $('#canvasWrapper').addEventListener('wheel', function(e) {
     e.preventDefault();
-    const delta = e.originalEvent.deltaY > 0 ? -0.1 : 0.1;
+    const delta = e.deltaY > 0 ? -0.1 : 0.1;
     setZoom(zoom + delta);
-  });
+  }, { passive: false });
 
   // ==== Keyboard Shortcuts ====
-  $(document).on('keydown', function(e) {
-    if ($('#textInput').is(':focus')) return;
+  document.addEventListener('keydown', function(e) {
+    if (document.activeElement === $('#textInput')) return;
     const key = e.key.toLowerCase();
 
     if (e.ctrlKey || e.metaKey) {
