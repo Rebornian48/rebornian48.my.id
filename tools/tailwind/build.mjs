@@ -39,7 +39,7 @@ const PAGES = [
   ['support/index.php', 'support/tw.css',
     `corePlugins:{preflight:false},theme:{extend:{fontFamily:{display:['"Plus Jakarta Sans"','system-ui','sans-serif'],mono:['"JetBrains Mono"','monospace']}}}`],
   ['islamic/index.php', 'islamic/tw-index.css',
-    `theme:{extend:{colors:{bg:'#07111e',bg2:'#0d1a2a',bg3:'#132135',card:'#0f1e30',gold:'#c8993e',gold2:'#e2b96a',gold3:'#f5d9a0',emerald:'#1b5e42',emerald2:'#237a57',muted:'#8fa1b5',dim:'#4d6075'},fontFamily:{cinzel:['Cinzel','serif'],amiri:['Amiri','serif'],lora:['Lora','Georgia','serif']}}}`],
+    `theme:{extend:{colors:{bg:'#07111e',bg2:'#0d1a2a',bg3:'#132135',card:'#0f1e30',gold:'#c8993e',gold2:'#e2b96a',gold3:'#f5d9a0',emerald:'#1b5e42',emerald2:'#237a57',muted:'#8fa1b5',dim:'#6b7f99'},fontFamily:{cinzel:['Cinzel','serif'],amiri:['Amiri','serif'],lora:['Lora','Georgia','serif']}}}`],
   ['islamic/waktu-shalat.php', 'islamic/tw-waktu-shalat.css', `theme:{extend:{}}`],
   ['islamic/imsakiyah.php', 'islamic/tw-imsakiyah.css', `theme:{extend:{}}`],
   ['calendar/index.php', 'calendar/tw-index.css',

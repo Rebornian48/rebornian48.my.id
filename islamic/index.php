@@ -674,7 +674,7 @@ function renderDoa(list) {
           ${grup ? `<span class="flex items-center gap-1.5 font-cinzel text-xs" style="color:#8fa1b5">
             <svg width="11" height="11" viewBox="0 0 16 16" fill="none"><path d="M2 4h3l2 2h7v8H2V4z" stroke="currentColor" stroke-width="1.2"/></svg>
             ${esc(grup)}</span>` : ''}
-          ${tags.length ? `<div class="flex flex-wrap gap-1">${tags.map(function(t){return `<span class="font-cinzel text-xs px-2 py-0.5 rounded-full" style="background:rgba(255,255,255,.04);color:#4d6075;border:1px solid rgba(255,255,255,.07)">#${esc(t)}</span>`;}).join('')}</div>` : ''}
+          ${tags.length ? `<div class="flex flex-wrap gap-1">${tags.map(function(t){return `<span class="font-cinzel text-xs px-2 py-0.5 rounded-full" style="background:rgba(255,255,255,.04);color:#6b7f99;border:1px solid rgba(255,255,255,.07)">#${esc(t)}</span>`;}).join('')}</div>` : ''}
         </div>` : ''}
       </div>
     </div>`;

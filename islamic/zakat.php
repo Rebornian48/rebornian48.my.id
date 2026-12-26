@@ -62,7 +62,7 @@
   .z-result .amt{font-family:'Cinzel',serif;font-size:clamp(22px,5vw,32px);font-weight:700;color:#e2b96a}
   .z-result .note{font-size:13px;color:rgb(143 161 181);margin-top:6px}
   .wajib{color:#6ee7a8;font-weight:700}.belum{color:#f3c969;font-weight:700}
-  .z-hint{font-size:12px;color:rgb(77 96 117);margin-top:16px;line-height:1.6;font-style:italic}
+  .z-hint{font-size:12px;color:rgb(125 144 170);margin-top:16px;line-height:1.6;font-style:italic}
 </style>
 </head>
 <body class="min-h-screen text-gray-100 relative">
