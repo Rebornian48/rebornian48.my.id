@@ -212,11 +212,14 @@ video{width:100%;border-radius:12px;background:#000;max-height:320px;object-fit:
   }
   function showResult(code){
     const el=$('#r-result');
-    if(!code){el.innerHTML='<div class="result" style="color:var(--crit)">Tidak ada QR terdeteksi di gambar.</div>';return}
-    let v=code.data,link='';
-    if(/^https?:\/\//i.test(v))link='<div style="margin-top:8px"><a href="'+v.replace(/"/g,'')+'" target="_blank" rel="noopener">Buka link ↗</a></div>';
-    el.innerHTML='<div class="result">'+v.replace(/</g,'&lt;')+link+'</div><button class="btn" id="r-copy" style="margin-top:10px">Salin teks</button>';
-    $('#r-copy').addEventListener('click',function(){navigator.clipboard.writeText(v);this.textContent='Tersalin ✓'});
+    el.textContent='';
+    if(!code){const d=document.createElement('div');d.className='result';d.style.color='var(--crit)';d.textContent='Tidak ada QR terdeteksi di gambar.';el.appendChild(d);return}
+    const v=code.data;
+    const box=document.createElement('div');box.className='result';box.textContent=v;
+    if(/^https?:\/\//i.test(v)){const wrap=document.createElement('div');wrap.style.marginTop='8px';const a=document.createElement('a');a.href=v;a.target='_blank';a.rel='noopener';a.textContent='Buka link ↗';wrap.appendChild(a);box.appendChild(wrap)}
+    const btn=document.createElement('button');btn.className='btn';btn.id='r-copy';btn.style.marginTop='10px';btn.textContent='Salin teks';
+    btn.addEventListener('click',function(){navigator.clipboard.writeText(v);this.textContent='Tersalin ✓'});
+    el.appendChild(box);el.appendChild(btn);
   }
   function handleFile(f){
     if(!f)return;const img=new Image();img.onload=function(){showResult(decodeImageData(img))};img.src=URL.createObjectURL(f);

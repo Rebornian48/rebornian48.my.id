@@ -170,9 +170,10 @@ pre{font-family:"JetBrains Mono",monospace;font-size:12.5px;background:var(--sur
   $('#j-copy').addEventListener('click',function(){copy($('#j-out'),this)});
   $('#j-clear').addEventListener('click',function(){$('#j-in').value='';$('#j-out').value='';jstat('',true)});
   $('#j-in').addEventListener('input',function(){if(!this.value.trim()){jstat('',true);return}const r=parseJ();r[1]?jstat('✗ '+r[1],false):jstat('✓ Valid JSON',true)});
-  // Base64 (unicode safe)
-  function b64enc(s){return btoa(unescape(encodeURIComponent(s)))}
-  function b64dec(s){return decodeURIComponent(escape(atob(s.trim())))}
+  // Base64 (unicode safe, via TextEncoder/TextDecoder)
+  function b64enc(s){const bytes=new TextEncoder().encode(s);let bin='';for(const b of bytes)bin+=String.fromCharCode(b);return btoa(bin)}
+  function b64bytes(s){return Uint8Array.from(atob(s),c=>c.charCodeAt(0))}
+  function b64dec(s){return new TextDecoder('utf-8',{fatal:true}).decode(b64bytes(s.trim()))}
   $('#b-enc').addEventListener('click',function(){try{$('#b-code').value=b64enc($('#b-text').value);$('#b-status').innerHTML='<span class="ok">✓ Encoded</span>'}catch(e){$('#b-status').innerHTML='<span class="bad">✗ gagal</span>'}});
   $('#b-dec').addEventListener('click',function(){try{$('#b-text').value=b64dec($('#b-code').value);$('#b-status').innerHTML='<span class="ok">✓ Decoded</span>'}catch(e){$('#b-status').innerHTML='<span class="bad">✗ Base64 tidak valid</span>'}});
   $('#b-copy').addEventListener('click',function(){copy($('#b-code'),this)});
@@ -181,7 +182,7 @@ pre{font-family:"JetBrains Mono",monospace;font-size:12.5px;background:var(--sur
   $('#u-dec').addEventListener('click',function(){try{$('#u-text').value=decodeURIComponent($('#u-code').value);$('#u-status').innerHTML='<span class="ok">✓ Decoded</span>'}catch(e){$('#u-status').innerHTML='<span class="bad">✗ tidak valid</span>'}});
   $('#u-copy').addEventListener('click',function(){copy($('#u-code'),this)});
   // JWT
-  function b64urlDec(s){s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return decodeURIComponent(escape(atob(s)))}
+  function b64urlDec(s){s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return new TextDecoder('utf-8',{fatal:true}).decode(b64bytes(s))}
   $('#jwt-in').addEventListener('input',function(){
     const p=this.value.trim().split('.');
     if(this.value.trim()===''){$('#jwt-head').textContent='';$('#jwt-pay').textContent='';$('#jwt-status').innerHTML='';return}
