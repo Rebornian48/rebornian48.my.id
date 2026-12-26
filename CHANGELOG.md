@@ -20,6 +20,8 @@ Format ikut [Keep a Changelog](https://keepachangelog.com/id/1.1.0/). Versi tanp
   - App asli (`paint`, `music-instruments`, `codevault`, `waktukita`, `calendar`) tetap bisa diakses langsung; katalog root dirapikan.
 
 ### Added
+- **`sejarah-indonesia` baru (Peta linimasa sejarah Indonesia)** — mini-app peta interaktif berbasis D3 (prasejarah → Desember 2026): geser/putar timeline, filter per zaman/tema/kota/kata kunci, ikuti kronologi satu kerajaan. Diangkat dari artifact Claude jadi halaman repo; di-wire ke brand-bar (`/assets/brand.js` `data-app="sejarah-indonesia"`) + theme `rebornian.theme` (via `light-dark()` + `[data-theme]`), layout `body{display:flex;flex-direction:column}` + `#app{flex:1}` agar pas di bawah brand-bar. D3 dari cdnjs diberi SRI. Data statik: `peta.js` (geometri Natural Earth) · `peristiwa.js` · `tambahan.js` · `wikipedia-id.js`. Ditambahkan sebagai kartu **Sejarah** di katalog root.
+- **Kartu "Data & Tools JKT48" di katalog root** — menautkan keluar ke subdomain `https://jkt48.rebornian48.my.id` (tools fan JKT48 ada di repo terpisah; lihat `idea-jkt48-fantools.md`).
 - **12 mini-app baru** (client-side, ikut design system waktukita: token `theme.css`, brand-bar `/assets/brand.js`, theme toggle `rebornian.theme`). Semua diproses di browser — aman untuk static hosting.
   - `qr` — QR Studio: buat QR dari teks/URL/WiFi/vCard/email/telp (warna + koreksi error, export PNG/SVG) & baca balik dari gambar/kamera (qrcode-generator + jsQR via jsDelivr).
   - `konverter` — konversi satuan (panjang, massa, suhu, luas, volume, kecepatan, waktu, data) + mata uang dengan kurs editable (offline, basis IDR).

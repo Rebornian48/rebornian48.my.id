@@ -2,6 +2,9 @@
 
 > **Catatan:** Tools fan JKT48 **tidak dibangun di repo ini** — rencananya digabung jadi satu
 > di repo lain. File ini cuma menyimpan idenya biar nggak hilang.
+>
+> **Update:** katalog root (`index.html`) kini punya kartu **"Data & Tools JKT48"** yang
+> menautkan keluar ke subdomain `https://jkt48.rebornian48.my.id` (tempat tools-nya nanti di-host).
 
 ## Kenapa menarik
 Identitas situs (`rebornian48`, domain fan 48) condong ke fandom JKT48/48-group.

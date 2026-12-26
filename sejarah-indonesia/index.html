@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Peta linimasa sejarah Indonesia · rebornian48</title>
+<meta name="description" content="Peta interaktif linimasa sejarah Indonesia dari masa prasejarah sampai kini. Geser atau putar linimasa, saring menurut zaman, tema, atau kota, dan ikuti kronologi satu kerajaan.">
+<script>(function(){var s=localStorage.getItem('rebornian.theme');if(s==='dark'||s==='light')document.documentElement.setAttribute('data-theme',s);})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="/assets/brand.css">
+<style>
+:root{color-scheme:light dark;--sea:light-dark(#0f7383,#06303a);--sea2:light-dark(#0b6070,#04252d);--land:light-dark(#fbf8ec,#2c5b60);--near:light-dark(#5da3ab,#103f49);--edge:light-dark(#0b5563,#0a3740);
+--bg:light-dark(#fff,#0b1d22);--ink:light-dark(#10282d,#eaf3f2);--mute:light-dark(#4b6469,#a3babd);--line:light-dark(#d5e0e1,#23424a);--soft:light-dark(#e9f3f4,#143038);--red:light-dark(#c8102e,#ff6b7a);
+--k:light-dark(#d99a00,#ffc63d);--c:light-dark(#2f49c4,#8ea2ff);--p:light-dark(#d3122f,#ff5b6d);--v:light-dark(#1d1d22,#f3f3f3);--b:light-dark(#8a2fb5,#d58bf7);--a:light-dark(#0b8a4d,#4cd694)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column;min-height:100dvh}
+.r48-bar{position:static}
+button,input{font:inherit;color:inherit}button{cursor:pointer}a{color:inherit}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#app{display:grid;flex:1 1 auto;min-height:0;grid-template:"p m" 1fr "p t" auto/390px 1fr}
+#peta{grid-area:m;position:relative;background:var(--sea);overflow:hidden;touch-action:none}
+#peta svg{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab}
+#peta svg:active{cursor:grabbing}
+#waktu{grid-area:t;background:var(--sea2);color:#fff;padding:12px 20px 14px}
+#panel{grid-area:p;display:flex;flex-direction:column;overflow:hidden;border-right:1px solid var(--line)}
+#kepala{padding:20px 20px 0}
+h1{font-size:32px;line-height:1.05;font-weight:800;margin:0 0 8px;letter-spacing:-.02em}
+#kepala p{margin:0 0 14px;color:var(--mute);font-size:15px}
+.dst{fill:var(--land);stroke:var(--edge);stroke-width:.6;vector-effect:non-scaling-stroke}
+.dst.o{fill:var(--near);stroke:none}
+.kota{cursor:pointer}.kota circle{stroke:light-dark(#fff,#06303a);stroke-width:1.5}
+.kota .nanti{fill:light-dark(#8ba3a4,#6d9297);stroke:none;opacity:.7}
+.kota text{font-size:13px;font-weight:600;fill:light-dark(#10282d,#fff);paint-order:stroke;stroke:light-dark(#fbf8ec,#06303a);stroke-width:3.5px;stroke-linejoin:round}
+.pulau{font-size:15px;font-weight:600;fill:light-dark(#d2eef1,#79a5ac);text-anchor:middle;pointer-events:none}
+#denyut{fill:none;stroke:var(--red);stroke-width:3;animation:d 1.6s ease-out infinite;pointer-events:none}
+@keyframes d{from{r:8px;opacity:1}to{r:30px;opacity:0}}
+#balon{position:absolute;left:0;top:0;width:max-content;max-width:min(270px,70%);background:var(--bg);color:var(--ink);border-radius:8px;padding:8px 12px;pointer-events:none;box-shadow:0 3px 14px #0005;line-height:1.3}
+#balon small{display:block;font-size:13px;color:var(--mute)}#balon b{font-size:16px}
+.kuasa{pointer-events:none}.kuasa text{font-size:14px;font-weight:800;text-anchor:middle;fill:light-dark(#6b4300,#ffe3a0);paint-order:stroke;stroke:light-dark(#fff6dc,#06303a);stroke-width:4px;stroke-linejoin:round}
+#lapis{position:absolute;left:12px;top:12px;height:44px;padding:0 14px 0 12px;border:0;border-radius:8px;background:var(--bg);font-size:14px;font-weight:600;box-shadow:0 1px 5px #0004;display:flex;align-items:center;gap:8px}#lapis::before{content:"";width:14px;height:14px;border-radius:50%;background:var(--k)}#lapis[aria-pressed=false]{color:var(--mute)}#lapis[aria-pressed=false]::before{background:none;box-shadow:inset 0 0 0 2px var(--mute)}
+#alat{position:absolute;right:12px;top:12px;display:grid;gap:6px}
+#alat button{width:44px;height:44px;border:0;border-radius:8px;background:var(--bg);font-size:22px;line-height:1;box-shadow:0 1px 5px #0004}
+</style>
+<div id="app">
+<section id="peta" aria-label="Peta Indonesia"><svg id="svg" role="group" aria-label="Titik kota peristiwa sejarah"></svg><div id="balon" aria-hidden="true"></div>
+<button id="lapis" aria-pressed="true">Pusat kekuasaan</button><div id="alat"><button id="dekat" aria-label="Perbesar peta">+</button><button id="jauh" aria-label="Perkecil peta">−</button><button id="utuh" aria-label="Tampilkan seluruh Indonesia" title="Seluruh Indonesia"><svg style="position:static;width:20px;height:20px;vertical-align:-2px;cursor:inherit" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M2 7V2h5M13 2h5v5M18 13v5h-5M7 18H2v-5"/></svg></button><button id="jawa" style="font-size:14px;font-weight:600" aria-label="Perbesar ke Pulau Jawa">Jawa</button></div></section>
+<style>
+#baris{display:flex;align-items:center;gap:10px}
+#baris button{border:0;border-radius:8px;height:44px;min-width:44px;background:#ffffff24;color:#fff;font-weight:600;display:grid;place-items:center}
+#baris #putar{background:#fff;color:#0b4b57;padding:0 16px;font-weight:800;min-width:92px}
+#kini{flex:1;line-height:1.25;overflow:hidden}#kini b{display:block;font-size:20px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#kini span{font-size:14px;color:#cfe8eb}
+#jalur{position:relative;height:44px;margin-top:8px}
+#garis{position:absolute;inset:8px 0;display:flex;gap:min(1px,.08vw);align-items:stretch}
+#garis i{flex:1;border-radius:1px;opacity:.38;background:var(--w)}#garis i.lewat{opacity:1}
+#garis{--k:#ffc63d;--c:#8ea2ff;--p:#ff5b6d;--v:#fff;--b:#d58bf7;--a:#4cd694}
+#geser{position:absolute;inset:0;width:100%;height:44px;margin:0;appearance:none;background:none;cursor:pointer}
+#geser::-webkit-slider-thumb{appearance:none;width:12px;height:44px;border-radius:6px;background:#fff;border:3px solid #0b4b57;box-shadow:0 0 0 1px #fff}
+#geser::-moz-range-thumb{width:8px;height:40px;border-radius:6px;background:#fff;border:3px solid #0b4b57}
+#zaman{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-top:6px}
+#zaman button{flex:1 0 auto;min-height:44px;border:0;border-radius:8px;background:none;color:#cfe8eb;font-size:13px;font-weight:600;padding:4px 10px;white-space:nowrap;line-height:1.3}
+#zaman button small{display:block;font-size:13px;font-weight:400}#zaman button[aria-pressed=true]{background:#fff;color:#0b4b57}
+</style>
+<section id="waktu" aria-label="Linimasa"><div id="baris"><button id="putar">Putar</button><button id="mundur" aria-label="Peristiwa sebelumnya">‹</button><button id="maju" aria-label="Peristiwa berikutnya">›</button><button id="laju" aria-label="Ubah kecepatan putar">1×</button><div id="kini" aria-live="polite"></div></div>
+<div id="jalur"><div id="garis"></div><input id="geser" type="range" min="0" value="0" aria-label="Geser linimasa"></div><div id="zaman"></div></section>
+<style>
+#cari{width:100%;height:44px;border:1px solid var(--line);border-radius:8px;background:var(--soft);padding:0 14px;font-size:16px}
+#pilah{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:14px;font-weight:600}#pilah label{flex:none}#dok{flex:1;height:44px;border:1px solid var(--line);border-radius:8px;background:var(--soft);color:var(--ink);padding:0 10px;font:inherit;font-size:16px;font-weight:400}
+#ktk{margin:0;padding:12px 20px;font-size:14px;color:var(--mute);border-bottom:1px solid var(--line)}
+#kuasaan button{display:grid;grid-template-columns:1fr auto;gap:5px 12px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:10px 20px;font-weight:600}#kuasaan small{font-size:14px;font-weight:400;color:var(--mute)}
+#kuasaan i{grid-column:1/-1;position:relative;height:10px;background:var(--soft);border-radius:2px}#kuasaan u{position:absolute;inset-block:0;background:var(--k);opacity:.4;border-radius:2px}#kuasaan .ya{background:var(--soft)}#kuasaan .ya u{opacity:1}#kuasaan .ya i{background:var(--line)}#kuasaan s{position:absolute;inset-block:-3px;width:2px;background:var(--red)}
+.smb{font-size:14px;color:var(--mute)}.urai .smb a{display:inline;padding:0;font-size:14px}
+#tema{display:flex;flex-wrap:wrap;gap:0 14px;margin:6px 0}
+#tema button{display:flex;align-items:center;gap:7px;border:0;background:none;padding:0;min-height:36px;font-size:14px;font-weight:600}
+#tema button::before,.t::before{content:"";display:block;width:12px;height:12px;border-radius:50%;background:var(--w);flex:none}
+#tema button[aria-pressed=false]{color:var(--mute);text-decoration:line-through}#tema button[aria-pressed=false]::before{background:none;box-shadow:inset 0 0 0 2px var(--mute)}
+#tab{display:flex;border-bottom:1px solid var(--line);gap:20px}
+#tab button{border:0;background:none;height:44px;padding:0;font-weight:600;color:var(--mute);border-bottom:3px solid transparent}#tab button[aria-pressed=true]{color:var(--ink);border-color:var(--red)}
+#pilih{margin:10px 0 0;padding:4px 4px 4px 12px;border-radius:8px;background:var(--soft);display:flex;align-items:center;justify-content:space-between;font-size:15px}
+#pilih button{height:40px;border:0;background:none;font-weight:600;color:var(--red);flex:none}
+#isi{flex:1;overflow-y:auto;overscroll-behavior:contain}
+ol{list-style:none;margin:0;padding:0}
+#daftar button{display:grid;grid-template-columns:12px 1fr;gap:0 12px;width:100%;text-align:left;border:0;background:none;padding:11px 20px;border-bottom:1px solid var(--line)}
+#daftar .t{padding-top:5px}.isi small{display:block;font-size:13px;color:var(--mute);line-height:1.35}.isi b{font-weight:600;line-height:1.35}
+#daftar li[aria-current]{background:var(--soft);border-bottom:1px solid var(--line)}#daftar li[aria-current] button{border:0;padding-bottom:4px}#daftar li[aria-current] b{font-weight:800;font-size:19px}
+.urai{padding:0 20px 14px 44px;font-size:15px}.urai p{margin:0 0 6px}.urai a{font-weight:600;color:var(--red);font-size:14px;display:inline-block;padding:6px 0}.urai em{font-style:normal;color:var(--mute);font-size:13px;display:block}
+#kotaan button{display:grid;grid-template-columns:1fr auto;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:10px 20px;gap:5px 12px;font-weight:600}
+#kotaan i{grid-column:1/-1;display:flex;gap:2px;height:8px}#kotaan i u{width:calc(100%/var(--m) - 2px);background:var(--w);border-radius:2px}
+#kosong{padding:20px;color:var(--mute)}
+details{padding:0 20px 20px;font-size:14px;color:var(--mute)}summary{min-height:44px;display:flex;align-items:center;font-weight:600;color:var(--ink);cursor:pointer}details p{margin:0 0 10px}
+@media(max-width:860px){html,body{height:auto}#app{display:block;height:auto}#lekat{position:sticky;top:0;z-index:2}#panel{display:contents}#kepala{padding:16px 16px 0}h1{font-size:32px}
+#app{display:flex;flex-direction:column}#kepala{order:0}#peta{order:1;height:42vh;height:42dvh;min-height:230px;position:sticky;top:0;z-index:2}#waktu{order:2;position:sticky;top:max(42dvh,230px);z-index:2;padding:8px 16px}#isi{order:3;overflow:visible}
+#zaman{margin-inline:-16px;padding-inline:16px}#putar{min-width:80px!important}#kini b{font-size:15px;white-space:normal}#kini span{font-size:13px;display:block}#baris{gap:6px}#daftar button,#kotaan button,#kuasaan button,#ktk{padding-inline:16px}.urai{padding-inline:40px 16px}#daftar li{scroll-margin-top:calc(max(42dvh,230px) + 175px)}#tema button{min-height:40px}#balon{max-width:60%}#balon b{font-size:15px}}
+@media(max-width:860px) and (max-height:620px){#peta,#waktu{position:relative;top:0}#daftar li{scroll-margin-top:0}}
+</style>
+<section id="panel"><div id="kepala"><h1>Peta linimasa sejarah Indonesia</h1><p id="ringkas"></p>
+<input id="cari" type="search" placeholder="Cari peristiwa, tokoh, atau kota" aria-label="Cari peristiwa, tokoh, atau kota"><div id="pilah"><label for="dok">Ikuti kronologi</label><select id="dok"></select></div><div id="tema" role="group" aria-label="Saring menurut tema"></div>
+<div id="tab"><button id="tabw" aria-pressed="true">Urut waktu</button><button id="tabk" aria-pressed="false">Per kota</button><button id="tabr" aria-pressed="false">Kekuasaan</button></div>
+<div id="pilih" hidden><span></span><button id="lepas">Semua kota</button></div></div>
+<div id="isi"><ol id="daftar"></ol><ol id="kotaan" hidden></ol><p id="ktk" hidden>Garis menunjukkan masa kekuasaan dari tahun 300 sampai sekarang. Yang aktif pada tahun terpilih berwarna penuh. Pilih satu untuk melompat ke masanya.</p><ol id="kuasaan" hidden></ol><p id="kosong" hidden>Tidak ada peristiwa yang cocok. Ubah kata kunci atau nyalakan kembali temanya.</p>
+<details><summary>Sumber dan catatan</summary><p>Sumber dokumen: lima kronologi karya Muhammad Lazuardi tentang <b>Kesultanan Aceh Darussalam</b>, <b>Gowa-Tallo</b>, <b>Kesultanan Cirebon</b>, <b>Kesultanan Mataram</b>, dan <b>Perang Tiga Segi</b>. Nomor halamannya tertera di tiap peristiwa.</p><p>Sumber web: <a href="https://peta-nusantara.vercel.app/">Peta Nusantara</a>, yang menyebut dirinya referensi pribadi dan belum diverifikasi penuh, serta <a href="https://en.wikipedia.org/wiki/Timeline_of_Indonesian_history">Timeline of Indonesian history</a> di Wikipedia dan artikel lain yang ditautkan.</p><p>Dari Wikipedia bahasa Indonesia: <a href="https://id.wikipedia.org/wiki/Garis_waktu_sejarah_Indonesia">Garis waktu sejarah Indonesia</a> dan <a href="https://id.wikipedia.org/wiki/Republik_Indonesia_Serikat">Republik Indonesia Serikat</a>. Beberapa tanggal dan tempat yang keliru di garis waktu itu diperbaiki, dan perbaikannya ditulis di uraian.</p><p>Peristiwa yang sama di beberapa sumber digabung menjadi satu. Kalau tahun atau angkanya berbeda, perbedaannya ditulis dalam uraian.</p><p>Lingkaran kuning adalah gambaran kasar pengaruh kerajaan atau negara bagian di sekitar pusatnya, bukan batas wilayah. Lingkaran yang lebih pudar berarti tahunnya kurang pasti.</p><p>Isi dokumen diringkas, jadi tidak semua entrinya tampil. Angka korban, terutama untuk konflik dan masa lampau, sering berbeda antarsumber.</p><p>Garis pantai dan nama tempat memakai keadaan sekarang. Peristiwa yang berlangsung di wilayah luas diwakili satu titik dan diberi keterangan. Beberapa tempat di luar Indonesia sekarang, seperti Dili, Melaka, dan Johor, ikut ditampilkan karena peristiwanya terkait langsung.</p><p>Bentuk pulau: Natural Earth.</p></details></div></section>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js" integrity="sha384-su5kReKyYlIFrI62mbQRKXHzFobMa7BHp1cK6julLPbnYcCW9NIZKJiTODjLPeDh" crossorigin="anonymous" referrerpolicy="no-referrer"></script><script src="peta.js"></script><script src="peristiwa.js"></script><script src="tambahan.js"></script><script src="wikipedia-id.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const TEMA={k:'Kerajaan',c:'Kolonial',p:'Politik',v:'Konflik',b:'Bencana',a:'Budaya dan ilmu'};
+const ZAMAN=[[-1e9,'Prasejarah dan aksara awal','sebelum 600'],[600,'Sriwijaya dan Mataram Kuno','600–1000'],[1000,'Kediri sampai Majapahit','1000–1478'],[1478,'Zaman kesultanan','1478–1600'],[1600,'Zaman VOC','1600–1800'],[1800,'Hindia Belanda','1800–1908'],[1908,'Pergerakan nasional','1908–1945'],[1945.6,'Revolusi dan Orde Lama','1945–1967'],[1967,'Orde Baru','1967–1998'],[1998.38,'Reformasi','1998–kini']];
+const WIKI='https://en.wikipedia.org/wiki/Timeline_of_Indonesian_history';
+// Gabungkan: peristiwa lama disesuaikan, yang baru ditambahkan, lalu diurutkan
+const GAB=PERISTIWA.map(e=>{const s=SESUAI[e[2]];return s?[s[4]??e[0],s[1]??e[1],s[0]??e[2],e[3],e[4],s[2]??e[5],s[3]??e[6],e[7]]:e}).concat(TAMBAHAN).sort((a,b)=>a[0]-b[0]);
+const sumber=x=>(x||'W').split(';').map(k=>{const m=k.match(/^([AGCMT]):(\d+)$/);if(m)return{k:m[1],t:`${DOK[m[1]]}, hlm. ${m[2]}`};if(k==='N')return{k:'N',t:'Peta Nusantara',u:'https://peta-nusantara.vercel.app/'};if(k==='I')return{k:'I',t:'Wikipedia: Garis waktu sejarah Indonesia',u:'https://id.wikipedia.org/wiki/Garis_waktu_sejarah_Indonesia'};if(k==='R')return{k:'R',t:'Wikipedia: Republik Indonesia Serikat',u:'https://id.wikipedia.org/wiki/Republik_Indonesia_Serikat'};if(k==='W')return{k:'W',t:'Wikipedia: Timeline of Indonesian history',u:WIKI};return{k:'W',t:new URL(k).hostname.replace(/^(www|en)\./,''),u:k}});
+const EV=GAB.map((e,i)=>({i,th:e[0],tgl:e[1],jd:e[2],t:e[3],k:e[4],ur:e[5],s:sumber(e[6]),ap:e[7]}));
+for(const e of EV)e.z=ZAMAN.findLastIndex(z=>e.th>=z[0]);
+const SEMUA=Object.entries(TEMPAT).map(([id,[n,la,lo]])=>({id,n,x:(lo-94)*20,y:(8-la)*20}));const tp=Object.fromEntries(SEMUA.map(t=>[t.id,t]));
+const pakai=new Set(EV.map(e=>e.t)),TP=SEMUA.filter(t=>pakai.has(t.id));
+const KU=KUASA.map(([n,a,b,t,r,y,s])=>({n,a,b:b??9999,t,r,y,s:sumber(s)}));let dok='',lapis=true;
+const dlm=(t,b)=>b%1?t<b:Math.floor(t)<=b;
+const aktif=()=>cur?KU.filter(k=>cur.th>=k.a-.002&&dlm(cur.th,k.b)):[];
+const mati=new Set();let kota=null,cari='',lihat=EV,cur=EV.find(e=>e.jd==='Proklamasi Kemerdekaan'),jam=null,tr=d3.zoomIdentity;
+const kecil=matchMedia('(max-width:860px)'),tenang=matchMedia('(prefers-reduced-motion:reduce)');
+$('ringkas').textContent=`${EV.length} peristiwa di ${TP.length} tempat, dari manusia purba Sangiran sampai Desember 2026.`;
+
+// Peta
+const svg=d3.select('#svg');
+const gd=svg.append('g');gd.append('path').attr('class','dst o').attr('d',TETANGGA);gd.append('path').attr('class','dst').attr('d',DARAT);
+svg.append('defs').html('<radialGradient id="pgr"><stop offset="0" stop-color="var(--k)" stop-opacity=".62"/><stop offset=".55" stop-color="var(--k)" stop-opacity=".3"/><stop offset="1" stop-color="var(--k)" stop-opacity="0"/></radialGradient>');
+const gz=svg.append('g').attr('class','kuasa');
+const gp=svg.append('g'),gk=svg.append('g'),gn=svg.append('g').attr('class','kuasa');const den=svg.append('circle').attr('id','denyut').attr('r',8);
+const PULAU=[['Samudra Hindia',101,-8.6],['Laut Natuna',107.6,2.6],['Laut Banda',127.6,-6.7],['Laut Sulawesi',123.6,4.6],['Samudra Pasifik',134,3.6],['Laut Arafura',134.5,-8.8]];
+const pl=gp.selectAll('text').data(PULAU).join('text').attr('class','pulau').text(d=>d[0]);
+const kk=gk.selectAll('g').data(TP).join('g').attr('class','kota').attr('role','button').attr('tabindex',0).on('click',(e,d)=>{pilihKota(d.id)}).on('keydown',(e,d)=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pilihKota(d.id)}});
+kk.append('circle').attr('class','sentuh').attr('r',13).style('fill','transparent').style('stroke','none');kk.append('circle').attr('class','ttk');kk.append('text');
+const zoom=d3.zoom().scaleExtent([.3,40]).on('zoom',e=>{tr=e.transform;gd.attr('transform',tr);tata()});
+svg.call(zoom).on('dblclick.zoom',null);
+const uk=()=>{const r=$('peta').getBoundingClientRect();return[r.width,r.height]};
+function pas(anim){const[w,h]=uk();if(!w)return;const s=Math.min((w-16)/950,(h-16)/400),k=Math.max(s,kecil.matches?.45:0);
+  zoom.translateExtent([[-190,-190],[1200,600]]);const t=d3.zoomIdentity.translate(w/2-478*k,h/2-(kecil.matches?200:198)*k).scale(k);(anim&&!tenang.matches?svg.transition().duration(500):svg).call(zoom.transform,t)}
+function tata(){
+  const[w,h]=uk(),n={},akhir={};for(const e of lihat)if(e.th<=cur?.th&&(e.i<=cur.i)){n[e.t]=(n[e.t]||0)+1;akhir[e.t]=e.k}
+  pl.attr('x',d=>tr.applyX((d[1]-94)*20)).attr('y',d=>tr.applyY((8-d[2])*20)).style('display',w<560?'none':null);
+  const kena=[];const P=TP.map(t=>({t,x:tr.applyX(t.x),y:tr.applyY(t.y),n:n[t.id]||0}));
+  // balon
+  const c=cur&&P.find(p=>p.t.id===cur.t),bl=$('balon');bl.hidden=!c;den.style('display',c?null:'none');
+  if(c){den.attr('cx',c.x).attr('cy',c.y);bl.innerHTML=`<small>${esc(cur.tgl)}, ${esc(c.t.n)}</small><b>${esc(cur.jd)}</b>`;const bw=bl.offsetWidth,bh=bl.offsetHeight,vis=c.x>-10&&c.x<w+10&&c.y>-10&&c.y<h+10;
+    bl.style.visibility=vis?'':'hidden';let x=Math.max(8,Math.min(w-bw-8,c.x-bw/2)),y=c.y-bh-18;if(y<8)y=c.y+20;if(x+bw>w-62&&y<160)x=Math.max(8,Math.min(x,w-62-bw));bl.style.transform=`translate(${x}px,${y}px)`;if(vis)kena.push([x,y,x+bw,y+bh])}
+  for(const p of P)if(p.n){const r=3+2.2*Math.sqrt(p.n);kena.push([p.x-r,p.y-r,p.x+r,p.y+r,p.t.id])}
+  const ak=lapis?aktif().filter(k=>k.t):[];
+  gz.selectAll('circle').data(ak,k=>k.n).join('circle').attr('fill','url(#pgr)').attr('cx',k=>tr.applyX(tp[k.t].x)).attr('cy',k=>tr.applyY(tp[k.t].y)).attr('r',k=>k.r*tr.k).style('opacity',k=>k.y==='r'?.55:1);
+  const nm=[];for(const k of ak){const x0=tr.applyX(tp[k.t].x),y=tr.applyY(tp[k.t].y),lw=k.n.length*8.6;if(x0<-20||x0>w+20||y<-20||y>h+20)continue;const x=Math.max(lw/2+6,Math.min(w-lw/2-6,x0));
+    for(const dy of[26,-16,42,-32,58,-48,74,-64]){const q=[x-lw/2,y+dy-13,x+lw/2,y+dy+4];if(!kena.some(o=>q[0]<o[2]&&q[2]>o[0]&&q[1]<o[3]&&q[3]>o[1])){nm.push({k,x,y:y+dy});kena.push(q);break}}}
+  gn.selectAll('text').data(nm,d=>d.k.n).join('text').attr('x',d=>d.x).attr('y',d=>d.y).text(d=>d.k.n);
+  const lb={};for(const p of [...P].sort((a,b)=>b.n-a.n)){if(!p.n||p.t.id===cur?.t||p.x<0||p.x>w)continue;const r=4+2.2*Math.sqrt(p.n),lw=p.t.n.length*7.6;
+    for(const[dx,an]of[[r+4,0],[-r-4-lw,1]]){const q=[p.x+dx,p.y-9,p.x+dx+lw,p.y+8];if(q[2]<w&&q[0]>0&&!kena.some(o=>o[4]!==p.t.id&&q[0]<o[2]&&q[2]>o[0]&&q[1]<o[3]&&q[3]>o[1])){lb[p.t.id]=[an?-r-4:r+4,an];kena.push(q);break}}}
+  kk.data(P).attr('transform',p=>`translate(${p.x},${p.y})`).attr('aria-label',p=>`${p.t.n}, ${p.n} peristiwa sampai saat ini`).each(function(p){
+    const s=d3.select(this);s.datum(p.t);s.select('.ttk').attr('r',p.n?4+2.2*Math.sqrt(p.n):2.2).classed('nanti',!p.n).style('fill',p.n?`var(--${p.t.id===cur?.t?cur.k:akhir[p.t.id]})`:null);
+    const l=lb[p.t.id];s.select('text').text(l?p.t.n:'').attr('x',l?l[0]:0).attr('y',4.5).attr('text-anchor',l&&l[1]?'end':'start')});
+  gk.selectAll('g').filter(d=>n[d.id]).raise();
+  if(c)gk.selectAll('g').filter(d=>d.id===cur.t).raise();
+}
+function keTitik(){if(!cur)return;const[w,h]=uk(),t=tp[cur.t],x=tr.applyX(t.x),y=tr.applyY(t.y);if(x<50||x>w-70||y<50||y>h-40){const s=svg.interrupt();(tenang.matches?s:s.transition().duration(450)).call(zoom.translateTo,t.x,t.y)}}
+
+// Tampilan
+function saring(jaga){const q=cari.toLowerCase().trim();lihat=EV.filter(e=>!mati.has(e.k)&&(!kota||e.t===kota)&&(!dok||e.s.some(x=>x.k===dok))&&(!q||(e.jd+' '+e.ur+' '+tp[e.t].n+' '+e.tgl).toLowerCase().includes(q)));
+  if(!lihat.includes(cur))cur=lihat.length?(jaga&&cur?lihat.reduce((a,b)=>Math.abs(b.i-cur.i)<Math.abs(a.i-cur.i)?b:a):lihat[0]):null;
+  $('garis').innerHTML=lihat.map(e=>`<i style="--w:var(--${e.k})"></i>`).join('');$('garis').style.gap=lihat.length>150?0:'';$('geser').max=Math.max(0,lihat.length-1);
+  $('daftar').innerHTML=lihat.map(e=>`<li data-i="${e.i}"><button style="--w:var(--${e.k})"><span class="t"></span><span class="isi"><small>${esc(e.tgl)}, ${esc(tp[e.t].n)}</small><b>${esc(e.jd)}</b></span></button></li>`).join('');
+  $('pilih').hidden=!kota;if(kota)$('pilih').firstElementChild.textContent=`${tp[kota].n}: ${lihat.length} peristiwa`;$('kosong').hidden=lihat.length>0;
+  const per=d3.groups(lihat,e=>e.t).sort((a,b)=>b[1].length-a[1].length),m=per[0]?.[1].length||1;
+  $('kotaan').innerHTML=per.map(([t,l])=>`<li><button data-t="${t}"><span>${esc(tp[t].n)}</span><span>${l.length}</span><i style="--m:${m}">${l.map(e=>`<u style="--w:var(--${e.k})"></u>`).join('')}</i></button></li>`).join('');
+  tunjuk(cur,false)}
+function tunjuk(e,gulung=true){cur=e;const d=$('daftar');d.querySelectorAll('[aria-current]').forEach(l=>{l.removeAttribute('aria-current');l.querySelector('.urai')?.remove()});
+  const ix=lihat.indexOf(cur);$('geser').value=Math.max(0,ix);$('geser').disabled=!cur;[...$('garis').children].forEach((x,i)=>x.classList.toggle('lewat',i<=ix));
+  $('mundur').disabled=ix<=0;$('maju').disabled=ix<0||ix>=lihat.length-1;
+  gambarKuasa();
+  $('kini').innerHTML=cur?`<b>${esc(cur.tgl)}</b><span>${ZAMAN[cur.z][1]}</span>`:'<b>Tidak ada peristiwa</b>';if(cur)$('geser').setAttribute('aria-valuetext',cur.tgl+', '+cur.jd);
+  $('zaman').querySelectorAll('button').forEach((b,i)=>{const p=cur?.z===i;b.setAttribute('aria-pressed',p);b.disabled=!lihat.some(e=>e.z===i);b.style.opacity=b.disabled?.4:1;if(p){const z=$('zaman');z.scrollLeft=b.offsetLeft-z.offsetLeft-z.clientWidth/2+b.offsetWidth/2}});
+  if(cur){const li=d.querySelector(`[data-i="${cur.i}"]`);li.setAttribute('aria-current','true');li.insertAdjacentHTML('beforeend',`<div class="urai"><p>${esc(cur.ur)}</p>${cur.ap?'<em>Titik di peta hanya perkiraan atau mewakili wilayah yang lebih luas.</em>':''}<div class="smb">Sumber: ${cur.s.map(x=>x.u?`<a href="${esc(x.u)}" target="_blank" rel="noopener">${esc(x.t)}</a>`:`<span>${esc(x.t)}</span>`).join('; ')}</div></div>`);
+    if(!kecil.matches){const b=$('isi');b.scrollTop=li.offsetTop-b.offsetTop-b.clientHeight/3}else if(gulung&&!$('daftar').hidden)li.scrollIntoView({block:'start',behavior:'instant'})}
+  tata();if(gulung)keTitik()}
+const px=y=>Math.max(0,Math.min(100,(y-300)/(2026-300)*100));
+$('kuasaan').innerHTML=[...KU.keys()].sort((a,b)=>KU[a].a-KU[b].a).map(i=>{const k=KU[i];return`<li><button data-n="${i}"><span>${esc(k.n)}</span><small>${Math.floor(k.a)}–${k.b===9999?'kini':Math.floor(k.b)}</small><i><u style="left:${px(k.a)}%;width:${Math.max(.6,px(Math.min(k.b,2026))-px(k.a))}%"></u><s></s></i></button></li>`}).join('');
+function gambarKuasa(){const ak=new Set(aktif()),y=cur?px(cur.th):0;$('kuasaan').querySelectorAll('button').forEach(b=>{b.classList.toggle('ya',ak.has(KU[b.dataset.n]));b.querySelector('s').style.left=y+'%'})}
+function pilihKota(id){henti();kota=kota===id?null:id;if(kota){cari='';$('cari').value='';mati.clear();tema();dok='';$('dok').value=''}tab(false);saring(true);if(kota&&kecil.matches)$('daftar').querySelector('[aria-current]')?.scrollIntoView({block:'start'});keTitik()}
+function langkah(d){const e=lihat[lihat.indexOf(cur)+d];if(e)tunjuk(e);return!!e}
+function henti(){clearInterval(jam);jam=null;$('putar').textContent='Putar'}
+function tab(k){for(const[b,l,n]of[['tabw','daftar',0],['tabk','kotaan',1],['tabr','kuasaan',2]]){$(b).setAttribute('aria-pressed',+k===n);$(l).hidden=+k!==n}$('ktk').hidden=+k!==2}
+function tema(){$('tema').innerHTML=Object.entries(TEMA).map(([k,n])=>`<button data-k="${k}" aria-pressed="${!mati.has(k)}" style="--w:var(--${k})">${n}</button>`).join('')}
+$('zaman').innerHTML=ZAMAN.map((z,i)=>`<button data-z="${i}">${z[1]}<small>${z[2]}</small></button>`).join('');
+$('putar').onclick=()=>{if(jam)return henti();if(lihat.indexOf(cur)>=lihat.length-1&&lihat.length)tunjuk(lihat[0]);$('putar').textContent='Jeda';jam=setInterval(()=>{if(!langkah(1))henti()},2600/laju)};
+$('mundur').onclick=()=>{henti();langkah(-1)};$('maju').onclick=()=>{henti();langkah(1)};
+$('geser').oninput=e=>{henti();if(lihat.length)tunjuk(lihat[+e.target.value])};
+$('zaman').onclick=e=>{const b=e.target.closest('button');if(b){henti();tunjuk(lihat.find(x=>x.z===+b.dataset.z))}};
+$('daftar').onclick=e=>{const b=e.target.closest('button');if(b){henti();tunjuk(EV[b.parentNode.dataset.i])}};
+$('kotaan').onclick=e=>{const b=e.target.closest('button');if(b){kota=null;pilihKota(b.dataset.t)}};
+$('tema').onclick=e=>{const k=e.target.closest('button')?.dataset.k;if(!k)return;henti();mati.has(k)?mati.delete(k):mati.add(k);tema();$('tema').querySelector(`[data-k=${k}]`).focus();saring(true)};
+$('cari').oninput=e=>{henti();cari=e.target.value;saring(true)};
+$('lepas').onclick=()=>{kota=null;saring(true)};$('tabw').onclick=()=>{tab(false);tunjuk(cur,false)};$('tabk').onclick=()=>tab(1);$('tabr').onclick=()=>tab(2);
+$('kuasaan').onclick=e=>{const b=e.target.closest('button');if(!b)return;henti();const k=KU[b.dataset.n];if(!lihat.some(x=>x.th>=k.a)||dok||kota||cari||mati.size){dok='';$('dok').value='';kota=null;cari='';$('cari').value='';mati.clear();tema();saring(true)}
+  const m=lihat.filter(x=>x.th>=k.a-.002&&dlm(x.th,k.b));if(m.length)tunjuk((k.t&&m.find(x=>x.t===k.t))||m[0])};
+$('dok').innerHTML='<option value="">Semua sumber</option>'+[['A','Kesultanan Aceh'],['T','Perang Tiga Segi'],['C','Kesultanan Cirebon'],['M','Kesultanan Mataram'],['G','Gowa-Tallo'],['N','Peta Nusantara'],['I','Garis waktu Wikipedia Indonesia'],['R','Republik Indonesia Serikat'],['W','Wikipedia Inggris dan lainnya']].map(([k,n])=>`<option value="${k}">${n} (${EV.filter(e=>e.s.some(x=>x.k===k)).length})</option>`).join('');
+$('dok').onchange=e=>{henti();dok=e.target.value;kota=null;tab(0);saring();if(dok&&lihat.length){tunjuk(lihat[0]);bingkai()}else pas(true)};
+function bingkai(){const[w,h]=uk(),X=lihat.map(e=>tp[e.t].x).sort(d3.ascending),Y=lihat.map(e=>tp[e.t].y).sort(d3.ascending),q=d3.quantile,x0=q(X,.06),x1=q(X,.94),y0=q(Y,.06),y1=q(Y,.94),k=Math.min(8,(w-150)/Math.max(40,x1-x0),(h-130)/Math.max(25,y1-y0));
+  (tenang.matches?svg:svg.interrupt().transition().duration(600)).call(zoom.transform,d3.zoomIdentity.translate(w/2-(x0+x1)/2*k,h/2-(y0+y1)/2*k).scale(k))}
+$('lapis').onclick=()=>{lapis=!lapis;$('lapis').setAttribute('aria-pressed',lapis);tata()};
+let laju=1;$('laju').onclick=()=>{laju=laju===4?1:laju*2;$('laju').textContent=laju+'×';if(jam){henti();$('putar').click()}};
+$('dekat').onclick=()=>svg.transition().duration(250).call(zoom.scaleBy,1.8);$('jauh').onclick=()=>svg.transition().duration(250).call(zoom.scaleBy,1/1.8);$('utuh').onclick=()=>pas(true);$('jawa').onclick=()=>{const[w,h]=uk(),k=Math.min(w/200,h/80);svg.transition().duration(tenang.matches?0:500).call(zoom.transform,d3.zoomIdentity.translate(w/2-320*k,h/2-304*k).scale(k))};
+tema();saring();let lebar=0;const ro=new ResizeObserver(()=>{const w=uk()[0];if(Math.abs(w-lebar)>2){lebar=w;pas()}else tata()});ro.observe($('peta'));document.fonts?.ready.then(()=>tunjuk(cur,false));
+}
+</script>
+<script src="/assets/brand.js" data-app="sejarah-indonesia" defer></script>
+</body></html>

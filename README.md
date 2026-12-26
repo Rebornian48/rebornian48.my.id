@@ -20,6 +20,7 @@ Monorepo static site untuk `rebornian48.my.id` di Hostinger shared hosting.
 ├── choropleth/              # peta 38 provinsi · upload CSV/Excel
 │   ├── index.html
 │   └── styles.css
+├── sejarah-indonesia/       # peta linimasa sejarah Indonesia (D3) — index.html + peta/peristiwa/tambahan/wikipedia-id .js
 ├── geocalc/                 # kalkulator geometri 2D & 3D (di-embed sbg mode "Geometri" di /calc/)
 ├── basajawatools/           # Ngalam · Dagadu · Aksara Jawa
 ├── codevault/               # snippet manager + api.php  → tab "Vault" di /devformat/
@@ -107,6 +108,8 @@ Isi `theme.css`: variabel CSS `--bg`, `--bg-2`, `--surface`, `--surface-2`, `--t
 | waktu | `/waktu/` | Waktu | **Waktu & Kalender** — shell bertab: dashboard jam/cuaca/adzan (waktukita) · kalender Nusantara (calendar) · kalkulator usia (agecalc), via iframe |
 | waktukita | `/waktukita/` | Utility | Jam lokal · cuaca real-time · jadwal adzan Kemenag RI · peta Leaflet — **tab di `/waktu/`** |
 | choropleth | `/choropleth/` | Data Viz | Peta 38 provinsi Indonesia · upload CSV/Excel · neraca produksi · export SVG/PNG |
+| sejarah-indonesia | `/sejarah-indonesia/` | Sejarah | Peta linimasa sejarah Indonesia (prasejarah → kini) — D3, geser/putar timeline, filter per zaman/tema/kota, kronologi kerajaan |
+| Data & Tools JKT48 | `https://jkt48.rebornian48.my.id` ↗ | JKT48 | Kartu katalog di root menautkan ke subdomain fan JKT48 (tools di repo terpisah) |
 | basajawatools | `/basajawatools/` | Bahasa | Walikan Ngalam · Dagadu Jogja · transliterasi Aksara Jawa |
 | codevault | `/codevault/` | Dev | Snippet manager — filter per bahasa/tag, backend PHP API — **tab "Vault" di `/devformat/`** |
 | geocalc | `/geocalc/` | Kalkulator | Kalkulator geometri 2D & 3D — luas, keliling, volume + preview SVG (juga tampil sbg mode **Geometri** di `/calc/`) |
@@ -148,6 +151,7 @@ Buka:
 - `http://localhost:8765/` — landing
 - `http://localhost:8765/waktukita/`
 - `http://localhost:8765/choropleth/`
+- `http://localhost:8765/sejarah-indonesia/`
 - `http://localhost:8765/geocalc/`
 - `http://localhost:8765/basajawatools/`
 - `http://localhost:8765/codevault/` — butuh PHP backend (api.php) untuk load data
