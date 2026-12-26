@@ -6,7 +6,6 @@
   <title>Waktu Shalat & Progres Tahun</title>
 <link rel="stylesheet" href="/assets/brand.css">
 <script src="/assets/brand.js" data-app="islamic·shalat" data-theme-lock="dark" defer></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js" integrity="sha384-1H217gwSVyLSIfaLxHbE7dRb3v4mYCKbpQvzx0cegeju1MVsGrX5xXxAvs/HgeFs" crossorigin="anonymous"></script>
 <link rel="stylesheet" href="/islamic/tw-waktu-shalat.css">
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Amiri:ital,wght@0,400;0,700;1,400&family=DM+Mono:wght@300;400;500&family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;700&display=swap" rel="stylesheet">
   <style>
@@ -403,6 +402,8 @@
      WORLD CITIES DATA
 ──────────────────────────────────────────────── -->
 <script>
+const $  = s => document.querySelector(s);
+const $$ = s => document.querySelectorAll(s);
 const RAW = [
 ["Banda Aceh","Indonesia","Asia/Jakarta","🇮🇩",11],["Lhokseumawe","Indonesia","Asia/Jakarta","🇮🇩",11],
 ["Padang","Indonesia","Asia/Jakarta","🇮🇩",11],["Pekanbaru","Indonesia","Asia/Jakarta","🇮🇩",11],
@@ -724,16 +725,16 @@ function calcYearProgress(){
 
 function renderYearProgress(){
   const d = calcYearProgress();
-  $('#yp-current-year').text(d.yr);
-  $('#yp-next-year').text(d.nextYr);
-  $('#yp-newyear-date').text(d.nyLabel);
+  $('#yp-current-year').textContent = d.yr;
+  $('#yp-next-year').textContent = d.nextYr;
+  $('#yp-newyear-date').textContent = d.nyLabel;
   const pctBar = parseFloat(d.pct.toFixed(2));
-  $('#yp-big-percent').text(pctBar.toFixed(2) + '%');
-  $('#yp-bar').css('width', Math.min(100, d.pct) + '%');
-  $('#yp-bar-right').text(`31 Des ${d.yr}`);
-  $('#yp-progress-pct').text(d.pct.toFixed(2) + '%');
-  $('#yp-passed').html(`${d.passedDays} <span class="unit">hari</span>`);
-  $('#yp-remaining').html(`${d.remainingDays} <span class="unit">hari</span>`);
+  $('#yp-big-percent').textContent = pctBar.toFixed(2) + '%';
+  $('#yp-bar').style.width = Math.min(100, d.pct) + '%';
+  $('#yp-bar-right').textContent = `31 Des ${d.yr}`;
+  $('#yp-progress-pct').textContent = d.pct.toFixed(2) + '%';
+  $('#yp-passed').innerHTML = `${d.passedDays} <span class="unit">hari</span>`;
+  $('#yp-remaining').innerHTML = `${d.remainingDays} <span class="unit">hari</span>`;
 
   // Detail grid
   const items = [
@@ -753,7 +754,7 @@ function renderYearProgress(){
       </dd>
     </div>`;
   });
-  $('#yp-detail-grid').html(html);
+  $('#yp-detail-grid').innerHTML = html;
 }
 
 // ────────────────────────────────────────────────────────────────
@@ -763,24 +764,23 @@ function setCity(city,country,tz,method){
   currentCity=city; currentCountry=country; currentTZ=tz||'Asia/Jakarta';
   document.getElementById('current-location-label').textContent=`${city}, ${country}`;
   updateClock();
-  $('#method-select').val(method||11);
+  $('#method-select').value = method||11;
   fetchPrayerTimes(city,country,method||11);
 }
 
 function fetchPrayerTimes(city,country,method){
-  $('#loading-state').show(); $('#prayer-content').addClass('hidden');
-  $.ajax({
-    url:`https://api.aladhan.com/v1/timingsByCity?city=${encodeURIComponent(city)}&country=${encodeURIComponent(country)}&method=${method}`,
-    success(res){
+  $('#loading-state').style.display = 'flex'; $('#prayer-content').classList.add('hidden');
+  fetch(`https://api.aladhan.com/v1/timingsByCity?city=${encodeURIComponent(city)}&country=${encodeURIComponent(country)}&method=${method}`)
+    .then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
+    .then(res=>{
       if(res.code===200&&res.data){
         renderPrayerTimes(res.data);
-        if(res.data.date?.hijri){const h=res.data.date.hijri;$('#hijri-date').text(`${h.day} ${h.month.en} ${h.year} H`);}
-        else $('#hijri-date').text(toHijri(new Date()));
+        if(res.data.date?.hijri){const h=res.data.date.hijri;$('#hijri-date').textContent=`${h.day} ${h.month.en} ${h.year} H`;}
+        else $('#hijri-date').textContent=toHijri(new Date());
         showToast(`✓ ${city}, ${country}`);
-      } else { showToast('Kota tidak ditemukan di API shalat','error'); $('#loading-state').hide(); }
-    },
-    error(){ showToast('Gagal memuat. Cek koneksi.','error'); $('#loading-state').hide(); }
-  });
+      } else { showToast('Kota tidak ditemukan di API shalat','error'); $('#loading-state').style.display='none'; }
+    })
+    .catch(()=>{ showToast('Gagal memuat. Cek koneksi.','error'); $('#loading-state').style.display='none'; });
 }
 
 function renderPrayerTimes(data){
@@ -824,11 +824,11 @@ function renderPrayerTimes(data){
       ${isA?'<div style="margin-top:6px;"><span style="font-size:.62rem;padding:2px 8px;border-radius:999px;background:rgba(201,168,76,.18);color:var(--gold-light);">▸ Sekarang</span></div>':''}
     </div>`;
   });
-  $('#prayers-grid').html(cards);
+  $('#prayers-grid').innerHTML = cards;
   const mt=PRAYER_META[next];
-  $('#next-prayer-name').html(`${mt.icon} ${mt.label} <span class="arabic-text" style="font-size:.88rem;font-weight:400;">(${mt.arabic})</span>`);
+  $('#next-prayer-name').innerHTML = `${mt.icon} ${mt.label} <span class="arabic-text" style="font-size:.88rem;font-weight:400;">(${mt.arabic})</span>`;
   startCountdown(nextT,prevT);
-  $('#loading-state').hide(); $('#prayer-content').removeClass('hidden');
+  $('#loading-state').style.display='none'; $('#prayer-content').classList.remove('hidden');
 }
 function fmt(t){if(!t)return'--:--';const clean=t.replace(/\s*\(.*\)/,'').trim();const[a,b]=clean.split(':');return`${pad(a)}:${pad(b)}`;}
 
@@ -841,10 +841,10 @@ function startCountdown(tgt,prevT){
     let diffSec=tgtSec-nowSec;
     if(diffSec<0)diffSec+=86400;
     const hh=Math.floor(diffSec/3600),mm=Math.floor((diffSec%3600)/60),ss=diffSec%60;
-    $('#next-prayer-countdown').text(`${pad(hh)}:${pad(mm)}:${pad(ss)}`);
+    $('#next-prayer-countdown').textContent=`${pad(hh)}:${pad(mm)}:${pad(ss)}`;
     const elapsed=(totalSpan*60)-diffSec;
     const pct=totalSpan>0?Math.min(100,Math.max(0,(elapsed/(totalSpan*60))*100)):0;
-    $('#countdown-bar').css('width',pct+'%');
+    $('#countdown-bar').style.width=pct+'%';
   }
   upd(); countdownInterval=setInterval(upd,1000);
 }
@@ -866,7 +866,7 @@ function scoreSearch(q){
   return out.sort((a,b)=>b.sc-a.sc||a.c.localeCompare(b.c)).slice(0,14);
 }
 function renderDropdown(results){
-  if(!results.length){$('#city-dropdown').addClass('hidden').empty();return;}
+  if(!results.length){const d=$('#city-dropdown');d.classList.add('hidden');d.innerHTML='';return;}
   let html='';
   results.forEach((c,i)=>{
     html+=`<div class="dropdown-item" data-idx="${i}" data-city="${c.c}" data-country="${c.n}" data-tz="${c.tz}" data-method="${c.m}">
@@ -875,54 +875,58 @@ function renderDropdown(results){
     </div>`;
   });
   html+=`<div class="d-count">${results.length} dari ${CITIES.length}+ kota</div>`;
-  $('#city-dropdown').html(html).removeClass('hidden');
+  { const d=$('#city-dropdown'); d.innerHTML=html; d.classList.remove('hidden'); }
   kbdIdx=-1;
 }
 
-$('#city-search').on('input',function(){
+$('#city-search').addEventListener('input',function(){
   clearTimeout(searchTimer);
-  const q=$(this).val().trim();
-  $('#clear-btn').toggleClass('hidden',q.length===0);
-  if(q.length<2){$('#city-dropdown').addClass('hidden').empty();return;}
+  const q=this.value.trim();
+  $('#clear-btn').classList.toggle('hidden',q.length===0);
+  if(q.length<2){const d=$('#city-dropdown');d.classList.add('hidden');d.innerHTML='';return;}
   searchTimer=setTimeout(()=>renderDropdown(scoreSearch(q)),100);
 });
-$('#clear-btn').on('click',function(){$('#city-search').val('').trigger('input').focus();$(this).addClass('hidden');});
-$('#city-search').on('keydown',function(e){
-  const items=$('#city-dropdown .dropdown-item');
-  if(e.key==='ArrowDown'){e.preventDefault();kbdIdx=Math.min(kbdIdx+1,items.length-1);items.removeClass('kbd-focus').eq(kbdIdx).addClass('kbd-focus');}
-  else if(e.key==='ArrowUp'){e.preventDefault();kbdIdx=Math.max(kbdIdx-1,0);items.removeClass('kbd-focus').eq(kbdIdx).addClass('kbd-focus');}
-  else if(e.key==='Enter'){e.preventDefault();const t=kbdIdx>=0?items.eq(kbdIdx):items.eq(0);if(t.length)t.trigger('click');}
-  else if(e.key==='Escape'){$('#city-dropdown').addClass('hidden');kbdIdx=-1;}
+$('#clear-btn').addEventListener('click',function(){const s=$('#city-search');s.value='';s.dispatchEvent(new Event('input'));s.focus();this.classList.add('hidden');});
+$('#city-search').addEventListener('keydown',function(e){
+  const items=$$('#city-dropdown .dropdown-item');
+  if(e.key==='ArrowDown'){e.preventDefault();kbdIdx=Math.min(kbdIdx+1,items.length-1);items.forEach(x=>x.classList.remove('kbd-focus'));if(items[kbdIdx])items[kbdIdx].classList.add('kbd-focus');}
+  else if(e.key==='ArrowUp'){e.preventDefault();kbdIdx=Math.max(kbdIdx-1,0);items.forEach(x=>x.classList.remove('kbd-focus'));if(items[kbdIdx])items[kbdIdx].classList.add('kbd-focus');}
+  else if(e.key==='Enter'){e.preventDefault();const t=kbdIdx>=0?items[kbdIdx]:items[0];if(t)t.click();}
+  else if(e.key==='Escape'){$('#city-dropdown').classList.add('hidden');kbdIdx=-1;}
 });
-$(document).on('click','.dropdown-item',function(){
-  const city=$(this).data('city'),country=$(this).data('country'),tz=$(this).data('tz')||'Asia/Jakarta',method=parseInt($(this).data('method'))||11;
-  $('#city-search').val(`${city}, ${country}`);$('#clear-btn').removeClass('hidden');
-  $('#city-dropdown').addClass('hidden');kbdIdx=-1;
+document.addEventListener('click',function(e){
+  const it=e.target.closest('.dropdown-item');
+  if(!it||!$('#city-dropdown').contains(it))return;
+  const city=it.dataset.city,country=it.dataset.country,tz=it.dataset.tz||'Asia/Jakarta',method=parseInt(it.dataset.method)||11;
+  $('#city-search').value=`${city}, ${country}`;$('#clear-btn').classList.remove('hidden');
+  $('#city-dropdown').classList.add('hidden');kbdIdx=-1;
   setCity(city,country,tz,method);
 });
-$(document).on('click',function(e){
-  if(!$(e.target).closest('#city-search,#city-dropdown,#clear-btn').length){$('#city-dropdown').addClass('hidden');kbdIdx=-1;}
+document.addEventListener('click',function(e){
+  if(!e.target.closest('#city-search,#city-dropdown,#clear-btn')){$('#city-dropdown').classList.add('hidden');kbdIdx=-1;}
 });
-$('#search-btn').on('click',function(){
-  const q=$('#city-search').val().trim();
+$('#search-btn').addEventListener('click',function(){
+  const q=$('#city-search').value.trim();
   if(!q)return;
   const r=scoreSearch(q);
-  if(r.length){const c=r[0];$('#city-search').val(`${c.c}, ${c.n}`);$('#clear-btn').removeClass('hidden');setCity(c.c,c.n,c.tz,c.m);}
-  else{const p=q.split(',').map(s=>s.trim());setCity(p[0],p[1]||currentCountry,currentTZ,parseInt($('#method-select').val()));}
-  $('#city-dropdown').addClass('hidden');
+  if(r.length){const c=r[0];$('#city-search').value=`${c.c}, ${c.n}`;$('#clear-btn').classList.remove('hidden');setCity(c.c,c.n,c.tz,c.m);}
+  else{const p=q.split(',').map(s=>s.trim());setCity(p[0],p[1]||currentCountry,currentTZ,parseInt($('#method-select').value));}
+  $('#city-dropdown').classList.add('hidden');
 });
-$('#method-select').on('change',function(){fetchPrayerTimes(currentCity,currentCountry,parseInt($(this).val()));});
+$('#method-select').addEventListener('change',function(){fetchPrayerTimes(currentCity,currentCountry,parseInt(this.value));});
 
 // ────────────────────────────────────────────────────────────────
 //  NAV TABS
 // ────────────────────────────────────────────────────────────────
-$('.nav-tab').on('click',function(){
-  const tab=$(this).data('tab');
-  $('.nav-tab').removeClass('active');
-  $(this).addClass('active');
-  $('.section-panel').removeClass('active');
-  $(`#tab-${tab}`).addClass('active');
-  if(tab==='progress') renderYearProgress();
+$$('.nav-tab').forEach(function(navEl){
+  navEl.addEventListener('click',function(){
+    const tab=this.dataset.tab;
+    $$('.nav-tab').forEach(x=>x.classList.remove('active'));
+    this.classList.add('active');
+    $$('.section-panel').forEach(x=>x.classList.remove('active'));
+    { const p=$(`#tab-${tab}`); if(p) p.classList.add('active'); }
+    if(tab==='progress') renderYearProgress();
+  });
 });
 
 // ────────────────────────────────────────────────────────────────
@@ -930,8 +934,8 @@ $('.nav-tab').on('click',function(){
 // ────────────────────────────────────────────────────────────────
 function showToast(msg,type='success'){
   const s=type==='error'?'background:rgba(224,92,92,.92);color:#fff':'background:rgba(201,168,76,.95);color:#0A0E1A';
-  $('#toast').attr('style',s+';min-width:160px;text-align:center;position:fixed;bottom:24px;left:50%;transform:translateX(-50%);padding:9px 20px;border-radius:12px;font-family:Lora,serif;font-weight:600;font-size:.82rem;z-index:9999;box-shadow:0 8px 24px rgba(0,0,0,.5);').text(msg).addClass('show');
-  setTimeout(()=>$('#toast').removeClass('show'),3000);
+  { const t=$('#toast'); t.setAttribute('style',s+';min-width:160px;text-align:center;position:fixed;bottom:24px;left:50%;transform:translateX(-50%);padding:9px 20px;border-radius:12px;font-family:Lora,serif;font-weight:600;font-size:.82rem;z-index:9999;box-shadow:0 8px 24px rgba(0,0,0,.5);'); t.textContent=msg; t.classList.add('show'); }
+  setTimeout(()=>$('#toast').classList.remove('show'),3000);
 }
 
 // ────────────────────────────────────────────────────────────────
@@ -941,14 +945,13 @@ function tryGeolocation(){
   if(!navigator.geolocation){loadDefault();return;}
   navigator.geolocation.getCurrentPosition(pos=>{
     const{latitude:lat,longitude:lon}=pos.coords;
-    $.ajax({
-      url:`https://api.aladhan.com/v1/timings?latitude=${lat}&longitude=${lon}&method=11`,
-      success(res){
+    fetch(`https://api.aladhan.com/v1/timings?latitude=${lat}&longitude=${lon}&method=11`)
+      .then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
+      .then(res=>{
         if(res.code===200){
-          $.ajax({
-            url:`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lon}&format=json`,
-            headers:{'Accept-Language':'id'},
-            success(geo){
+          fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lon}&format=json`,{headers:{'Accept-Language':'id'}})
+            .then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
+            .then(geo=>{
               const raw=geo.address.city||geo.address.town||geo.address.village||geo.address.county||'Kota Anda';
               const country=geo.address.country||'';
               const match=CITIES.find(c=>c.c.toLowerCase()===raw.toLowerCase())
@@ -956,38 +959,37 @@ function tryGeolocation(){
                 ||CITIES.find(c=>c.c.toLowerCase().includes(raw.toLowerCase().split(' ')[0]));
               currentTZ=match?match.tz:(Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC');
               currentCity=raw; currentCountry=country;
-              $('#city-search').val(`${raw}, ${country}`);$('#clear-btn').removeClass('hidden');
-              $('#current-location-label').text(`📍 ${raw}, ${country}`);
-              if(match)$('#method-select').val(match.m);
+              $('#city-search').value=`${raw}, ${country}`;$('#clear-btn').classList.remove('hidden');
+              $('#current-location-label').textContent=`📍 ${raw}, ${country}`;
+              if(match)$('#method-select').value=match.m;
               renderPrayerTimes(res.data);
-              if(res.data.date?.hijri){const h=res.data.date.hijri;$('#hijri-date').text(`${h.day} ${h.month.en} ${h.year} H`);}
-              else $('#hijri-date').text(toHijri(new Date()));
+              if(res.data.date?.hijri){const h=res.data.date.hijri;$('#hijri-date').textContent=`${h.day} ${h.month.en} ${h.year} H`;}
+              else $('#hijri-date').textContent=toHijri(new Date());
               showToast(`📍 ${raw}`);
-            },
-            error(){currentTZ=Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC';renderPrayerTimes(res.data);}
-          });
+            })
+            .catch(()=>{currentTZ=Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC';renderPrayerTimes(res.data);});
         }else loadDefault();
-      },error(){loadDefault();}
-    });
+      })
+      .catch(()=>{loadDefault();});
   },()=>loadDefault());
 }
 
 function loadDefault(){
-  $('#hijri-date').text(toHijri(new Date()));
-  $('#current-location-label').text('Jakarta, Indonesia');
+  $('#hijri-date').textContent=toHijri(new Date());
+  $('#current-location-label').textContent='Jakarta, Indonesia';
   setCity('Jakarta','Indonesia','Asia/Jakarta',11);
 }
 
 // ────────────────────────────────────────────────────────────────
 //  INIT
 // ────────────────────────────────────────────────────────────────
-$(document).ready(function(){
-  $('#hijri-date').text(toHijri(new Date()));
+document.addEventListener('DOMContentLoaded',function(){
+  $('#hijri-date').textContent=toHijri(new Date());
   updateClock();
   setInterval(updateClock,1000);
   // Year progress updates every second
   setInterval(()=>{
-    if($('#tab-progress').hasClass('active')) renderYearProgress();
+    if($('#tab-progress').classList.contains('active')) renderYearProgress();
   },1000);
   tryGeolocation();
 });

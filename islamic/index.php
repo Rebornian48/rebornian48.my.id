@@ -14,10 +14,6 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Amiri:wght@400;700&family=Lora:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
 
-<!-- jQuery CDN -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js" integrity="sha384-1H217gwSVyLSIfaLxHbE7dRb3v4mYCKbpQvzx0cegeju1MVsGrX5xXxAvs/HgeFs" crossorigin="anonymous"></script>
-
-
 <style>
   body { background-color: #07111e; font-family: 'Lora', Georgia, serif; }
 
@@ -217,7 +213,10 @@
 </footer>
 
 <script>
-$(function() {
+document.addEventListener('DOMContentLoaded', function() {
+
+const $  = s => document.querySelector(s);
+const $$ = s => document.querySelectorAll(s);
 
 // ─────────────────────────────────────────
 //  CONFIG & HELPERS
@@ -233,73 +232,67 @@ const TIMEOUT = 14000;
 function apiFetch(path, opts) {
   opts = opts || {};
   return new Promise(function(resolve, reject) {
-    $.ajax({
-      url:         API + path,
-      method:      opts.method || 'GET',
-      contentType: opts.body ? 'application/json' : undefined,
-      data:        opts.body ? JSON.stringify(opts.body) : undefined,
-      // ✅ FIX 1: pakai 'text' bukan 'json'
-      // jQuery dengan dataType:'json' akan GAGAL (error callback) jika server
-      // mengirim Content-Type selain application/json (misal text/html),
-      // meskipun body-nya tetap JSON valid. Dengan 'text' kita parse manual.
-      dataType:    'text',
-      timeout:     TIMEOUT,
+    // Timeout via AbortController (jQuery's `timeout` option equivalent)
+    var controller = new AbortController();
+    var timedOut = false;
+    var timer = setTimeout(function(){ timedOut = true; controller.abort(); }, TIMEOUT);
+    var init = { method: opts.method || 'GET', signal: controller.signal };
+    if (opts.body) { init.headers = { 'Content-Type': 'application/json' }; init.body = JSON.stringify(opts.body); }
 
-      success: function(raw) {
-        var res;
-        // ✅ FIX 2: parse manual sehingga kita bisa beri pesan jelas jika gagal
-        try {
-          res = JSON.parse(raw);
-        } catch(e) {
-          console.error('[apiFetch] JSON parse error untuk', path, ':', e.message);
-          console.error('[apiFetch] Raw response:', raw ? raw.substring(0, 300) : '(kosong)');
-          reject('Response bukan JSON valid. Cek console untuk detail.');
-          return;
-        }
-
-        // ✅ FIX 3: handle semua kemungkinan format response EQuran
-        // Format A — plain array (beberapa endpoint Doa)
-        if (Array.isArray(res)) {
-          resolve(res);
-          return;
-        }
-        // Format B — envelope { code, message, data } (v2 & shalat API)
-        if (res && typeof res === 'object' && 'data' in res) {
-          if (res.code && res.code !== 200) {
-            reject('Server error ' + res.code + ': ' + (res.message || 'Unknown'));
-          } else {
-            resolve(res.data);
+    // dataType 'text' + manual parse: tolerate a non-JSON Content-Type whose
+    // body is still valid JSON (fetch doesn't care about the header anyway).
+    fetch(API + path, init)
+      .then(function(response) {
+        return response.text().then(function(raw) {
+          clearTimeout(timer);
+          // HTTP error statuses (jQuery would route these to the error handler)
+          if (!response.ok) {
+            if (response.status === 404) { reject('Endpoint tidak ditemukan (404): ' + path); }
+            else if (response.status >= 500) { reject('Server error ' + response.status + '. Coba beberapa saat lagi.'); }
+            else { reject('Gagal memuat data (HTTP ' + response.status + ').'); }
+            return;
           }
-          return;
-        }
-        // Format C — objek tanpa wrapper (fallback)
-        if (res && typeof res === 'object') {
-          resolve(res);
-          return;
-        }
-        reject('Format response tidak dikenal dari endpoint: ' + path);
-      },
+          var res;
+          try {
+            res = JSON.parse(raw);
+          } catch(e) {
+            console.error('[apiFetch] JSON parse error untuk', path, ':', e.message);
+            console.error('[apiFetch] Raw response:', raw ? raw.substring(0, 300) : '(kosong)');
+            reject('Response bukan JSON valid. Cek console untuk detail.');
+            return;
+          }
 
-      error: function(xhr, status, err) {
-        // ✅ FIX 4: tangani semua status error jQuery termasuk 'parseerror'
-        if (status === 'timeout') {
+          // handle semua kemungkinan format response EQuran
+          // Format A — plain array (beberapa endpoint Doa)
+          if (Array.isArray(res)) {
+            resolve(res);
+            return;
+          }
+          // Format B — envelope { code, message, data } (v2 & shalat API)
+          if (res && typeof res === 'object' && 'data' in res) {
+            if (res.code && res.code !== 200) {
+              reject('Server error ' + res.code + ': ' + (res.message || 'Unknown'));
+            } else {
+              resolve(res.data);
+            }
+            return;
+          }
+          // Format C — objek tanpa wrapper (fallback)
+          if (res && typeof res === 'object') {
+            resolve(res);
+            return;
+          }
+          reject('Format response tidak dikenal dari endpoint: ' + path);
+        });
+      })
+      .catch(function(err) {
+        clearTimeout(timer);
+        if (timedOut || (err && err.name === 'AbortError')) {
           reject('Request timeout (' + (TIMEOUT/1000) + 'dtk). Server tidak merespons.');
-        } else if (status === 'parseerror') {
-          // Dengan dataType:'text' ini seharusnya tidak terjadi, tapi sebagai safety net
-          reject('Gagal mem-parse response dari server.');
-        } else if (xhr.status === 0) {
-          reject('Tidak dapat terhubung. Periksa koneksi internet atau CORS.');
-        } else if (xhr.status === 404) {
-          reject('Endpoint tidak ditemukan (404): ' + path);
-        } else if (xhr.status >= 500) {
-          reject('Server error ' + xhr.status + '. Coba beberapa saat lagi.');
-        } else if (xhr.status > 0) {
-          reject('Gagal memuat data (HTTP ' + xhr.status + ').');
         } else {
-          reject('Gagal memuat data: ' + (err || status || 'unknown error'));
+          reject('Tidak dapat terhubung. Periksa koneksi internet atau CORS.');
         }
-      }
-    });
+      });
   });
 }
 
@@ -327,18 +320,18 @@ function errHtml(msg, retryFn) {
 let toastTimer;
 function toast(msg) {
   clearTimeout(toastTimer);
-  $('#toast').text(msg).removeClass('hidden');
-  toastTimer = setTimeout(function(){ $('#toast').addClass('hidden'); }, 3500);
+  { const t=$('#toast'); t.textContent=msg; t.classList.remove('hidden'); }
+  toastTimer = setTimeout(function(){ $('#toast').classList.add('hidden'); }, 3500);
 }
 
 // ─────────────────────────────────────────
 //  TAB NAVIGATION
 // ─────────────────────────────────────────
 window.switchTab = function(tab) {
-  $('.tab-section').addClass('hidden');
-  $('#tab-' + tab).removeClass('hidden');
-  $('.nav-tab').removeClass('active text-gold2').addClass('text-muted');
-  $('#tab-btn-' + tab).addClass('active text-gold2').removeClass('text-muted');
+  $$('.tab-section').forEach(x=>x.classList.add('hidden'));
+  { const el=$('#tab-' + tab); if(el) el.classList.remove('hidden'); }
+  $$('.nav-tab').forEach(x=>{ x.classList.remove('active','text-gold2'); x.classList.add('text-muted'); });
+  { const el=$('#tab-btn-' + tab); if(el){ el.classList.add('active','text-gold2'); el.classList.remove('text-muted'); } }
 };
 
 // ─────────────────────────────────────────
@@ -348,7 +341,7 @@ var allSurat    = [];
 var currentAudio = null;
 
 function loadSurat() {
-  $('#surat-grid').html(loaderHtml('Memuat daftar surat...'));
+  $('#surat-grid').innerHTML = loaderHtml('Memuat daftar surat...');
 
   apiFetch('/v2/surat')
     .then(function(data) {
@@ -357,13 +350,13 @@ function loadSurat() {
       renderSuratGrid(allSurat);
     })
     .catch(function(err) {
-      $('#surat-grid').html(errHtml(err, 'loadSurat'));
+      $('#surat-grid').innerHTML = errHtml(err, 'loadSurat');
     });
 }
 
 function renderSuratGrid(list) {
   if (!list.length) {
-    $('#surat-grid').html('<p class="col-span-full text-center text-muted italic py-12">Tidak ada hasil yang cocok.</p>');
+    $('#surat-grid').innerHTML = '<p class="col-span-full text-center text-muted italic py-12">Tidak ada hasil yang cocok.</p>';
     return;
   }
   var html = list.map(function(s, i) {
@@ -380,11 +373,11 @@ function renderSuratGrid(list) {
       <div class="arabic text-xl text-gold2 opacity-70 flex-shrink-0">${esc(s.nama)}</div>
     </div>`;
   }).join('');
-  $('#surat-grid').html(html);
+  $('#surat-grid').innerHTML = html;
 }
 
-$('#surat-search').on('input', function() {
-  var q = $(this).val().toLowerCase();
+$('#surat-search').addEventListener('input', function() {
+  var q = this.value.toLowerCase();
   if (!q) { renderSuratGrid(allSurat); return; }
   renderSuratGrid(allSurat.filter(function(s) {
     return s.namaLatin.toLowerCase().includes(q)
@@ -396,20 +389,20 @@ $('#surat-search').on('input', function() {
 
 window.loadSuratDetail = function(nomor) {
   stopAudio();
-  $('#quran-list').hide();
-  var $detail = $('#quran-detail').removeClass('hidden').html(loaderHtml('Memuat surat...'));
+  $('#quran-list').style.display = 'none';
+  var detail = $('#quran-detail'); detail.classList.remove('hidden'); detail.innerHTML = loaderHtml('Memuat surat...');
 
   apiFetch('/v2/surat/' + nomor)
     .then(function(s) {
       if (!s || !s.ayat) throw new Error('Data ayat tidak ditemukan.');
-      renderDetail(s, $detail);
+      renderDetail(s, detail);
     })
     .catch(function(err) {
-      $detail.html('<button onclick="backToList()" class="mb-4 text-sm text-muted border border-white/10 rounded-full px-4 py-1.5 hover:border-gold/40 hover:text-gold transition-colors">← Kembali</button>' + errHtml(err, null));
+      detail.innerHTML = '<button onclick="backToList()" class="mb-4 text-sm text-muted border border-white/10 rounded-full px-4 py-1.5 hover:border-gold/40 hover:text-gold transition-colors">← Kembali</button>' + errHtml(err, null);
     });
 };
 
-function renderDetail(s, $el) {
+function renderDetail(s, el) {
   var showBism = s.nomor !== 1 && s.nomor !== 9;
 
   var header = `
@@ -443,18 +436,18 @@ function renderDetail(s, $el) {
     </div>`;
   }).join('');
 
-  $el.html(header + '<div>' + ayatHtml + '</div>');
+  el.innerHTML = header + '<div>' + ayatHtml + '</div>';
 }
 
 window.backToList = function() {
   stopAudio();
-  $('#quran-detail').addClass('hidden');
-  $('#quran-list').show();
+  $('#quran-detail').classList.add('hidden');
+  $('#quran-list').style.display = '';
 };
 
 window.handleAudio = function(btn) {
-  var url = $(btn).data('url');
-  var id  = String($(btn).data('id'));
+  var url = btn.dataset.url;
+  var id  = String(btn.dataset.id);
 
   if (currentAudio && !currentAudio.paused && currentAudio._id === id) {
     stopAudio(); return;
@@ -465,7 +458,7 @@ window.handleAudio = function(btn) {
   currentAudio._id  = id;
   currentAudio._btn = btn;
 
-  $(btn).text('⏸ Berhenti').addClass('playing');
+  btn.textContent = '⏸ Berhenti'; btn.classList.add('playing');
 
   currentAudio.play().catch(function(e) {
     resetBtn(btn); currentAudio = null;
@@ -483,7 +476,7 @@ function stopAudio() {
   }
 }
 function resetBtn(btn) {
-  $(btn).text('▶ Tilawah').removeClass('playing');
+  btn.textContent = '▶ Tilawah'; btn.classList.remove('playing');
 }
 
 // ─────────────────────────────────────────
@@ -493,7 +486,7 @@ var allDoa    = [];
 var activeGrup = '';
 
 function loadDoa() {
-  $('#doa-list').html(loaderHtml('Memuat doa & dzikir...'));
+  $('#doa-list').innerHTML = loaderHtml('Memuat doa & dzikir...');
 
   apiFetch('/doa')
     .then(function(data) {
@@ -524,7 +517,7 @@ function loadDoa() {
     })
     .catch(function(err) {
       console.error('[loadDoa] catch:', err);
-      $('#doa-list').html(errHtml(String(err), 'loadDoa'));
+      $('#doa-list').innerHTML = errHtml(String(err), 'loadDoa');
     });
 }
 
@@ -536,29 +529,29 @@ function buildFilters() {
   });
   groups.sort();
 
-  var $sel = $('#doa-grup-select');
-  $sel.html('<option value="">🗂 Semua Kategori</option>');
+  var sel = $('#doa-grup-select');
+  sel.innerHTML = '<option value="">🗂 Semua Kategori</option>';
   groups.forEach(function(g) {
-    $sel.append($('<option>').val(g).text(g));
+    sel.appendChild(new Option(g, g));
   });
 
   // bind change event (bisa dipanggil ulang setelah rebuild)
-  $sel.off('change').on('change', function() {
-    activeGrup = $(this).val();
+  sel.onchange = function() {
+    activeGrup = this.value;
     filterDoa();
-  });
+  };
 }
 
 window.setGrup = function(grup) {
   activeGrup = grup;
-  $('#doa-grup-select').val(grup);
+  $('#doa-grup-select').value = grup;
   filterDoa();
 };
 
-$('#doa-search').on('input', filterDoa);
+$('#doa-search').addEventListener('input', filterDoa);
 
 function filterDoa() {
-  var q    = ($('#doa-search').val() || '').toLowerCase();
+  var q    = ($('#doa-search').value || '').toLowerCase();
   var list = allDoa;
   if (activeGrup) list = list.filter(function(d){
     return (d.grup || '') === activeGrup;
@@ -574,13 +567,13 @@ function filterDoa() {
   // Update result count
   var total = allDoa.length;
   var shown = list.length;
-  $('#doa-count').text(shown < total ? ('Menampilkan ' + shown + ' dari ' + total + ' doa') : (total + ' doa tersedia'));
+  $('#doa-count').textContent = shown < total ? ('Menampilkan ' + shown + ' dari ' + total + ' doa') : (total + ' doa tersedia');
   renderDoa(list);
 }
 
 function renderDoa(list) {
   if (!list.length) {
-    $('#doa-list').html('<p class="text-center text-muted italic py-16">Tidak ada doa yang cocok.</p>');
+    $('#doa-list').innerHTML = '<p class="text-center text-muted italic py-16">Tidak ada doa yang cocok.</p>';
     return;
   }
   var html = list.map(function(d, idx) {
@@ -667,14 +660,14 @@ function renderDoa(list) {
       </div>
     </div>`;
   }).join('');
-  $('#doa-list').html(html);
+  $('#doa-list').innerHTML = html;
 }
 
 window.toggleDoa = function(id) {
-  var $card = $('#' + id);
-  var wasOpen = $card.hasClass('open');
-  $('.doa-card.open').removeClass('open').find('.doa-body').addClass('hidden');
-  if (!wasOpen) { $card.addClass('open').find('.doa-body').removeClass('hidden'); }
+  var card = $('#' + id);
+  var wasOpen = card.classList.contains('open');
+  $$('.doa-card.open').forEach(function(c){ c.classList.remove('open'); var b=c.querySelector('.doa-body'); if(b) b.classList.add('hidden'); });
+  if (!wasOpen) { card.classList.add('open'); var b=card.querySelector('.doa-body'); if(b) b.classList.remove('hidden'); }
 };
 
 // ─────────────────────────────────────────
@@ -685,47 +678,47 @@ function loadProvinsi() {
     .then(function(data) {
       var list = Array.isArray(data) ? data : [];
       if (!list.length) throw new Error('Data provinsi kosong.');
-      var $sel = $('#sel-provinsi');
-      list.forEach(function(p) { $sel.append($('<option>').val(p).text(p)); });
+      var sel = $('#sel-provinsi');
+      list.forEach(function(p) { sel.appendChild(new Option(p, p)); });
       // Auto-set current month
-      $('#sel-bulan').val(new Date().getMonth() + 1);
+      $('#sel-bulan').value = new Date().getMonth() + 1;
     })
     .catch(function(err) {
-      $('#sel-provinsi').closest('.flex').append(`<p class="text-red-400 text-xs italic mt-1">⚠ ${esc(err)}</p>`);
+      { const c=$('#sel-provinsi').closest('.flex'); if(c) c.insertAdjacentHTML('beforeend', `<p class="text-red-400 text-xs italic mt-1">⚠ ${esc(err)}</p>`); }
     });
 }
 
-$('#sel-provinsi').on('change', function() {
-  var prov = $(this).val();
-  var $kab = $('#sel-kabkota');
-  $kab.prop('disabled', true).css('opacity','0.5').html('<option value="">Memuat...</option>');
-  if (!prov) { $kab.html('<option value="">— Pilih Kab/Kota —</option>'); return; }
+$('#sel-provinsi').addEventListener('change', function() {
+  var prov = this.value;
+  var kab = $('#sel-kabkota');
+  kab.disabled = true; kab.style.opacity = '0.5'; kab.innerHTML = '<option value="">Memuat...</option>';
+  if (!prov) { kab.innerHTML = '<option value="">— Pilih Kab/Kota —</option>'; return; }
 
   apiFetch('/v2/shalat/kabkota', { method:'POST', body:{ provinsi: prov } })
     .then(function(data) {
       var list = Array.isArray(data) ? data : [];
-      $kab.html('<option value="">— Pilih Kab/Kota —</option>');
-      list.forEach(function(k) { $kab.append($('<option>').val(k).text(k)); });
-      $kab.prop('disabled', false).css('opacity','1');
+      kab.innerHTML = '<option value="">— Pilih Kab/Kota —</option>';
+      list.forEach(function(k) { kab.appendChild(new Option(k, k)); });
+      kab.disabled = false; kab.style.opacity = '1';
     })
     .catch(function(err) {
-      $kab.html('<option value="">⚠ Gagal memuat</option>').prop('disabled', false).css('opacity','1');
+      kab.innerHTML = '<option value="">⚠ Gagal memuat</option>'; kab.disabled = false; kab.style.opacity = '1';
       toast(err);
     });
 });
 
-$('#btn-fetch-shalat').on('click', function() {
-  var prov  = $('#sel-provinsi').val();
-  var kab   = $('#sel-kabkota').val();
-  var bulan = parseInt($('#sel-bulan').val());
-  var tahun = parseInt($('#sel-tahun').val());
+$('#btn-fetch-shalat').addEventListener('click', function() {
+  var prov  = $('#sel-provinsi').value;
+  var kab   = $('#sel-kabkota').value;
+  var bulan = parseInt($('#sel-bulan').value);
+  var tahun = parseInt($('#sel-tahun').value);
 
   if (!prov) { toast('Pilih provinsi terlebih dahulu.'); return; }
   if (!kab)  { toast('Pilih kabupaten/kota terlebih dahulu.'); return; }
 
-  var $btn = $(this);
-  $btn.prop('disabled', true).text('⏳ Memuat jadwal...');
-  $('#shalat-result').html(loaderHtml('Mengambil jadwal shalat...'));
+  var btn = this;
+  btn.disabled = true; btn.textContent = '⏳ Memuat jadwal...';
+  $('#shalat-result').innerHTML = loaderHtml('Mengambil jadwal shalat...');
 
   apiFetch('/v2/shalat', { method:'POST', body:{ provinsi:prov, kabkota:kab, bulan:bulan, tahun:tahun } })
     .then(function(data) {
@@ -733,10 +726,10 @@ $('#btn-fetch-shalat').on('click', function() {
       renderJadwal(data, bulan, tahun);
     })
     .catch(function(err) {
-      $('#shalat-result').html(errHtml(err, null));
+      $('#shalat-result').innerHTML = errHtml(err, null);
     })
-    .always(function() {
-      $btn.prop('disabled', false).html('🕌 &nbsp; Tampilkan Jadwal Shalat');
+    .finally(function() {
+      btn.disabled = false; btn.innerHTML = '🕌 &nbsp; Tampilkan Jadwal Shalat';
     });
 });
 
@@ -790,7 +783,7 @@ function renderJadwal(data, bulan, tahun) {
     </tr>`;
   }).join('');
 
-  $('#shalat-result').html(`
+  $('#shalat-result').innerHTML = `
     <div class="text-center mb-5">
       <h3 class="font-cinzel text-lg font-semibold text-gold2">${esc(kabkota)}, ${esc(provinsi)}</h3>
       <p class="text-muted italic text-sm">${esc(bulan_nama)} ${tahun} &mdash; ${jadwal.length} hari</p>
@@ -806,7 +799,7 @@ function renderJadwal(data, bulan, tahun) {
         </thead>
         <tbody class="divide-y" style="border-color:rgba(255,255,255,.05)">${rows}</tbody>
       </table>
-    </div>`);
+    </div>`;
 }
 
 // ─────────────────────────────────────────

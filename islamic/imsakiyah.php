@@ -6,7 +6,6 @@
   <title>Jadwal Imsakiyah Digital</title>
 <link rel="stylesheet" href="/assets/brand.css">
 <script src="/assets/brand.js" data-app="islamic·imsak" data-theme-lock="dark" defer></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js" integrity="sha384-1H217gwSVyLSIfaLxHbE7dRb3v4mYCKbpQvzx0cegeju1MVsGrX5xXxAvs/HgeFs" crossorigin="anonymous"></script>
 <link rel="stylesheet" href="/islamic/tw-imsakiyah.css">
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Amiri:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
   <style>
@@ -420,6 +419,8 @@
 
 <!-- SCRIPT -->
 <script>
+const $  = s => document.querySelector(s);
+const $$ = s => document.querySelectorAll(s);
 // ========= WORLD CITIES DATA =========
 const CITIES = [
   // Indonesia
@@ -519,7 +520,7 @@ function updateClock() {
   const h = String(now.getHours()).padStart(2,'0');
   const m = String(now.getMinutes()).padStart(2,'0');
   const s = String(now.getSeconds()).padStart(2,'0');
-  $('#clock-display').text(`${h}:${m}:${s}`);
+  $('#clock-display').textContent = `${h}:${m}:${s}`;
 
   const days = ['Ahad','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
   const months = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
@@ -527,7 +528,7 @@ function updateClock() {
   const date = now.getDate();
   const month = months[now.getMonth()];
   const year = now.getFullYear();
-  $('#gregorian-date').text(`${dayName}, ${date} ${month} ${year}`);
+  $('#gregorian-date').textContent = `${dayName}, ${date} ${month} ${year}`;
 }
 
 // ========= HIJRI DATE =========
@@ -552,13 +553,12 @@ function toHijri(date) {
 // ========= FETCH PRAYER TIMES =========
 function fetchPrayerTimes(city, country, method) {
   const url = `https://api.aladhan.com/v1/timingsByCity?city=${encodeURIComponent(city)}&country=${encodeURIComponent(country)}&method=${method}`;
-  $('#loading-state').show();
-  $('#prayer-content').addClass('hidden');
+  $('#loading-state').style.display = 'flex';
+  $('#prayer-content').classList.add('hidden');
 
-  $.ajax({
-    url: url,
-    method: 'GET',
-    success: function(response) {
+  fetch(url)
+    .then(r => { if (!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
+    .then(response => {
       if (response.code === 200 && response.data) {
         currentPrayerData = response.data;
         renderPrayerTimes(response.data);
@@ -567,22 +567,21 @@ function fetchPrayerTimes(city, country, method) {
         showToast(`✓ ${city}, ${country}`);
       } else {
         showToast('Kota tidak ditemukan', 'error');
-        $('#loading-state').hide();
+        $('#loading-state').style.display = 'none';
       }
-    },
-    error: function() {
+    })
+    .catch(() => {
       showToast('Gagal memuat data. Coba lagi.', 'error');
-      $('#loading-state').hide();
-    }
-  });
+      $('#loading-state').style.display = 'none';
+    });
 }
 
 function fetchHijriDate(dateObj) {
   if (dateObj && dateObj.hijri) {
     const h = dateObj.hijri;
-    $('#hijri-date').text(`${h.day} ${h.month.en} ${h.year} H`);
+    $('#hijri-date').textContent = `${h.day} ${h.month.en} ${h.year} H`;
   } else {
-    $('#hijri-date').text(toHijri(new Date()));
+    $('#hijri-date').textContent = toHijri(new Date());
   }
 }
 
@@ -641,7 +640,7 @@ function renderPrayerTimes(data) {
       </div>
     `;
   });
-  $('#prayers-grid').html(cardsHtml);
+  $('#prayers-grid').innerHTML = cardsHtml;
 
   // Today detail
   let detailHtml = '';
@@ -662,15 +661,15 @@ function renderPrayerTimes(data) {
       </div>
     `;
   });
-  $('#today-detail-grid').html(detailHtml);
+  $('#today-detail-grid').innerHTML = detailHtml;
 
   // Next prayer countdown
   const meta = PRAYER_META[nextPrayer];
-  $('#next-prayer-name').html(`${meta.icon} ${meta.label} <span class="arabic-text text-sm" style="font-weight:400;">(${meta.arabic})</span>`);
+  $('#next-prayer-name').innerHTML = `${meta.icon} ${meta.label} <span class="arabic-text text-sm" style="font-weight:400;">(${meta.arabic})</span>`;
   startCountdown(nextPrayerTime, nowMins);
 
-  $('#loading-state').hide();
-  $('#prayer-content').removeClass('hidden');
+  $('#loading-state').style.display = 'none';
+  $('#prayer-content').classList.remove('hidden');
 }
 
 function formatTime(timeStr) {
@@ -693,15 +692,14 @@ function startCountdown(targetMins, currentMins) {
     const minutes = Math.floor((diff - hours) * 60);
     const seconds = Math.floor(((diff - hours) * 60 - minutes) * 60);
 
-    $('#next-prayer-countdown').text(
-      `${String(hours).padStart(2,'0')}:${String(minutes).padStart(2,'0')}:${String(seconds).padStart(2,'0')}`
-    );
+    $('#next-prayer-countdown').textContent =
+      `${String(hours).padStart(2,'0')}:${String(minutes).padStart(2,'0')}:${String(seconds).padStart(2,'0')}`;
 
     // Bar
     const totalMins = 1440;
     const elapsed = (nowM - (targetMins - totalMins/6 + 1440) % 1440 + 1440) % 1440;
     const pct = Math.min(100, Math.max(0, ((totalMins/6 - diff) / (totalMins/6)) * 100));
-    $('#countdown-bar').css('width', pct + '%');
+    $('#countdown-bar').style.width = pct + '%';
   }
 
   update();
@@ -715,16 +713,15 @@ function fetchWeekData(city, country, method) {
   const year = now.getFullYear();
   const url = `https://api.aladhan.com/v1/calendarByCity?city=${encodeURIComponent(city)}&country=${encodeURIComponent(country)}&method=${method}&month=${month}&year=${year}`;
 
-  $.ajax({
-    url: url,
-    method: 'GET',
-    success: function(res) {
+  fetch(url)
+    .then(r => { if (!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
+    .then(res => {
       if (res.code === 200) {
         weekData = res.data.slice(0, 7);
         renderWeekTable();
       }
-    }
-  });
+    })
+    .catch(() => {});
 }
 
 function renderWeekTable() {
@@ -764,23 +761,23 @@ function renderWeekTable() {
   });
 
   html += '</tbody></table>';
-  $('#week-schedule').html(html);
+  $('#week-schedule').innerHTML = html;
 }
 
 // ========= CITY SEARCH =========
 let searchTimeout = null;
 
-$('#city-search').on('input', function() {
+$('#city-search').addEventListener('input', function() {
   clearTimeout(searchTimeout);
-  const q = $(this).val().trim().toLowerCase();
-  if (q.length < 2) { $('#city-dropdown').addClass('hidden').empty(); return; }
+  const q = this.value.trim().toLowerCase();
+  if (q.length < 2) { const d=$('#city-dropdown'); d.classList.add('hidden'); d.innerHTML=''; return; }
 
   searchTimeout = setTimeout(() => {
     const results = CITIES.filter(c =>
       c.city.toLowerCase().includes(q) || c.country.toLowerCase().includes(q)
     ).slice(0, 8);
 
-    if (results.length === 0) { $('#city-dropdown').addClass('hidden').empty(); return; }
+    if (results.length === 0) { const d=$('#city-dropdown'); d.classList.add('hidden'); d.innerHTML=''; return; }
 
     let html = '';
     results.forEach(c => {
@@ -789,71 +786,75 @@ $('#city-search').on('input', function() {
         <div class="country-name">${c.country}</div>
       </div>`;
     });
-    $('#city-dropdown').html(html).removeClass('hidden');
+    const d=$('#city-dropdown'); d.innerHTML=html; d.classList.remove('hidden');
   }, 150);
 });
 
-$(document).on('click', '.dropdown-item', function() {
-  const city = $(this).data('city');
-  const country = $(this).data('country');
+document.addEventListener('click', function(e) {
+  const item = e.target.closest('.dropdown-item');
+  if (!item || !$('#city-dropdown').contains(item)) return;
+  const city = item.dataset.city;
+  const country = item.dataset.country;
   currentCity = city;
   currentCountry = country;
-  $('#city-search').val(`${city}, ${country}`);
-  $('#city-dropdown').addClass('hidden');
-  $('#current-location-label').text(`${city}, ${country}`);
-  fetchPrayerTimes(city, country, parseInt($('#method-select').val()));
+  $('#city-search').value = `${city}, ${country}`;
+  $('#city-dropdown').classList.add('hidden');
+  $('#current-location-label').textContent = `${city}, ${country}`;
+  fetchPrayerTimes(city, country, parseInt($('#method-select').value));
 });
 
-$(document).on('click', function(e) {
-  if (!$(e.target).closest('#city-search, #city-dropdown').length) {
-    $('#city-dropdown').addClass('hidden');
+document.addEventListener('click', function(e) {
+  if (!e.target.closest('#city-search, #city-dropdown')) {
+    $('#city-dropdown').classList.add('hidden');
   }
 });
 
-$('#city-search').on('keydown', function(e) {
+$('#city-search').addEventListener('keydown', function(e) {
   if (e.key === 'Enter') {
-    const first = $('#city-dropdown .dropdown-item').first();
-    if (first.length) first.trigger('click');
+    const first = $('#city-dropdown .dropdown-item');
+    if (first) first.click();
     else {
-      const val = $(this).val().trim();
+      const val = this.value.trim();
       if (val) {
         const parts = val.split(',').map(s=>s.trim());
         currentCity = parts[0];
         currentCountry = parts[1] || 'Indonesia';
-        fetchPrayerTimes(currentCity, currentCountry, parseInt($('#method-select').val()));
-        $('#city-dropdown').addClass('hidden');
+        fetchPrayerTimes(currentCity, currentCountry, parseInt($('#method-select').value));
+        $('#city-dropdown').classList.add('hidden');
       }
     }
   }
 });
 
 // ========= SEARCH BUTTON =========
-$('#search-btn').on('click', function() {
-  const val = $('#city-search').val().trim();
+$('#search-btn').addEventListener('click', function() {
+  const val = $('#city-search').value.trim();
   if (val) {
     const parts = val.split(',').map(s=>s.trim());
     currentCity = parts[0];
     currentCountry = parts[1] || currentCountry;
-    $('#current-location-label').text(`${currentCity}, ${currentCountry}`);
-    fetchPrayerTimes(currentCity, currentCountry, parseInt($('#method-select').val()));
+    $('#current-location-label').textContent = `${currentCity}, ${currentCountry}`;
+    fetchPrayerTimes(currentCity, currentCountry, parseInt($('#method-select').value));
   } else {
-    fetchPrayerTimes(currentCity, currentCountry, parseInt($('#method-select').val()));
+    fetchPrayerTimes(currentCity, currentCountry, parseInt($('#method-select').value));
   }
 });
 
-$('#method-select').on('change', function() {
-  fetchPrayerTimes(currentCity, currentCountry, parseInt($(this).val()));
+$('#method-select').addEventListener('change', function() {
+  fetchPrayerTimes(currentCity, currentCountry, parseInt(this.value));
 });
 
 // ========= TABS =========
-$(document).on('click', '.tab-btn', function() {
-  $('.tab-btn').removeClass('active');
-  $(this).addClass('active');
-  const tab = $(this).data('tab');
-  $('.tab-panel').addClass('hidden');
-  $(`#tab-${tab}`).removeClass('hidden');
+document.addEventListener('click', function(e) {
+  const btn = e.target.closest('.tab-btn');
+  if (!btn) return;
+  $$('.tab-btn').forEach(x => x.classList.remove('active'));
+  btn.classList.add('active');
+  const tab = btn.dataset.tab;
+  $$('.tab-panel').forEach(x => x.classList.add('hidden'));
+  { const p = $(`#tab-${tab}`); if (p) p.classList.remove('hidden'); }
   if (tab === 'week' && weekData.length === 0) {
-    fetchWeekData(currentCity, currentCountry, parseInt($('#method-select').val()));
+    fetchWeekData(currentCity, currentCountry, parseInt($('#method-select').value));
   }
 });
 
@@ -862,9 +863,10 @@ function showToast(msg, type='success') {
   const colors = type === 'error'
     ? 'background:rgba(239,68,68,0.9);color:white'
     : 'background:rgba(201,168,76,0.95);color:#0A0E1A';
-  $('#toast').attr('style', colors+';min-width:200px;text-align:center;position:fixed;bottom:24px;left:50%;transform:translateX(-50%);padding:10px 24px;border-radius:12px;font-family:Lora,serif;font-weight:600;z-index:9999;');
-  $('#toast').text(msg).addClass('show');
-  setTimeout(() => $('#toast').removeClass('show'), 3000);
+  const t = $('#toast');
+  t.setAttribute('style', colors+';min-width:200px;text-align:center;position:fixed;bottom:24px;left:50%;transform:translateX(-50%);padding:10px 24px;border-radius:12px;font-family:Lora,serif;font-weight:600;z-index:9999;');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => $('#toast').classList.remove('show'), 3000);
 }
 
 // ========= GEOLOCATION =========
@@ -875,38 +877,35 @@ function tryGeolocation() {
         const lat = pos.coords.latitude;
         const lon = pos.coords.longitude;
         const url = `https://api.aladhan.com/v1/timings?latitude=${lat}&longitude=${lon}&method=11`;
-        $.ajax({
-          url: url,
-          success: function(res) {
+        fetch(url)
+          .then(r => { if (!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
+          .then(res => {
             if (res.code === 200) {
               currentPrayerData = res.data;
               renderPrayerTimes(res.data);
               fetchHijriDate(res.data.date);
               // Try reverse geocode from Nominatim
-              $.ajax({
-                url: `https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lon}&format=json`,
-                headers: {'Accept-Language':'id'},
-                success: function(geo) {
+              fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lon}&format=json`, { headers: {'Accept-Language':'id'} })
+                .then(r => { if (!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
+                .then(geo => {
                   const city = geo.address.city || geo.address.town || geo.address.state || 'Kota Anda';
                   const country = geo.address.country || '';
                   currentCity = city;
                   currentCountry = country;
-                  $('#current-location-label').text(`📍 ${city}, ${country}`);
-                  $('#city-search').val(`${city}, ${country}`);
+                  $('#current-location-label').textContent = `📍 ${city}, ${country}`;
+                  $('#city-search').value = `${city}, ${country}`;
                   showToast(`📍 ${city}`);
                   fetchWeekData(city, country, 11);
-                },
-                error: function() {
-                  $('#current-location-label').text('📍 Lokasi Terdeteksi');
+                })
+                .catch(() => {
+                  $('#current-location-label').textContent = '📍 Lokasi Terdeteksi';
                   showToast('📍 Lokasi GPS terdeteksi');
-                }
-              });
+                });
             }
-          },
-          error: function() {
+          })
+          .catch(() => {
             loadDefault();
-          }
-        });
+          });
       },
       function() { loadDefault(); }
     );
@@ -916,18 +915,18 @@ function tryGeolocation() {
 }
 
 function loadDefault() {
-  $('#current-location-label').text('Jakarta, Indonesia');
+  $('#current-location-label').textContent = 'Jakarta, Indonesia';
   fetchPrayerTimes('Jakarta', 'Indonesia', 11);
 }
 
 // ========= INIT =========
-$(document).ready(function() {
+document.addEventListener('DOMContentLoaded', function() {
   // Start clock
   updateClock();
   clockInterval = setInterval(updateClock, 1000);
 
   // Initial hijri
-  $('#hijri-date').text(toHijri(new Date()));
+  $('#hijri-date').textContent = toHijri(new Date());
 
   // Try geolocation first, fallback to Jakarta
   tryGeolocation();
