@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Dukung Rebornian48</title>
 <link rel="stylesheet" href="/support/tw.css">
-<script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha384-1H217gwSVyLSIfaLxHbE7dRb3v4mYCKbpQvzx0cegeju1MVsGrX5xXxAvs/HgeFs" crossorigin="anonymous"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -412,22 +411,20 @@ body {
 </main>
 
 <script>
-$(function(){
+document.addEventListener('DOMContentLoaded', function(){
   function revealOnScroll(){
-    $('.reveal:not(.show)').each(function(){
-      const rect = this.getBoundingClientRect();
+    document.querySelectorAll('.reveal:not(.show)').forEach(function(el){
+      const rect = el.getBoundingClientRect();
       if (rect.top < window.innerHeight - 40) {
-        const delay = parseInt($(this).data('delay') || 0);
-        const el = $(this);
-        setTimeout(() => el.addClass('show'), delay);
+        const delay = parseInt(el.dataset.delay || 0);
+        setTimeout(() => el.classList.add('show'), delay);
       }
     });
   }
-  $(window).on('scroll', revealOnScroll);
-  $('.reveal').each(function(i){
-    const el = $(this);
-    const base = parseInt(el.data('delay') || 0);
-    setTimeout(() => el.addClass('show'), 120 + i * 60 + base);
+  window.addEventListener('scroll', revealOnScroll);
+  document.querySelectorAll('.reveal').forEach(function(el, i){
+    const base = parseInt(el.dataset.delay || 0);
+    setTimeout(() => el.classList.add('show'), 120 + i * 60 + base);
   });
 });
 </script>
