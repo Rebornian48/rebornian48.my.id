@@ -187,6 +187,10 @@ body {
   box-shadow: 0 1px 3px var(--ring);
 }
 .theme-toggle button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* Global keyboard focus (WCAG 2.4.7 AA / 1.4.11) — this app has no brand-bar,
+   so the ring that brand.css gives other pages is defined here too. #d6336c
+   clears 3:1 on both themes; !important beats the per-input outline:none resets. */
+:focus-visible { outline: 2px solid #d6336c !important; outline-offset: 2px !important; }
 
 /* ============ toolbar (title + status + download) ============ */
 .tool-bar {

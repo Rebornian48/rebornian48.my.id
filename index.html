@@ -267,9 +267,26 @@
       .tool, .footer-social a { transition: none; }
       .tool:hover, .tool:active, .footer-social a:hover { transform: none; }
     }
+
+    /* Keyboard focus visibility (WCAG 2.4.7 AA / 1.4.11 non-text contrast).
+       #d6336c clears 3:1 on both themes; keyboard/AT only, never mouse click. */
+    :focus-visible { outline: 2px solid #d6336c !important; outline-offset: 2px !important; }
+    /* Skip to content (WCAG 2.4.1 A) — off-screen until focused. */
+    .skip-link {
+      position: fixed; top: 10px; left: 10px; z-index: 10000;
+      padding: 10px 16px; background: #c2185b; color: #fff;
+      font-weight: 700; text-decoration: none; border-radius: 8px;
+      box-shadow: 0 6px 24px rgba(0,0,0,.3);
+      transform: translateY(-160%); transition: transform .18s ease;
+    }
+    .skip-link:focus { transform: translateY(0); }
+    .skip-link:focus-visible { outline: 2px solid #fff !important; outline-offset: 2px !important; }
+    @media (prefers-reduced-motion: reduce) { .skip-link { transition: none; } }
   </style>
 </head>
 <body>
+
+  <a class="skip-link" href="#main">Lewati ke konten</a>
 
   <nav class="nav">
     <div class="nav-inner">
@@ -294,7 +311,7 @@
     </div>
   </nav>
 
-  <section class="hero">
+  <section class="hero" id="main" tabindex="-1">
     <span class="pill"><span class="pulse-dot"></span> Realtime · Tanpa Login</span>
     <h1>Kumpulan tools <span class="mark">gratis</span> buat <span class="accent">harian</span>.</h1>
     <p class="lead">
