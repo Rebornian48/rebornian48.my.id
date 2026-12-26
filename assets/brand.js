@@ -61,6 +61,25 @@
       '</a>' +
     '</div>';
 
+  // Skip-to-content link (WCAG 2.4.1): injected as the first focusable element,
+  // before the bar. Targets a semantic <main> if the app has one, otherwise the
+  // content element given (the appwrap, or the bar's first content sibling).
+  function addSkipLink(fallbackEl) {
+    if (document.querySelector('.r48-skip')) return;
+    var target = document.querySelector('main, [role="main"]') || fallbackEl;
+    var skip = document.createElement('a');
+    skip.className = 'r48-skip';
+    skip.textContent = 'Lewati ke konten';
+    if (target) {
+      if (!target.id) target.id = 'r48-main';
+      if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+      skip.href = '#' + target.id;
+    } else {
+      skip.href = '#r48-main';
+    }
+    bar.parentNode.insertBefore(skip, bar);
+  }
+
   function insertBar() {
     if (!document.body) return;
     if (embedded) { wireEmbeddedThemeSync(); return; }
@@ -100,11 +119,13 @@
       body.style.flexDirection = 'column';
       body.appendChild(wrap);
       body.insertBefore(bar, body.firstChild);
+      addSkipLink(wrap);
       wireToggle();
       return;
     }
 
     body.insertBefore(bar, body.firstChild);
+    addSkipLink(bar.nextElementSibling);
     wireToggle();
   }
 
