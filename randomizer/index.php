@@ -1390,7 +1390,7 @@ body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(
         <div style="font-family:'DM Mono',monospace;font-size:.58rem;letter-spacing:.15em;color:var(--muted);line-height:2;">
           Powered by Anthropic Claude AI<br/>
           Interface: HTML + CSS + JavaScript<br/>
-          Library: jQuery · Tailwind CSS · QRCodeJS<br/>
+          Library: Tailwind CSS · QRCodeJS<br/>
           Fonts: Google Fonts<br/>
           Quotes: quotes.liupurnomo.com
         </div>

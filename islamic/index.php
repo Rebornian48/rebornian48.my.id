@@ -225,7 +225,7 @@ const API   = 'https://equran.id/api';
 const TIMEOUT = 14000;
 
 /**
- * jQuery $.ajax wrapper — returns Promise<data>
+ * fetch wrapper — returns Promise<data>
  * Handles: timeout, network error, HTTP errors, malformed JSON,
  *          EQuran's {code, data} envelope, and bare array responses.
  */
