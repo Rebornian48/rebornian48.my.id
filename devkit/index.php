@@ -35,7 +35,7 @@ body{font-family:'Manrope',sans-serif;background:var(--bg);color:var(--text);dis
 .sidebar{
   width:var(--sidebar-w);flex-shrink:0;background:var(--sidebar);
   border-right:1px solid var(--border);display:flex;flex-direction:column;
-  height:100vh;position:relative;z-index:50;
+  height:100vh;height:100dvh;position:relative;z-index:50;
 }
 .sidebar-logo{
   padding:28px 24px 20px;
@@ -68,7 +68,7 @@ body{font-family:'Manrope',sans-serif;background:var(--bg);color:var(--text);dis
   text-decoration:none;
 }
 .nav-item svg{flex-shrink:0;opacity:0.7;transition:opacity .2s}
-.nav-item:hover{color:var(--text);background:rgba(255,255,255,0.05);border-color:var(--border)}
+@media (hover:hover) and (pointer:fine){.nav-item:hover{color:var(--text);background:rgba(255,255,255,0.05);border-color:var(--border)}}
 .nav-item:hover svg{opacity:1}
 .nav-item.active{
   color:#fff;background:rgba(79,141,255,0.12);border-color:rgba(79,141,255,0.25);
@@ -129,7 +129,7 @@ body{font-family:'Manrope',sans-serif;background:var(--bg);color:var(--text);dis
   background:var(--card);border:1px solid var(--border);border-radius:16px;
   padding:24px;transition:all .25s;
 }
-.card-base:hover{border-color:var(--border2);background:var(--card2)}
+@media (hover:hover) and (pointer:fine){.card-base:hover{border-color:var(--border2);background:var(--card2)}}
 
 .input-group{margin-bottom:16px}
 .input-label{
@@ -153,7 +153,7 @@ body{font-family:'Manrope',sans-serif;background:var(--bg);color:var(--text);dis
   background:linear-gradient(135deg,#1a6fff,#7c3aed);color:#fff;
   transition:all .25s;letter-spacing:0.02em;white-space:nowrap;
 }
-.btn-primary:hover{transform:translateY(-1px);box-shadow:0 8px 30px rgba(79,141,255,0.4)}
+@media (hover:hover) and (pointer:fine){.btn-primary:hover{transform:translateY(-1px);box-shadow:0 8px 30px rgba(79,141,255,0.4)}}
 .btn-primary:active{transform:none}
 .btn-primary:disabled{opacity:.5;cursor:not-allowed;transform:none}
 .spinner-sm{
@@ -251,7 +251,7 @@ body{font-family:'Manrope',sans-serif;background:var(--bg);color:var(--text);dis
   background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:12px;
   padding:16px;display:flex;align-items:flex-start;gap:12px;transition:all .2s;
 }
-.nik-data-card:hover{border-color:rgba(220,38,38,.25);background:rgba(220,38,38,.04)}
+@media (hover:hover) and (pointer:fine){.nik-data-card:hover{border-color:rgba(220,38,38,.25);background:rgba(220,38,38,.04)}}
 .nik-icon{
   width:36px;height:36px;border-radius:10px;flex-shrink:0;
   background:linear-gradient(135deg,rgba(220,38,38,.15),rgba(220,38,38,.06));
@@ -337,7 +337,7 @@ body{font-family:'Manrope',sans-serif;background:var(--bg);color:var(--text);dis
 
 @media(max-width:720px){
   :root{--sidebar-w:240px}
-  .sidebar{position:fixed;left:0;top:0;height:100vh;transform:translateX(-100%);transition:transform .3s}
+  .sidebar{position:fixed;left:0;top:0;height:100vh;height:100dvh;transform:translateX(-100%);transition:transform .3s}
   .sidebar.open{transform:translateX(0)}
   .main{width:100%}
   .ham{display:flex}

@@ -46,7 +46,7 @@
     font-family: 'Syne', sans-serif;
     background: var(--paper);
     color: var(--ink);
-    min-height: 100vh;
+    min-height: 100vh;min-height: 100dvh;
     overflow-x: hidden;
     transition: background 0.3s, color 0.3s;
   }
@@ -120,7 +120,7 @@
     gap: 7px;
     user-select: none;
   }
-  .theme-toggle:hover { background: var(--ink); color: var(--paper); }
+  @media (hover:hover) and (pointer:fine){.theme-toggle:hover{ background: var(--ink); color: var(--paper); }}
   .theme-toggle:active { transform: scale(0.97); }
 
   .theme-toggle .toggle-icon {
@@ -170,7 +170,7 @@
     gap: 6px;
   }
 
-  .tab:hover { background: var(--paper); color: var(--ink); }
+  @media (hover:hover) and (pointer:fine){.tab:hover{ background: var(--paper); color: var(--ink); }}
   .tab.active {
     background: var(--paper);
     color: var(--ink);
@@ -189,7 +189,7 @@
     border-radius: 2px;
     line-height: 1;
   }
-  .tab .del-tab:hover { background: var(--accent); color: white; }
+  @media (hover:hover) and (pointer:fine){.tab .del-tab:hover{ background: var(--accent); color: white; }}
 
   .tab-add {
     font-size: 1.1rem;
@@ -203,7 +203,7 @@
     position: relative;
     transition: all 0.15s;
   }
-  .tab-add:hover { border-color: var(--accent); color: var(--accent); }
+  @media (hover:hover) and (pointer:fine){.tab-add:hover{ border-color: var(--accent); color: var(--accent); }}
 
   /* ── Editor Panel ── */
   .editor-panel {
@@ -240,19 +240,19 @@
     line-height: 1;
     user-select: none;
   }
-  .btn:hover { background: var(--ink); color: var(--paper); }
+  @media (hover:hover) and (pointer:fine){.btn:hover{ background: var(--ink); color: var(--paper); }}
   .btn:active { transform: scale(0.97); }
   .btn:disabled { opacity: 0.3; cursor: not-allowed; }
-  .btn:disabled:hover { background: var(--paper); color: var(--ink); }
+  @media (hover:hover) and (pointer:fine){.btn:disabled:hover{ background: var(--paper); color: var(--ink); }}
 
   .btn-accent { border-color: var(--accent); color: var(--accent); }
-  .btn-accent:hover { background: var(--accent); color: white; }
+  @media (hover:hover) and (pointer:fine){.btn-accent:hover{ background: var(--accent); color: white; }}
 
   .btn-blue { border-color: var(--accent2); color: var(--accent2); }
-  .btn-blue:hover { background: var(--accent2); color: white; }
+  @media (hover:hover) and (pointer:fine){.btn-blue:hover{ background: var(--accent2); color: white; }}
 
   .btn-gold { border-color: var(--gold); color: var(--gold); }
-  .btn-gold:hover { background: var(--gold); color: white; }
+  @media (hover:hover) and (pointer:fine){.btn-gold:hover{ background: var(--gold); color: white; }}
 
   .toolbar-sep {
     width: 2px;
@@ -429,7 +429,7 @@
     color: var(--ink);
     transition: background 0.1s;
   }
-  #ctxMenu button:hover { background: var(--ink); color: var(--paper); }
+  @media (hover:hover) and (pointer:fine){#ctxMenu button:hover{ background: var(--ink); color: var(--paper); }}
   #ctxMenu hr { border: none; border-top: 2px solid var(--line); }
 
   /* ── Stats panel ── */

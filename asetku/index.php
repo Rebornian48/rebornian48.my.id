@@ -54,7 +54,8 @@
 
     /* ── Stat card hover ── */
     .stat-card { transition: transform 0.2s, box-shadow 0.2s; }
-    .stat-card:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(16,185,129,0.18); }
+    @media (hover:hover) and (pointer:fine){.stat-card:hover{ transform: translateY(-2px); box-shadow: 0 8px 32px rgba(16,185,129,0.18); }}
+    .stat-card:active{ transform: translateY(-2px); box-shadow: 0 8px 32px rgba(16,185,129,0.18); }
 
     /* ── Input focus ring ── */
     input:focus, select:focus, textarea:focus {
@@ -68,7 +69,7 @@
 
     /* ── Table row hover ── */
     .asset-row { transition: background 0.15s; }
-    .asset-row:hover { background: rgba(16,185,129,0.06) !important; }
+    @media (hover:hover) and (pointer:fine){.asset-row:hover{ background: rgba(16,185,129,0.06) !important; }}
 
     /* ── Badge ── */
     .badge {

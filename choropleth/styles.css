@@ -77,7 +77,7 @@ body {
   font-family: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   background: var(--bg);
   color: var(--text);
-  height: 100vh;
+  height: 100vh;height: 100dvh;
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -89,7 +89,7 @@ body {
 ::-webkit-scrollbar { width: 8px; height: 8px; }
 ::-webkit-scrollbar-track { background: var(--bg-2); }
 ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 6px; }
-::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+@media (hover:hover) and (pointer:fine){::-webkit-scrollbar-thumb:hover{ background: var(--muted); }}
 
 #map { width: 100%; height: 100%; }
 .leaflet-container {
@@ -159,7 +159,8 @@ body {
   box-shadow: var(--pop-xs);
   transition: transform .1s, box-shadow .1s;
 }
-.brand-nav .back-link:hover { transform: translate(-1px, -1px); box-shadow: var(--pop-sm); }
+@media (hover:hover) and (pointer:fine){.brand-nav .back-link:hover{ transform: translate(-1px, -1px); box-shadow: var(--pop-sm); }}
+.brand-nav .back-link:active{ transform: translate(-1px, -1px); box-shadow: var(--pop-sm); }
 
 /* theme toggle (same as waktukita) */
 .theme-toggle {
@@ -179,7 +180,7 @@ body {
   transition: background-color .2s, color .2s;
 }
 .theme-toggle button svg { width: 15px; height: 15px; }
-.theme-toggle button:hover { color: var(--text); }
+@media (hover:hover) and (pointer:fine){.theme-toggle button:hover{ color: var(--text); }}
 .theme-toggle button[aria-pressed="true"] {
   background: var(--surface);
   color: var(--accent);
@@ -315,7 +316,7 @@ select option { background: var(--surface); color: var(--text); }
   color: var(--accent-ink);
   box-shadow: var(--pop-sm);
 }
-.btn-primary:hover { transform: translate(-1px, -1px); box-shadow: var(--pop); }
+@media (hover:hover) and (pointer:fine){.btn-primary:hover{ transform: translate(-1px, -1px); box-shadow: var(--pop); }}
 .btn-primary:active { transform: translate(1px, 1px); box-shadow: var(--pop-xs); }
 
 .btn-secondary {
@@ -323,7 +324,7 @@ select option { background: var(--surface); color: var(--text); }
   color: var(--text);
   box-shadow: var(--pop-xs);
 }
-.btn-secondary:hover { transform: translate(-1px, -1px); box-shadow: var(--pop-sm); }
+@media (hover:hover) and (pointer:fine){.btn-secondary:hover{ transform: translate(-1px, -1px); box-shadow: var(--pop-sm); }}
 .btn-secondary:active { transform: translate(1px, 1px); box-shadow: none; }
 
 /* mode/interval tabs */
@@ -360,7 +361,7 @@ select option { background: var(--surface); color: var(--text); }
   border-radius: 6px;
   cursor: pointer;
   border: 2px solid transparent;
-  transition: all .15s;
+  transition: border-color .15s, transform .15s;
   flex-shrink: 0;
   box-shadow: 0 1px 2px var(--ring);
 }
@@ -407,7 +408,8 @@ select option { background: var(--surface); color: var(--text); }
   line-height: 1.4;
   transition: transform .1s, box-shadow .1s;
 }
-.legend-vis-btn:hover { transform: translate(-1px, -1px); box-shadow: var(--pop-sm); }
+@media (hover:hover) and (pointer:fine){.legend-vis-btn:hover{ transform: translate(-1px, -1px); box-shadow: var(--pop-sm); }}
+.legend-vis-btn:active{ transform: translate(-1px, -1px); box-shadow: var(--pop-sm); }
 
 /* ============ stats ============ */
 .stat-card {
@@ -441,7 +443,7 @@ select option { background: var(--surface); color: var(--text); }
   text-align: center;
   cursor: pointer;
   background: var(--surface);
-  transition: all .2s;
+  transition: border-color .2s, background-color .2s, box-shadow .2s;
 }
 .upload-area:hover {
   border-color: var(--accent);
@@ -463,7 +465,7 @@ select option { background: var(--surface); color: var(--text); }
   z-index: 9999;
   transform: translateY(80px);
   opacity: 0;
-  transition: all .3s;
+  transition: transform .3s, opacity .3s;
   display: flex; align-items: center; gap: 8px;
   box-shadow: var(--pop-sm);
 }
@@ -598,7 +600,7 @@ select option { background: var(--surface); color: var(--text); }
   font-weight: 600;
   transition: background-color .12s;
 }
-.dl-opt:hover { background: var(--surface-2); }
+@media (hover:hover) and (pointer:fine){.dl-opt:hover{ background: var(--surface-2); }}
 .dl-opt .dl-sub { font-size: 10px; color: var(--muted); font-weight: 500; margin-top: 1px; }
 .dropdown-divider { height: 1px; background: var(--border); margin: 0 12px; }
 
@@ -841,3 +843,9 @@ select option { background: var(--surface); color: var(--text); }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
 }
+
+/* ============ shared mobile-native baseline (page does not load brand.css) ============ */
+html { -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+button, a, [role="button"], summary, label[for] { touch-action: manipulation; }
+button, [role="button"] { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+@media (pointer: coarse) { input, textarea, select { font-size: 16px; } }

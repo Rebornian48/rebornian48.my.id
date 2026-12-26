@@ -17,7 +17,7 @@
       --accent: #00e5a0; --accent2: #00aaff;
     }
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    body { background-color: var(--navy); color: var(--cream); font-family: 'Lora', serif; min-height: 100vh; overflow-x: hidden; }
+    body { background-color: var(--navy); color: var(--cream); font-family: 'Lora', serif; min-height: 100vh;min-height: 100dvh; overflow-x: hidden; }
 
     /* ── GEO BG ── */
     .geo-bg { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
@@ -100,7 +100,8 @@
     .prayer-card { transition:all .3s ease; border:1px solid rgba(201,168,76,.15); background:linear-gradient(135deg,rgba(26,34,54,.8) 0%,rgba(17,24,39,.9) 100%); position:relative; overflow:hidden; }
     .prayer-card::after { content:''; position:absolute; bottom:0; left:0; right:0; height:2px; background:linear-gradient(90deg,transparent,var(--gold),transparent); transform:scaleX(0); transition:transform .3s ease; }
     .prayer-card:hover::after, .prayer-card.active-prayer::after { transform:scaleX(1); }
-    .prayer-card:hover { border-color:rgba(201,168,76,.45); transform:translateY(-2px); box-shadow:0 8px 32px rgba(201,168,76,.12); }
+    @media (hover:hover) and (pointer:fine){.prayer-card:hover{ border-color:rgba(201,168,76,.45); transform:translateY(-2px); box-shadow:0 8px 32px rgba(201,168,76,.12); }}
+    .prayer-card:active{ border-color:rgba(201,168,76,.45); transform:translateY(-2px); box-shadow:0 8px 32px rgba(201,168,76,.12); }
     .prayer-card.active-prayer { border-color:rgba(201,168,76,.6); background:linear-gradient(135deg,rgba(201,168,76,.12) 0%,rgba(26,34,54,.95) 100%); box-shadow:0 0 28px rgba(201,168,76,.14), inset 0 1px 0 rgba(201,168,76,.2); }
 
     .method-select { background:rgba(26,34,54,.9); border:1px solid rgba(201,168,76,.3); color:var(--cream); font-family:'Lora',serif; }
@@ -125,7 +126,7 @@
       border-color:rgba(201,168,76,.55); color:var(--gold-light);
       box-shadow:0 0 20px rgba(201,168,76,.1);
     }
-    .nav-tab:not(.active):hover { border-color:rgba(201,168,76,.35); color:rgba(245,230,184,.7); }
+    @media (hover:hover) and (pointer:fine){.nav-tab:not(.active):hover{ border-color:rgba(201,168,76,.35); color:rgba(245,230,184,.7); }}
 
     /* ── YEAR PROGRESS SECTION ── */
     .yp-big {
@@ -138,7 +139,8 @@
     .bar-fill { height:100%; width:0%; border-radius:99px; background:linear-gradient(90deg,var(--gold),var(--teal)); box-shadow:0 0 16px rgba(201,168,76,.35); transition:width .9s cubic-bezier(.25,1,.5,1); position:relative; }
     .bar-fill::after { content:''; position:absolute; inset:0; background:linear-gradient(90deg,transparent 60%,rgba(255,255,255,.2)); border-radius:99px; }
     .stat-card { background:linear-gradient(135deg,rgba(26,34,54,.8),rgba(17,24,39,.9)); border:1px solid rgba(201,168,76,.15); border-radius:16px; padding:1.4rem 1.2rem; text-align:center; transition:all .2s ease; }
-    .stat-card:hover { border-color:rgba(201,168,76,.4); transform:translateY(-3px); box-shadow:0 8px 32px rgba(201,168,76,.1); }
+    @media (hover:hover) and (pointer:fine){.stat-card:hover{ border-color:rgba(201,168,76,.4); transform:translateY(-3px); box-shadow:0 8px 32px rgba(201,168,76,.1); }}
+    .stat-card:active{ border-color:rgba(201,168,76,.4); transform:translateY(-3px); box-shadow:0 8px 32px rgba(201,168,76,.1); }
     .stat-card dt { font-size:.7rem; text-transform:uppercase; letter-spacing:.1em; color:rgba(245,230,184,.4); margin-bottom:.6rem; font-family:'DM Mono',monospace; }
     .stat-card dd { font-family:'Space Mono',monospace; font-size:1.9rem; font-weight:700; line-height:1; }
     .stat-card dd .unit { font-size:.78rem; opacity:.6; margin-left:2px; font-family:'Lora',serif; }

@@ -22,7 +22,7 @@ body {
     var(--bg);
   color: var(--text);
   font-family: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  min-height: 100vh;
+  min-height: 100vh;min-height: 100dvh;
   -webkit-font-smoothing: antialiased;
   line-height: 1.5;
   overflow-x: hidden;

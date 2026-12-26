@@ -58,14 +58,17 @@
   background: transparent; color: inherit;
   opacity: .55; cursor: pointer;
   display: grid; place-items: center;
-  transition: all .2s;
+  transition: background-color .2s ease, color .2s ease, opacity .2s ease;
 }
 .r48-bar .r48-toggle button svg { width: 13px; height: 13px; }
 .r48-bar .r48-toggle button[aria-pressed="true"] {
   background: #ff5c85; color: #0d1220;
   opacity: 1;
 }
-.r48-bar .r48-toggle button:hover { opacity: 1; }
+/* hover only where a real pointer exists — on touch, :hover sticks after tap */
+@media (hover: hover) and (pointer: fine) {
+  .r48-bar .r48-toggle button:hover { opacity: 1; }
+}
 .r48-bar .r48-back {
   display: inline-flex; align-items: center; gap: 5px;
   padding: 5px 11px;
@@ -74,10 +77,40 @@
   border-radius: 8px;
   color: inherit; text-decoration: none;
   font-size: 12px; font-weight: 600;
-  transition: all .15s;
+  transition: background-color .15s ease;
 }
-.r48-bar .r48-back:hover { background: rgba(255,255,255,.12); }
+@media (hover: hover) and (pointer: fine) {
+  .r48-bar .r48-back:hover { background: rgba(255,255,255,.12); }
+}
 .r48-bar .r48-back svg { width: 12px; height: 12px; }
+.r48-bar .r48-back:active { background: rgba(255,255,255,.12); }
 
 /* Light theme override — bar stays dark (matches brand consistency across apps) */
 /* Apps can override --r48-bar-bg via [data-theme="light"] .r48-bar { --r48-bar-bg: ...; } if desired */
+
+/* ============================================================
+   shared mobile-native baseline (loaded on every page via brand.css)
+   Only platform-layer defaults that are safe across all apps:
+   no layout, color or scroll behaviour is touched here.
+   - tap-highlight: removes the gray/blue flash on tap (iOS/Android)
+   - text-size-adjust: stop font inflation in landscape
+   - touch-action: manipulation: kills the 300ms tap delay, no dbl-tap zoom
+   - user-select/callout: controls are not selectable content on long-press
+   - coarse-pointer inputs @16px: stops iOS Safari zooming into a focused field
+   ============================================================ */
+html {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+button, a, [role="button"], summary, label[for] {
+  touch-action: manipulation;
+}
+button, [role="button"], .r48-bar .r48-toggle button {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+@media (pointer: coarse) {
+  input, textarea, select { font-size: 16px; }
+}

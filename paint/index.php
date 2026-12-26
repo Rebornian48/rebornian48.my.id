@@ -31,7 +31,7 @@
     background: var(--bg-dark);
     color: var(--text-primary);
     overflow: hidden;
-    height: 100vh;
+    height: 100vh;height: 100dvh;
     user-select: none;
   }
 
@@ -290,7 +290,7 @@
     font-family: 'JetBrains Mono', monospace;
   }
 
-  .history-item:hover { background: var(--bg-hover); }
+  @media (hover:hover) and (pointer:fine){.history-item:hover{ background: var(--bg-hover); }}
   .history-item.current { color: var(--accent); background: var(--accent-glow); }
 
   /* Keyboard shortcut hint */
@@ -434,7 +434,7 @@
 </div>
 
 <!-- Main Content -->
-<div class="flex" style="height:calc(100vh - 80px);">
+<div class="flex" style="height:calc(100vh - 80px);height:calc(100dvh - 80px);">
 
   <!-- Left Panel -->
   <div class="side-panel flex flex-col overflow-y-auto">

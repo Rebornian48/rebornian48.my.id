@@ -27,7 +27,7 @@
       var(--bg);
     color: var(--text);
     font-family: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    min-height: 100vh;
+    min-height: 100vh;min-height: 100dvh;
     overflow-x: hidden;
     -webkit-font-smoothing: antialiased;
     line-height: 1.5;
@@ -124,7 +124,8 @@
     transition: transform .1s, box-shadow .1s, background .15s, color .15s;
   }
 
-  .tab:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--border-strong); }
+  @media (hover:hover) and (pointer:fine){.tab:hover{ transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--border-strong); }}
+  .tab:active{ transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--border-strong); }
 
   .tab.active {
     background: var(--accent);
@@ -306,7 +307,7 @@
     transition: transform .1s, box-shadow .1s;
   }
 
-  .btn:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--border-strong); }
+  @media (hover:hover) and (pointer:fine){.btn:hover{ transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--border-strong); }}
   .btn:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 var(--border-strong); }
 
   .btn.primary {
@@ -386,7 +387,8 @@
     opacity: 1;
   }
 
-  .copy-btn:hover { transform: translate(-1px, -1px); box-shadow: 3px 3px 0 var(--border-strong); }
+  @media (hover:hover) and (pointer:fine){.copy-btn:hover{ transform: translate(-1px, -1px); box-shadow: 3px 3px 0 var(--border-strong); }}
+  .copy-btn:active{ transform: translate(-1px, -1px); box-shadow: 3px 3px 0 var(--border-strong); }
 
   .copy-btn.copied {
     background: var(--good);
@@ -458,7 +460,7 @@
     font-weight: 700;
   }
 
-  footer a:hover { text-decoration: underline; }
+  @media (hover:hover) and (pointer:fine){footer a:hover{ text-decoration: underline; }}
 
   /* Divider */
   .divider {

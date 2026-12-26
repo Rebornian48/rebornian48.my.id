@@ -86,10 +86,11 @@
 
 
   <style>
-    body{background-color:#0a2818;background-image:radial-gradient(ellipse at 20% 10%,rgba(30,148,112,.15) 0%,transparent 55%),radial-gradient(ellipse at 80% 90%,rgba(212,133,42,.10) 0%,transparent 50%);min-height:100vh;}
+    body{background-color:#0a2818;background-image:radial-gradient(ellipse at 20% 10%,rgba(30,148,112,.15) 0%,transparent 55%),radial-gradient(ellipse at 80% 90%,rgba(212,133,42,.10) 0%,transparent 50%);min-height:100vh;min-height:100dvh;}
     .ornament-border{border:1px solid rgba(30,148,112,.3);box-shadow:0 0 0 3px rgba(30,148,112,.08),inset 0 0 30px rgba(0,0,0,.3);}
     .cal-cell{cursor:pointer;transition:all .18s ease;border-radius:8px;position:relative;overflow:hidden;}
-    .cal-cell:hover{background:rgba(30,148,112,.25);transform:translateY(-1px);box-shadow:0 4px 12px rgba(30,148,112,.3);}
+    @media (hover:hover) and (pointer:fine){.cal-cell:hover{background:rgba(30,148,112,.25);transform:translateY(-1px);box-shadow:0 4px 12px rgba(30,148,112,.3);}}
+    .cal-cell:active{background:rgba(30,148,112,.25);transform:translateY(-1px);box-shadow:0 4px 12px rgba(30,148,112,.3);}
     .cal-cell.today{background:linear-gradient(135deg,#1e9470,#127558);box-shadow:0 0 0 2px #3fb08b,0 4px 16px rgba(30,148,112,.5);}
     .cal-cell.selected{background:rgba(212,133,42,.25);box-shadow:0 0 0 2px #d4852a,0 4px 16px rgba(212,133,42,.4);}
     .cal-cell.other-month{opacity:.3;}
@@ -97,7 +98,7 @@
     @keyframes fadeSlideIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)}}
     .sidebar-content{animation:fadeSlideIn .3s ease forwards;}
     .info-card{background:rgba(255,255,255,.04);border:1px solid rgba(30,148,112,.2);border-radius:12px;padding:14px 16px;margin-bottom:10px;transition:border-color .2s;}
-    .info-card:hover{border-color:rgba(30,148,112,.5);}
+    @media (hover:hover) and (pointer:fine){.info-card:hover{border-color:rgba(30,148,112,.5);}}
     .info-card .card-label{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#3fb08b;margin-bottom:6px;font-family:'Noto Sans',sans-serif;font-weight:600;}
     .info-card .card-main{font-size:18px;font-weight:600;color:#f0faf5;font-family:'Noto Serif',serif;}
     .info-card .card-sub{font-size:12px;color:#72ccab;margin-top:3px;font-family:'Noto Sans',sans-serif;}
