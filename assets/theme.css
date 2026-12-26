@@ -39,8 +39,8 @@
   --border-strong: #0b1220;
   --text: #eef2fb;
   --text-soft: #c2ccdf;
-  --muted: #8a97b3;
-  --accent: #ff5c85;
+  --muted: #929eb9;
+  --accent: #ff6b90;
   --accent-ink: #0d1220;
   --accent-soft: #3a1b2a;
   --highlight: #ffd447;
@@ -60,7 +60,7 @@
   :root:not([data-theme]) {
     --bg: #0d1220; --bg-2: #121a2e; --surface: #16203a; --surface-2: #1c2947;
     --border: #263356; --border-strong: #0b1220; --text: #eef2fb; --text-soft: #c2ccdf;
-    --muted: #8a97b3; --accent: #ff5c85; --accent-ink: #0d1220; --accent-soft: #3a1b2a;
+    --muted: #929eb9; --accent: #ff6b90; --accent-ink: #0d1220; --accent-soft: #3a1b2a;
     --highlight: #ffd447; --highlight-soft: #4a3a10;
     --good: #6fd39a; --warn: #f2c268; --crit: #ef7a7a;
     --ring: rgba(238, 242, 251, .12);
