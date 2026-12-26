@@ -29,7 +29,7 @@
     --cream: #ede8dc;
     --accent: #e8400c;
     --accent2: #2563eb;
-    --gold: #c9a84c;
+    --gold: #806410;
     --muted: #8a8070;
     --line: #d4cfc5;
     --shadow: rgba(15,14,13,0.6);
@@ -329,7 +329,7 @@
     transition: all 0.2s;
     min-height: 14px;
   }
-  .status-ok { color: #16a34a; }
+  .status-ok { color: #166534; }
   .status-err { color: var(--accent); }
   .status-info { color: var(--accent2); }
 
@@ -878,7 +878,7 @@ $(function(){
   // ─── AutoSave ───
   $('#autoSaveToggle').click(function(){
     autoSave = !autoSave;
-    $('#autosave-status').text(autoSave?'ON':'OFF').css('color', autoSave?'#16a34a':'var(--accent)');
+    $('#autosave-status').text(autoSave?'ON':'OFF').css('color', autoSave?'#166534':'var(--accent)');
     if(autoSave){
       autoSaveInterval = setInterval(doSave, 30000);
       status('AutoSave ON — every 30s','ok');

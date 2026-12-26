@@ -538,7 +538,7 @@ body { padding: 0 !important; }
   text-transform: uppercase;
 }
 .tag-warm { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
-.tag-cool { background: var(--highlight-soft); color: var(--warn); border-color: transparent; }
+.tag-cool { background: var(--highlight-soft); color: #8a6600; border-color: transparent; }
 
 /* -------- weather card -------- */
 .weather-main {

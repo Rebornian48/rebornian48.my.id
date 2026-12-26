@@ -200,10 +200,10 @@
 
 </main>
 
-<footer class="max-w-7xl mx-auto mt-6 text-center text-xs text-batik-700 font-sans">
-  Hijriah via <span class="text-batik-500">Aladhan API</span> &nbsp;·&nbsp;
-  Cina via <span class="text-batik-500">solarlunar + Ganzhi / Jié Qì engine</span> &nbsp;·&nbsp;
-  Jawa via <span class="text-batik-500">Sultan Agung (Kurup Asapon)</span>
+<footer class="max-w-7xl mx-auto mt-6 text-center text-xs text-batik-400 font-sans">
+  Hijriah via <span class="text-batik-400">Aladhan API</span> &nbsp;·&nbsp;
+  Cina via <span class="text-batik-400">solarlunar + Ganzhi / Jié Qì engine</span> &nbsp;·&nbsp;
+  Jawa via <span class="text-batik-400">Sultan Agung (Kurup Asapon)</span>
 </footer>
 
 <script>
@@ -880,7 +880,7 @@ function showDateInfo(d,m,y){
             <div class="jawa-mini"><div class="jawa-mini-label">Warsa</div><div class="jawa-mini-val text-kraton-200">${jawa.warsa}</div><div class="jawa-mini-sub">${jawa.warsaMakna}</div></div>
             <div class="jawa-mini"><div class="jawa-mini-label">Windu</div><div class="jawa-mini-val">${jawa.windu}</div><div class="jawa-mini-sub">Siklus 8-tahun</div></div>
           </div>
-          <div class="mt-1.5 text-[10px] text-batik-500">Kurup: <span class="text-batik-400">${jawa.kurup.nama}</span> · ${jawa.kurup.mulai}–${jawa.kurup.akhir} AJ</div>
+          <div class="mt-1.5 text-[10px] text-batik-400">Kurup: <span class="text-batik-400">${jawa.kurup.nama}</span> · ${jawa.kurup.mulai}–${jawa.kurup.akhir} AJ</div>
         </div>
         <div class="mt-2 p-2.5 rounded-lg bg-black/20 border border-batik-800/50">
           <div class="text-[10px] uppercase tracking-widest text-batik-400 mb-1.5 font-sans font-semibold">Wuku (Pawukon)</div>

@@ -26,7 +26,7 @@
       --ink: #0d0d0d;
       --paper: #f5f0e8;
       --cream: #ede8dc;
-      --gold: #c8973a;
+      --gold: #8a6214;
       --gold-light: #e8b95a;
       --rust: #9b3d2b;
       --olive: #4a5c3a;
