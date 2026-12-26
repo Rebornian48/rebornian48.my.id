@@ -27,6 +27,6 @@ for asetku, `preflight:false` for support/codevault).
 
 After adding or changing any Tailwind utility class in one of these pages:
 `music-instruments`, `randomizer`, `notepad`, `calc`, `asetku`, `choropleth`,
-`support`, `codevault`, `geocalc`, `islamic/{index,waktu-shalat,imsakiyah}`,
+`support`, `codevault`, `islamic/{index,waktu-shalat,imsakiyah}`,
 `calendar/index`. If you add classes built dynamically in JS (string concatenation
 rather than full literal class names), add them to a `safelist` in `build.mjs`.

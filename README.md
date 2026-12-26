@@ -21,7 +21,7 @@ Monorepo static site untuk `rebornian48.my.id` di Hostinger shared hosting.
 │   ├── index.html
 │   └── styles.css
 ├── sejarah-indonesia/       # peta linimasa sejarah Indonesia (D3) — index.html + peta/peristiwa/tambahan/wikipedia-id .js
-├── geocalc/                 # kalkulator geometri 2D & 3D (di-embed sbg mode "Geometri" di /calc/)
+├── geocalc/                 # redirect → /calc/?mode=geometri (geometri 2D & 3D kini native di calc)
 ├── basajawatools/           # Ngalam · Dagadu · Aksara Jawa
 ├── codevault/               # snippet manager + api.php  → tab "Vault" di /devformat/
 ├── support/index.php        # donation hub (Saweria, Trakteer, dll)
@@ -113,12 +113,12 @@ Isi `theme.css`: variabel CSS `--bg`, `--bg-2`, `--surface`, `--surface-2`, `--t
 | Data & Tools JKT48 | `https://jkt48.rebornian48.my.id` ↗ | JKT48 | Kartu katalog di root menautkan ke subdomain fan JKT48 (tools di repo terpisah) |
 | basajawatools | `/basajawatools/` | Bahasa | Walikan Ngalam · Dagadu Jogja · transliterasi Aksara Jawa |
 | codevault | `/codevault/` | Dev | Snippet manager — filter per bahasa/tag, backend PHP API — **tab "Vault" di `/devformat/`** |
-| geocalc | `/geocalc/` | Kalkulator | Kalkulator geometri 2D & 3D — luas, keliling, volume + preview SVG (juga tampil sbg mode **Geometri** di `/calc/`) |
+| geocalc | `/geocalc/` | Kalkulator | **Redirect → `/calc/?mode=geometri`** — geometri 2D & 3D (luas, keliling, volume + preview SVG) kini native sebagai mode **Geometri** di `/calc/` |
 | support | `/support/` | Dukungan | Donation hub — Saweria, Trakteer, Karyakarsa, Sociabuzz, Tako, Nih Buat Jajan |
 | devkit | `/devkit/` | Utility | Hub tools ID — Cek NIK (parsing 16 digit) + GenderSense (deteksi gender dari nama) |
 | islamic | `/islamic/` | Islami | Al-Quran (EQuran.id) + Doa & Dzikir + Jadwal Shalat + Imsakiyah worldwide + Cari Kota multi-metode |
 | calendar | `/calendar/` | Kalender | Kalender Nusantara (Masehi × Hijriah × Cina × Jawa, neptu, pranata mangsa) + Kalkulator Usia via `/calendar/agecalc.php` — **tab di `/waktu/`** |
-| calc | `/calc/` | Kalkulator | **Calculator Suite** — standard · scientific · graphing · programmer (DEC/BIN/HEX/OCT) · date · geometri 2D/3D (embed GeoCalc) · unit converter (termasuk Data digital) · currency |
+| calc | `/calc/` | Kalkulator | **Calculator Suite** — standard · scientific · graphing · programmer (DEC/BIN/HEX/OCT) · date · geometri 2D/3D (native, eks-GeoCalc) · unit converter (termasuk Data digital) · currency |
 | studio | `/studio/` | Kreatif | **Creative Studio** — shell bertab: kompres/konversi (imgtool) · meme · ASCII · palet/gradient (palette) · pixel paint · alat musik, tiap alat via iframe |
 | wellness | `/wellness/` | Kesehatan | **Wellness** — shell bertab: BMI/kalori/air (sehat) · habit tracker · Pomodoro, tiap alat via iframe |
 | asetku | `/asetku/` | Finansial | Personal finance tracker — net worth, distribusi aset, import/export |
@@ -153,7 +153,7 @@ Buka:
 - `http://localhost:8765/waktukita/`
 - `http://localhost:8765/choropleth/`
 - `http://localhost:8765/sejarah-indonesia/`
-- `http://localhost:8765/geocalc/`
+- `http://localhost:8765/calc/?mode=geometri` — mode Geometri (native, eks-geocalc); `/geocalc/` kini redirect ke sini
 - `http://localhost:8765/basajawatools/`
 - `http://localhost:8765/codevault/` — butuh PHP backend (api.php) untuk load data
 - `http://localhost:8765/support/` — butuh PHP untuk render `<?php date('Y') ?>`, layout static tetap render

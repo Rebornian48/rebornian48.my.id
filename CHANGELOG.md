@@ -6,14 +6,15 @@ Format ikut [Keep a Changelog](https://keepachangelog.com/id/1.1.0/). Versi tanp
 
 ### Changed
 - **Konsolidasi mini-app (pola "suite" ala `randomizer`)** — menyatukan tool sejenis ke satu platform, mengurangi duplikasi:
-  - **`calc` → Calculator Suite**: `geocalc` ditambahkan sebagai mode **Geometri** (embed via iframe, seperti pendekatan iframe di randomizer); mode **Unit Converter** diberi kategori **Data (Digital)** (Bit→Petabyte). `konverter` jadi redundan (calc sudah punya Unit Converter + Currency) → di-redirect ke `/calc/`.
+  - **`calc` → Calculator Suite**: `geocalc` ditambahkan sebagai mode **Geometri**; mode **Unit Converter** diberi kategori **Data (Digital)** (Bit→Petabyte). `konverter` jadi redundan (calc sudah punya Unit Converter + Currency) → di-redirect ke `/calc/`.
+  - **`geocalc` → integrasi penuh ke `calc` (native, bukan iframe lagi)**: seluruh kode GeoCalc (10 bangun 2D + 10 bangun 3D, rumus, input, preview SVG) dilebur ke mode **Geometri** di `/calc/`, memakai design token calc sendiri (gelap, menyatu dengan mode lain), JS dibungkus IIFE dengan ID ber-prefiks `geo` + event delegation (anti-bentrok), ikon Font Awesome ditambahkan ke calc. `calc` kini mendukung deep-link `?mode=<mode>` (mis. `/calc/?mode=geometri`). `/geocalc/` jadi stub redirect ke `/calc/?mode=geometri` (pola `konverter`/`diff`); `geocalc/tw.css` + entri build Tailwind dihapus. Rumus tidak berubah (diverifikasi identik lama vs baru untuk tiap bangun).
   - **`devformat` → Dev tools**: `diff` (bandingkan teks, LCS) ditambahkan sebagai tab ke-5 (JSON · Base64 · URL · JWT · **Diff**). `/diff/` di-redirect ke `/devformat/`.
   - **`devkit` tetap berdiri sendiri** — isinya alat kependudukan ID (Cek NIK + GenderSense), bukan dev tools, jadi tidak digabung ke `devformat` meski namanya mirip.
   - `/konverter/` dan `/diff/` kini stub redirect (`meta refresh` + canonical) agar bookmark lama tidak rusak. Katalog root diperbarui.
   - **`studio` (Image Studio) baru** — shell bertab menyatukan `imgtool` · `meme` · `ascii` · `palette` (tiap alat dimuat lazy via iframe). App aslinya tetap bisa diakses langsung.
   - **`wellness` baru** — shell bertab menyatukan `sehat` · `habit` · `pomodoro` (lazy iframe).
   - **`islamic` + Zakat**: kalkulator zakat di-port jadi `islamic/zakat.php` bertema Islamic (navy/gold, Cinzel) dan ditambahkan sebagai tab di nav islamic. `/zakat/` standalone tetap ada.
-  - **`brand.js`**: brand-bar otomatis disembunyikan saat halaman dimuat di dalam iframe (deteksi `self !== top`) agar tidak ada bar ganda di suite shell (studio/wellness) maupun embed geocalc di calc; sinkronisasi tema tetap jalan lewat `localStorage`.
+  - **`brand.js`**: brand-bar otomatis disembunyikan saat halaman dimuat di dalam iframe (deteksi `self !== top`) agar tidak ada bar ganda di suite shell (studio/wellness); sinkronisasi tema tetap jalan lewat `localStorage`.
   - **`studio` → Creative Studio**: `paint` (pixel art) &amp; `music-instruments` (studio musik) ditambahkan sebagai tab (lazy iframe). Jadi: gambar · meme · ASCII · warna · lukis · musik.
   - **`devformat` + Vault**: `codevault` (snippet manager, backend PHP) ditambahkan sebagai tab "Vault" (lazy iframe).
   - **`waktu` baru (Waktu & Kalender)**: shell bertab menyatukan `waktukita` (dashboard jam/cuaca/adzan) · `calendar` (kalender Nusantara) · `calendar/agecalc.php` (kalkulator usia), tiap alat via lazy iframe.

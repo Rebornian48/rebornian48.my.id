@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="/calc/tw.css">
 <script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha384-1H217gwSVyLSIfaLxHbE7dRb3v4mYCKbpQvzx0cegeju1MVsGrX5xXxAvs/HgeFs" crossorigin="anonymous"></script>
 <link href="https://fonts.googleapis.com/css2?family=Segoe+UI:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha384-t1nt8BQoYMLFN5p42tRAtuAAFQaCQODekUVeKKZrEnEyp4H2R0RHFz0KWpmj7i8g" crossorigin="anonymous"/>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   :root {
@@ -651,6 +652,99 @@
     .bnav-item { font-size: 9px; padding: 4px 10px; }
     .bnav-item .icon { font-size: 15px; }
   }
+
+  /* ============================================================
+     GEOMETRI (native, ported from GeoCalc) — scoped to #panel-geometri
+     Mapped onto calc's own design tokens so it blends with other modes.
+     ============================================================ */
+  #panel-geometri {
+    /* Pin calc's own tokens so theme.css (loaded later, higher specificity on
+       :root[data-theme]) can't bleed its brand pink/cream in here. */
+    --accent: #0078d4;
+    --accent-hover: #1084d8;
+    --border: #3a3a3a;
+    --sv-face1: var(--accent);
+    --sv-face2: #0a4a7a;
+    --sv-face3: #5bb0ec;
+    --sv-stroke: #e8eef5;
+    --sv-text: var(--text-primary);
+    --sv-dim: var(--text-secondary);
+    --sv-bg: rgba(0,120,212,0.16);
+    --sv-grid: var(--border);
+    --warn: #e0a106;
+    --good: #27ae60;
+    --crit: #e5534b;
+  }
+  .geo-container { flex: 1; padding: 14px 18px; display: flex; flex-direction: column; gap: 14px; overflow-y: auto; }
+  .geo-tabs { display: flex; gap: 8px; }
+  .geo-tab-btn {
+    flex: 0 0 auto; font-family: inherit; font-weight: 600; font-size: 12px; letter-spacing: .06em;
+    border: 1px solid var(--border); background: var(--bg-secondary); color: var(--text-secondary);
+    padding: 9px 16px; border-radius: 7px; cursor: pointer; transition: background .12s, color .12s, border-color .12s;
+  }
+  .geo-tab-btn i { margin-right: 6px; }
+  @media (hover:hover) and (pointer:fine){ .geo-tab-btn:hover { color: var(--text-primary); border-color: var(--text-dim); } }
+  .geo-tab-btn.active { background: rgba(0,120,212,0.2); color: var(--text-primary); border-color: var(--accent); }
+  .geo-dim-tag { font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 999px; letter-spacing: .08em; }
+  .geo-dim-2d { background: var(--bg-btn); color: var(--text-secondary); }
+  .geo-dim-3d { background: var(--accent); color: #fff; }
+  .geo-sec-lbl { font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 700; color: var(--text-dim); text-transform: uppercase; letter-spacing: .14em; margin-bottom: 10px; }
+  .geo-shape-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; }
+  .geo-scard { background: var(--bg-btn); border: 1px solid var(--border); border-radius: 8px; padding: 12px 6px; text-align: center; cursor: pointer; transition: background .12s, border-color .12s; }
+  @media (hover:hover) and (pointer:fine){ .geo-scard:hover { background: var(--bg-btn-hover); border-color: var(--text-dim); } }
+  .geo-scard.active { background: var(--accent); border-color: var(--accent); }
+  .geo-scard.active .geo-si, .geo-scard.active .geo-sn { color: #fff; }
+  .geo-si { font-size: 19px; color: var(--text-secondary); margin-bottom: 6px; }
+  .geo-si i { color: inherit; }
+  .geo-sn { font-size: 11px; font-weight: 600; color: var(--text-primary); line-height: 1.3; }
+  .geo-subpanel { display: none; }
+  .geo-subpanel.active { display: block; }
+  .geo-calc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .geo-panel-card, .geo-res-panel { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 10px; }
+  .geo-res-panel { overflow: hidden; }
+  .geo-panel-card { padding: 16px; }
+  .geo-card-head { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .geo-p-icon { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 8px; background: var(--accent); color: #fff; flex-shrink: 0; }
+  .geo-p-icon i { color: #fff; font-size: 14px; }
+  .geo-card-title { font-size: 16px; font-weight: 600; color: var(--text-primary); }
+  .geo-card-sub { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--text-dim); letter-spacing: .05em; }
+  .geo-svg-preview { display: flex; justify-content: center; align-items: center; padding: 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg-primary); margin-bottom: 14px; min-height: 170px; }
+  .geo-svg-preview svg { max-width: 100%; height: auto; }
+  .geo-inputs { display: flex; flex-direction: column; gap: 9px; margin-bottom: 14px; }
+  .geo-f-label { display: block; font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 700; color: var(--text-dim); text-transform: uppercase; letter-spacing: .1em; margin-bottom: 4px; }
+  .geo-f-input { width: 100%; background: var(--bg-primary); border: 1px solid var(--border); border-radius: 7px; padding: 9px 12px; font-family: 'JetBrains Mono', monospace; font-size: 14px; color: var(--text-primary); outline: none; transition: border-color .15s; }
+  .geo-f-input:focus { border-color: var(--accent); }
+  .geo-f-input.err { border-color: var(--crit) !important; }
+  .geo-btn-calc { width: 100%; background: var(--accent); color: #fff; border: none; border-radius: 8px; font-family: inherit; font-weight: 600; font-size: 14px; padding: 11px; cursor: pointer; transition: background .12s; }
+  @media (hover:hover) and (pointer:fine){ .geo-btn-calc:hover { background: var(--accent-hover); } }
+  .geo-btn-calc i { margin-right: 8px; }
+  .geo-res-head { background: var(--bg-sidebar); color: var(--text-primary); padding: 12px 16px; display: flex; align-items: center; gap: 9px; font-size: 12px; font-weight: 600; letter-spacing: .08em; }
+  .geo-res-head i { color: var(--accent); }
+  .geo-res-body { padding: 16px; min-height: 180px; display: flex; flex-direction: column; justify-content: center; }
+  .geo-res-card { border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; margin-bottom: 9px; background: var(--bg-primary); }
+  .geo-res-card:last-child { margin-bottom: 0; }
+  .geo-res-lbl { font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 700; color: var(--text-dim); text-transform: uppercase; letter-spacing: .1em; margin-bottom: 4px; }
+  .geo-res-val { font-family: 'JetBrains Mono', monospace; font-size: 1.6rem; font-weight: 700; line-height: 1.1; letter-spacing: -0.01em; word-break: break-all; }
+  .geo-res-unit { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text-dim); }
+  .geo-res-empty, .geo-res-error { text-align: center; color: var(--text-dim); padding: 16px 0; }
+  .geo-res-empty i, .geo-res-error i { font-size: 32px; display: block; margin-bottom: 10px; }
+  .geo-res-empty i { opacity: .3; }
+  .geo-res-error i { color: var(--accent); }
+  .geo-res-empty p, .geo-res-error p { font-family: 'JetBrains Mono', monospace; font-size: 11px; }
+  .geo-formula-box { border-top: 1px solid var(--border); padding: 12px 16px; background: var(--glass); }
+  .geo-formula-label { font-family: 'JetBrains Mono', monospace; font-size: 9px; color: var(--text-dim); text-transform: uppercase; letter-spacing: .14em; margin-bottom: 6px; font-weight: 700; }
+  .geo-formula-content { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text-secondary); }
+  .geo-formula-line { color: var(--accent); font-weight: 600; margin-bottom: 3px; }
+  .geo-empty-state { text-align: center; padding: 40px 0; }
+  .geo-empty-box { display: inline-block; border: 1px solid var(--border); border-radius: 12px; padding: 28px 40px; background: var(--bg-secondary); }
+  .geo-empty-box i { font-size: 40px; color: var(--accent); opacity: .7; display: block; margin-bottom: 12px; }
+  .geo-empty-title { font-size: 16px; font-weight: 600; color: var(--text-primary); margin-bottom: 4px; }
+  .geo-empty-sub { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text-dim); }
+  .geo-fade-up { animation: geoFadeUp .3s ease forwards; }
+  @keyframes geoFadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+  @media (max-width: 640px) { .geo-calc-grid { grid-template-columns: 1fr; } }
+  @media (max-width: 568px) { .geo-container { padding: 12px 14px; } }
+  @media (prefers-reduced-motion: reduce) { .geo-fade-up { animation: none !important; } }
 </style>
 <link rel="stylesheet" href="/assets/theme.css">
 <link rel="stylesheet" href="/assets/miniapp-restyle.css">
@@ -960,12 +1054,65 @@
       </div>
     </div>
 
-    <!-- ======== UNIT CONVERTER ======== -->
-    <!-- ======== GEOMETRI (embedded GeoCalc) ======== -->
-    <div class="mode-panel" id="panel-geometri" style="padding:0;">
-      <div class="topbar"><span class="topbar-title">Geometri</span></div>
-      <iframe id="geo-frame" title="GeoCalc — Kalkulator Geometri" data-src="/geocalc/"
-        style="flex:1;width:100%;border:0;background:var(--bg-primary,transparent);min-height:0;"></iframe>
+    <!-- ======== GEOMETRI (native GeoCalc) ======== -->
+    <div class="mode-panel" id="panel-geometri">
+      <div class="topbar">
+        <span class="topbar-title">Geometri</span>
+        <div class="topbar-actions">
+          <span class="geo-dim-tag geo-dim-2d">2D</span>
+          <span class="geo-dim-tag geo-dim-3d">3D</span>
+        </div>
+      </div>
+      <div class="geo-container">
+        <div class="geo-tabs">
+          <button class="geo-tab-btn active" id="geoTab2d" data-dim="2d"><i class="fa-regular fa-square"></i>2 DIMENSI</button>
+          <button class="geo-tab-btn" id="geoTab3d" data-dim="3d"><i class="fa-solid fa-cube"></i>3 DIMENSI</button>
+        </div>
+        <div id="geoPanel2d" class="geo-subpanel active">
+          <p class="geo-sec-lbl">— Pilih Bentuk Geometri 2D</p>
+          <div class="geo-shape-grid" id="geoShapes2d"></div>
+        </div>
+        <div id="geoPanel3d" class="geo-subpanel">
+          <p class="geo-sec-lbl">— Pilih Bentuk Geometri 3D</p>
+          <div class="geo-shape-grid" id="geoShapes3d"></div>
+        </div>
+        <div id="geoCalcArea" style="display:none">
+          <div class="geo-calc-grid">
+            <div class="geo-panel-card">
+              <div class="geo-card-head">
+                <div class="geo-p-icon"><i id="geoCalcIcon" class="fa-solid fa-shapes"></i></div>
+                <div>
+                  <h2 id="geoCalcTitle" class="geo-card-title">Pilih Bentuk</h2>
+                  <p id="geoCalcSub" class="geo-card-sub">Masukkan dimensi</p>
+                </div>
+              </div>
+              <div class="geo-svg-preview" id="geoSvgPreview"></div>
+              <div id="geoInputFields" class="geo-inputs"></div>
+              <button class="geo-btn-calc" id="geoCalcBtn"><i class="fa-solid fa-calculator"></i>HITUNG SEKARANG</button>
+            </div>
+            <div class="geo-res-panel">
+              <div class="geo-res-head"><i class="fa-solid fa-chart-bar"></i><span>HASIL PERHITUNGAN</span></div>
+              <div id="geoResults" class="geo-res-body">
+                <div class="geo-res-empty">
+                  <i class="fa-regular fa-circle-question"></i>
+                  <p>Masukkan nilai &amp; tekan hitung</p>
+                </div>
+              </div>
+              <div class="geo-formula-box">
+                <p class="geo-formula-label">Rumus</p>
+                <div id="geoFormula" class="geo-formula-content"><p>— Pilih bentuk terlebih dahulu</p></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div id="geoEmpty" class="geo-empty-state">
+          <div class="geo-empty-box">
+            <i class="fa-solid fa-compass-drafting"></i>
+            <p class="geo-empty-title">Pilih Bentuk Geometri</p>
+            <p class="geo-empty-sub">Klik salah satu bentuk di atas untuk memulai</p>
+          </div>
+        </div>
+      </div>
     </div>
 
     <!-- ======== UNIT CONVERTER ======== -->
@@ -1632,7 +1779,7 @@ function switchMode(mode) {
   $('.mode-panel').removeClass('active');
   $(`#panel-${mode}`).addClass('active');
   if (mode === 'graphing') { setTimeout(plotGraph, 80); }
-  if (mode === 'geometri') { const f = document.getElementById('geo-frame'); if (f && !f.src && f.dataset.src) f.src = f.dataset.src; }
+  try { history.replaceState(null, '', '?mode=' + mode); } catch (e) {}
 }
 
 $('.nav-item').on('click', function(){ switchMode($(this).data('mode')); });
@@ -1860,7 +2007,459 @@ function ccDisplayResult(from, to, amount, rate, date) {
 // Load currencies on init (defer so app loads first)
 setTimeout(ccLoadCurrencies, 300);
 
+/* ============================================================
+   DEEP-LINK ROUTING — open directly to a mode via
+   /calc/?mode=<mode>  (or #<mode>). Default stays Standard.
+   ============================================================ */
+(function initModeRouting(){
+  var modes = ['standard','scientific','graphing','programmer','date','geometri','converter','currency'];
+  var m = '';
+  try {
+    m = (new URLSearchParams(window.location.search).get('mode') || window.location.hash.replace('#','') || '').toLowerCase();
+  } catch (e) { m = ''; }
+  if (m === 'geo' || m === 'geometry') m = 'geometri';
+  if (modes.indexOf(m) !== -1 && m !== 'standard') { switchMode(m); }
+})();
+
 });
+</script>
+
+<!-- ============================================================
+     GEOMETRI (native) — ported from GeoCalc.
+     Isolated in its own IIFE; all DOM ids prefixed "geo";
+     event-delegated under #panel-geometri. Formulas unchanged.
+     ============================================================ -->
+<script>
+(function(){
+  if (typeof window.jQuery === 'undefined') return;
+  var $ = window.jQuery;
+  var PI = Math.PI;
+
+  /* ─── SVG helpers ─── */
+  function svgWrap(content, vb){
+    vb = vb || '0 0 220 170';
+    return `<svg viewBox="${vb}" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:240px;height:auto;display:block">
+      <defs>
+        <marker id="arr" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+          <path d="M0,0 L6,3 L0,6 Z" fill="var(--sv-dim)"/>
+        </marker>
+        <marker id="arr2" markerWidth="6" markerHeight="6" refX="1" refY="3" orient="auto">
+          <path d="M6,0 L0,3 L6,6 Z" fill="var(--sv-dim)"/>
+        </marker>
+      </defs>
+      ${content}
+    </svg>`;
+  }
+
+  /* ── 2D SVGs ── */
+  var svg2d = {
+    lingkaran: ()=>svgWrap(`
+      <circle cx="110" cy="88" r="65" fill="var(--sv-bg)" stroke="var(--sv-face1)" stroke-width="2.5"/>
+      <line x1="110" y1="88" x2="175" y2="88" stroke="var(--sv-dim)" stroke-width="1.5" stroke-dasharray="4,3"/>
+      <circle cx="110" cy="88" r="3.5" fill="var(--sv-face1)"/>
+      <text x="143" y="82" font-family="JetBrains Mono,monospace" font-size="12" fill="var(--sv-dim)" font-weight="700">r</text>
+      <path d="M130,68 A30,30 0 0,1 162,88" fill="none" stroke="var(--sv-dim)" stroke-width="1.2"/>
+    `),
+    persegi: ()=>svgWrap(`
+      <rect x="42" y="22" width="136" height="136" fill="var(--sv-bg)" stroke="var(--sv-face1)" stroke-width="2.5"/>
+      <line x1="42" y1="12" x2="178" y2="12" stroke="var(--sv-dim)" stroke-width="1.2" marker-end="url(#arr)" marker-start="url(#arr2)"/>
+      <text x="110" y="9" font-family="JetBrains Mono,monospace" font-size="11" fill="var(--sv-dim)" text-anchor="middle" font-weight="700">s</text>
+      <line x1="188" y1="22" x2="188" y2="158" stroke="var(--sv-dim)" stroke-width="1.2" marker-end="url(#arr)" marker-start="url(#arr2)"/>
+      <text x="200" y="92" font-family="JetBrains Mono,monospace" font-size="11" fill="var(--sv-dim)" text-anchor="middle" font-weight="700">s</text>
+      <rect x="42" y="22" width="12" height="12" fill="none" stroke="var(--sv-face1)" stroke-width="1.5"/>
+    `),
+    persegipanjang: ()=>svgWrap(`
+      <rect x="18" y="42" width="184" height="96" fill="var(--sv-bg)" stroke="var(--sv-face1)" stroke-width="2.5"/>
+      <line x1="18" y1="30" x2="202" y2="30" stroke="var(--sv-dim)" stroke-width="1.2" marker-end="url(#arr)" marker-start="url(#arr2)"/>
+      <text x="110" y="27" font-family="JetBrains Mono,monospace" font-size="11" fill="var(--sv-dim)" text-anchor="middle" font-weight="700">p</text>
+      <line x1="210" y1="42" x2="210" y2="138" stroke="var(--sv-dim)" stroke-width="1.2" marker-end="url(#arr)" marker-start="url(#arr2)"/>
+      <text x="218" y="93" font-family="JetBrains Mono,monospace" font-size="11" fill="var(--sv-dim)" font-weight="700">l</text>
+      <rect x="18" y="42" width="11" height="11" fill="none" stroke="var(--sv-face1)" stroke-width="1.5"/>
+    `),
+    segitiga: ()=>svgWrap(`
+      <polygon points="110,18 202,152 18,152" fill="var(--sv-bg)" stroke="var(--sv-face1)" stroke-width="2.5"/>
+      <line x1="110" y1="18" x2="110" y2="152" stroke="var(--sv-dim)" stroke-width="1.2" stroke-dasharray="5,3"/>
+      <text x="120" y="96" font-family="JetBrains Mono,monospace" font-size="11" fill="var(--sv-dim)" font-weight="700">t</text>
+      <line x1="18" y1="162" x2="202" y2="162" stroke="var(--sv-dim)" stroke-width="1.2" marker-end="url(#arr)" marker-start="url(#arr2)"/>
+      <text x="110" y="170" font-family="JetBrains Mono,monospace" font-size="11" fill="var(--sv-dim)" text-anchor="middle" font-weight="700">a</text>
+      <rect x="105" y="147" width="10" height="10" fill="none" stroke="var(--sv-dim)" stroke-width="1.2"/>
+    `,'0 0 220 178'),
+    trapesium: ()=>svgWrap(`
+      <polygon points="52,22 168,22 202,148 18,148" fill="var(--sv-bg)" stroke="var(--sv-face1)" stroke-width="2.5"/>
+      <line x1="52" y1="10" x2="168" y2="10" stroke="var(--sv-dim)" stroke-width="1.2" marker-end="url(#arr)" marker-start="url(#arr2)"/>
+      <text x="110" y="8" font-family="JetBrains Mono,monospace" font-size="11" fill="var(--sv-dim)" text-anchor="middle" font-weight="700">b</text>
+      <line x1="18" y1="158" x2="202" y2="158" stroke="var(--sv-dim)" stroke-width="1.2" marker-end="url(#arr)" marker-start="url(#arr2)"/>
+      <text x="110" y="168" font-family="JetBrains Mono,monospace" font-size="11" fill="var(--sv-dim)" text-anchor="middle" font-weight="700">a</text>
+      <line x1="110" y1="22" x2="110" y2="148" stroke="var(--sv-dim)" stroke-width="1.2" stroke-dasharray="5,3"/>
+      <text x="116" y="92" font-family="JetBrains Mono,monospace" font-size="11" fill="var(--sv-dim)" font-weight="700">t</text>
+    `,'0 0 220 178'),
+    jajarangenjang: ()=>svgWrap(`
+      <polygon points="52,22 202,22 168,148 18,148" fill="var(--sv-bg)" stroke="var(--sv-face1)" stroke-width="2.5"/>
+      <line x1="18" y1="158" x2="168" y2="158" stroke="var(--sv-dim)" stroke-width="1.2" marker-end="url(#arr)" marker-start="url(#arr2)"/>
+      <text x="93" y="168" font-family="JetBrains Mono,monospace" font-size="11" fill="var(--sv-dim)" text-anchor="middle" font-weight="700">a</text>
+      <line x1="168" y1="22" x2="168" y2="148" stroke="var(--sv-dim)" stroke-width="1.2" stroke-dasharray="5,3"/>
+      <text x="178" y="90" font-family="JetBrains Mono,monospace" font-size="11" fill="var(--sv-dim)" font-weight="700">t</text>
+      <text x="195" y="90" font-family="JetBrains Mono,monospace" font-size="11" fill="var(--sv-dim)" font-weight="700">b</text>
+      <rect x="163" y="133" width="10" height="10" fill="none" stroke="var(--sv-dim)" stroke-width="1.2"/>
+    `,'0 0 220 178'),
+    belahketupat: ()=>svgWrap(`
+      <polygon points="110,10 202,88 110,166 18,88" fill="var(--sv-bg)" stroke="var(--sv-face1)" stroke-width="2.5"/>
+      <line x1="18" y1="88" x2="202" y2="88" stroke="var(--sv-dim)" stroke-width="1.2" stroke-dasharray="5,3"/>
+      <line x1="110" y1="10" x2="110" y2="166" stroke="var(--sv-dim)" stroke-width="1.2" stroke-dasharray="5,3"/>
+      <text x="160" y="84" font-family="JetBrains Mono,monospace" font-size="11" fill="var(--sv-dim)" font-weight="700">d1</text>
+      <text x="115" y="50" font-family="JetBrains Mono,monospace" font-size="11" fill="var(--sv-dim)" font-weight="700">d2</text>
+      <circle cx="110" cy="88" r="3.5" fill="var(--sv-face1)"/>
+      <rect x="105" y="83" width="10" height="10" fill="none" stroke="var(--sv-dim)" stroke-width="1.2"/>
+    `,'0 0 220 178'),
+    elips: ()=>svgWrap(`
+      <ellipse cx="110" cy="85" rx="92" ry="56" fill="var(--sv-bg)" stroke="var(--sv-face1)" stroke-width="2.5"/>
+      <line x1="110" y1="85" x2="202" y2="85" stroke="var(--sv-dim)" stroke-width="1.4" stroke-dasharray="4,3"/>
+      <text x="158" y="80" font-family="JetBrains Mono,monospace" font-size="11" fill="var(--sv-dim)" font-weight="700">a</text>
+      <line x1="110" y1="85" x2="110" y2="29" stroke="var(--sv-dim)" stroke-width="1.4" stroke-dasharray="4,3"/>
+      <text x="116" y="62" font-family="JetBrains Mono,monospace" font-size="11" fill="var(--sv-dim)" font-weight="700">b</text>
+      <circle cx="110" cy="85" r="3.5" fill="var(--sv-face1)"/>
+    `),
+    segi5: ()=>svgWrap(`
+      <polygon points="110,12 199,77 167,162 53,162 21,77" fill="var(--sv-bg)" stroke="var(--sv-face1)" stroke-width="2.5"/>
+      <line x1="110" y1="12" x2="199" y2="77" stroke="var(--sv-dim)" stroke-width="1" stroke-dasharray="4,3" opacity=".5"/>
+      <text x="163" y="42" font-family="JetBrains Mono,monospace" font-size="11" fill="var(--sv-dim)" font-weight="700">s</text>
+    `,'0 0 220 178'),
+    segi6: ()=>svgWrap(`
+      <polygon points="110,12 188,54 188,126 110,158 32,126 32,54" fill="var(--sv-bg)" stroke="var(--sv-face1)" stroke-width="2.5"/>
+      <line x1="110" y1="12" x2="188" y2="54" stroke="var(--sv-dim)" stroke-width="1" stroke-dasharray="4,3" opacity=".5"/>
+      <text x="162" y="28" font-family="JetBrains Mono,monospace" font-size="11" fill="var(--sv-dim)" font-weight="700">s</text>
+      <line x1="110" y1="85" x2="188" y2="85" stroke="var(--sv-dim)" stroke-width="1" stroke-dasharray="4,3" opacity=".4"/>
+    `,'0 0 220 170'),
+  };
+
+  /* ── 3D SVGs ── */
+  var svg3d = {
+    kubus: ()=>svgWrap(`
+      <defs>
+        <linearGradient id="gTop" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="var(--sv-face3)"/><stop offset="100%" stop-color="var(--sv-face1)"/>
+        </linearGradient>
+        <linearGradient id="gLeft" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="var(--sv-face2)"/><stop offset="100%" stop-color="var(--sv-face1)"/>
+        </linearGradient>
+        <linearGradient id="gRight" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="var(--sv-face1)"/><stop offset="100%" stop-color="var(--sv-face2)"/>
+        </linearGradient>
+      </defs>
+      <polygon points="110,18 188,60 110,102 32,60" fill="url(#gTop)" stroke="var(--sv-stroke)" stroke-width="1.8" stroke-linejoin="round"/>
+      <polygon points="32,60 110,102 110,158 32,116" fill="url(#gLeft)" stroke="var(--sv-stroke)" stroke-width="1.8" stroke-linejoin="round" opacity=".85"/>
+      <polygon points="110,102 188,60 188,116 110,158" fill="url(#gRight)" stroke="var(--sv-stroke)" stroke-width="1.8" stroke-linejoin="round" opacity=".7"/>
+      <text x="59" y="82" font-family="JetBrains Mono,monospace" font-size="10" fill="var(--sv-text)" font-weight="700">s</text>
+      <text x="153" y="82" font-family="JetBrains Mono,monospace" font-size="10" fill="var(--sv-text)" font-weight="700">s</text>
+      <text x="106" y="145" font-family="JetBrains Mono,monospace" font-size="10" fill="var(--sv-text)" font-weight="700">s</text>
+    `),
+    balok: ()=>svgWrap(`
+      <defs>
+        <linearGradient id="bTop" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="var(--sv-face3)"/><stop offset="100%" stop-color="var(--sv-face1)"/>
+        </linearGradient>
+      </defs>
+      <polygon points="32,55 142,18 210,55 100,92" fill="url(#bTop)" stroke="var(--sv-stroke)" stroke-width="1.8" stroke-linejoin="round"/>
+      <polygon points="32,55 100,92 100,152 32,115" fill="var(--sv-face2)" stroke="var(--sv-stroke)" stroke-width="1.8" stroke-linejoin="round" opacity=".85"/>
+      <polygon points="100,92 210,55 210,115 100,152" fill="var(--sv-face1)" stroke="var(--sv-stroke)" stroke-width="1.8" stroke-linejoin="round" opacity=".75"/>
+      <text x="76" y="52" font-family="JetBrains Mono,monospace" font-size="9" fill="var(--sv-text)" font-weight="700">p</text>
+      <text x="40" y="88" font-family="JetBrains Mono,monospace" font-size="9" fill="var(--sv-text)" font-weight="700">l</text>
+      <text x="173" y="88" font-family="JetBrains Mono,monospace" font-size="9" fill="var(--sv-text)" font-weight="700">t</text>
+    `),
+    bola: ()=>svgWrap(`
+      <defs>
+        <radialGradient id="sphG" cx="38%" cy="32%" r="65%">
+          <stop offset="0%" stop-color="var(--sv-face3)" stop-opacity="1"/>
+          <stop offset="55%" stop-color="var(--sv-face1)" stop-opacity=".9"/>
+          <stop offset="100%" stop-color="var(--sv-face2)" stop-opacity=".95"/>
+        </radialGradient>
+      </defs>
+      <circle cx="110" cy="85" r="70" fill="url(#sphG)" stroke="var(--sv-stroke)" stroke-width="1.8"/>
+      <ellipse cx="110" cy="85" rx="70" ry="22" fill="none" stroke="var(--sv-stroke)" stroke-width="1.2" stroke-dasharray="6,4" opacity=".6"/>
+      <path d="M110,15 Q160,85 110,155" fill="none" stroke="var(--sv-stroke)" stroke-width="1" stroke-dasharray="5,4" opacity=".45"/>
+      <path d="M110,15 Q60,85 110,155" fill="none" stroke="var(--sv-stroke)" stroke-width="1" stroke-dasharray="5,4" opacity=".45"/>
+      <line x1="110" y1="85" x2="180" y2="85" stroke="var(--sv-text)" stroke-width="1.4" stroke-dasharray="4,3"/>
+      <text x="149" y="79" font-family="JetBrains Mono,monospace" font-size="11" fill="var(--sv-dim)" font-weight="700">r</text>
+      <circle cx="110" cy="85" r="3" fill="var(--sv-dim)"/>
+    `),
+    silinder: ()=>svgWrap(`
+      <defs>
+        <linearGradient id="cylG" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="var(--sv-face2)"/><stop offset="50%" stop-color="var(--sv-face3)"/><stop offset="100%" stop-color="var(--sv-face2)"/>
+        </linearGradient>
+        <linearGradient id="cylTop" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="var(--sv-face3)"/><stop offset="100%" stop-color="var(--sv-face1)"/>
+        </linearGradient>
+      </defs>
+      <rect x="44" y="42" width="132" height="106" fill="url(#cylG)" stroke="none"/>
+      <line x1="44" y1="42" x2="44" y2="148" stroke="var(--sv-stroke)" stroke-width="1.8"/>
+      <line x1="176" y1="42" x2="176" y2="148" stroke="var(--sv-stroke)" stroke-width="1.8"/>
+      <ellipse cx="110" cy="148" rx="66" ry="20" fill="var(--sv-face2)" stroke="var(--sv-stroke)" stroke-width="1.8"/>
+      <ellipse cx="110" cy="42" rx="66" ry="20" fill="url(#cylTop)" stroke="var(--sv-stroke)" stroke-width="1.8"/>
+      <line x1="110" y1="42" x2="176" y2="42" stroke="var(--sv-dim)" stroke-width="1.2" stroke-dasharray="4,3"/>
+      <text x="148" y="38" font-family="JetBrains Mono,monospace" font-size="10" fill="var(--sv-dim)" font-weight="700">r</text>
+      <line x1="186" y1="42" x2="186" y2="148" stroke="var(--sv-dim)" stroke-width="1.2" marker-end="url(#arr)" marker-start="url(#arr2)"/>
+      <text x="197" y="100" font-family="JetBrains Mono,monospace" font-size="10" fill="var(--sv-dim)" font-weight="700">t</text>
+    `),
+    kerucut: ()=>svgWrap(`
+      <defs>
+        <linearGradient id="coneG" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="var(--sv-face2)"/><stop offset="50%" stop-color="var(--sv-face3)"/><stop offset="100%" stop-color="var(--sv-face2)"/>
+        </linearGradient>
+      </defs>
+      <polygon points="110,16 44,148 176,148" fill="url(#coneG)" stroke="var(--sv-stroke)" stroke-width="1.8" stroke-linejoin="round"/>
+      <ellipse cx="110" cy="148" rx="66" ry="18" fill="var(--sv-face2)" stroke="var(--sv-stroke)" stroke-width="1.8" opacity=".9"/>
+      <line x1="110" y1="16" x2="110" y2="148" stroke="var(--sv-dim)" stroke-width="1.2" stroke-dasharray="5,3"/>
+      <text x="116" y="88" font-family="JetBrains Mono,monospace" font-size="10" fill="var(--sv-dim)" font-weight="700">t</text>
+      <line x1="110" y1="148" x2="176" y2="148" stroke="var(--sv-dim)" stroke-width="1.2" stroke-dasharray="4,3"/>
+      <text x="148" y="143" font-family="JetBrains Mono,monospace" font-size="10" fill="var(--sv-dim)" font-weight="700">r</text>
+      <line x1="110" y1="16" x2="176" y2="148" stroke="var(--sv-dim)" stroke-width="1" stroke-dasharray="3,3" opacity=".5"/>
+      <text x="154" y="90" font-family="JetBrains Mono,monospace" font-size="10" fill="var(--sv-dim)" opacity=".7">s</text>
+    `,'0 0 220 170'),
+    limas: ()=>svgWrap(`
+      <defs>
+        <linearGradient id="pyrF" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="var(--sv-face3)"/><stop offset="100%" stop-color="var(--sv-face1)"/>
+        </linearGradient>
+        <linearGradient id="pyrS" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="var(--sv-face1)"/><stop offset="100%" stop-color="var(--sv-face2)"/>
+        </linearGradient>
+      </defs>
+      <polygon points="36,118 110,148 184,118 110,88" fill="var(--sv-face2)" stroke="var(--sv-stroke)" stroke-width="1.8" stroke-linejoin="round" opacity=".6"/>
+      <polygon points="36,118 110,148 110,20" fill="url(#pyrF)" stroke="var(--sv-stroke)" stroke-width="1.8" stroke-linejoin="round" opacity=".9"/>
+      <polygon points="110,148 184,118 110,20" fill="url(#pyrS)" stroke="var(--sv-stroke)" stroke-width="1.8" stroke-linejoin="round" opacity=".8"/>
+      <polygon points="36,118 110,88 110,20" fill="var(--sv-face2)" stroke="var(--sv-stroke)" stroke-width="1.5" stroke-linejoin="round" opacity=".35"/>
+      <line x1="110" y1="20" x2="110" y2="118" stroke="var(--sv-dim)" stroke-width="1.2" stroke-dasharray="5,3"/>
+      <text x="116" y="74" font-family="JetBrains Mono,monospace" font-size="10" fill="var(--sv-dim)" font-weight="700">t</text>
+      <text x="60" y="108" font-family="JetBrains Mono,monospace" font-size="10" fill="var(--sv-text)" font-weight="700">p</text>
+      <text x="152" y="108" font-family="JetBrains Mono,monospace" font-size="10" fill="var(--sv-text)" font-weight="700">l</text>
+    `,'0 0 220 168'),
+    prisma: ()=>svgWrap(`
+      <defs>
+        <linearGradient id="prG" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="var(--sv-face2)"/><stop offset="100%" stop-color="var(--sv-face3)"/>
+        </linearGradient>
+      </defs>
+      <polygon points="30,148 110,30 110,148" fill="url(#prG)" stroke="var(--sv-stroke)" stroke-width="1.8" stroke-linejoin="round"/>
+      <polygon points="110,148 190,30 190,148" fill="var(--sv-face1)" stroke="var(--sv-stroke)" stroke-width="1.8" stroke-linejoin="round" opacity=".7"/>
+      <polygon points="30,148 110,30 190,30 110,148" fill="var(--sv-face3)" stroke="var(--sv-stroke)" stroke-width="1.8" stroke-linejoin="round" opacity=".55"/>
+      <rect x="30" y="148" width="160" height="0" fill="none"/>
+      <line x1="30" y1="148" x2="190" y2="148" stroke="var(--sv-stroke)" stroke-width="1.8"/>
+      <text x="155" y="100" font-family="JetBrains Mono,monospace" font-size="9" fill="var(--sv-dim)" font-weight="700">p</text>
+      <text x="42" y="100" font-family="JetBrains Mono,monospace" font-size="9" fill="var(--sv-text)" font-weight="700">t</text>
+      <text x="60" y="163" font-family="JetBrains Mono,monospace" font-size="9" fill="var(--sv-dim)" font-weight="700">a</text>
+    `,'0 0 220 168'),
+    setengahbola: ()=>svgWrap(`
+      <defs>
+        <radialGradient id="hspG" cx="38%" cy="28%" r="70%">
+          <stop offset="0%" stop-color="var(--sv-face3)"/>
+          <stop offset="100%" stop-color="var(--sv-face2)"/>
+        </radialGradient>
+      </defs>
+      <path d="M30,90 A80,80 0 0 1 190,90 Z" fill="url(#hspG)" stroke="var(--sv-stroke)" stroke-width="1.8"/>
+      <ellipse cx="110" cy="90" rx="80" ry="24" fill="var(--sv-face2)" stroke="var(--sv-stroke)" stroke-width="1.8" opacity=".85"/>
+      <path d="M110,10 Q150,90 110,90" fill="none" stroke="var(--sv-stroke)" stroke-width="1" stroke-dasharray="5,4" opacity=".4"/>
+      <path d="M110,10 Q70,90 110,90" fill="none" stroke="var(--sv-stroke)" stroke-width="1" stroke-dasharray="5,4" opacity=".4"/>
+      <line x1="110" y1="90" x2="190" y2="90" stroke="var(--sv-dim)" stroke-width="1.3" stroke-dasharray="4,3"/>
+      <text x="155" y="85" font-family="JetBrains Mono,monospace" font-size="11" fill="var(--sv-dim)" font-weight="700">r</text>
+      <circle cx="110" cy="90" r="3" fill="var(--sv-dim)"/>
+    `),
+    torus: ()=>svgWrap(`
+      <defs>
+        <radialGradient id="torG" cx="50%" cy="50%" r="50%" fx="30%" fy="30%">
+          <stop offset="0%" stop-color="var(--sv-face3)"/>
+          <stop offset="100%" stop-color="var(--sv-face2)"/>
+        </radialGradient>
+      </defs>
+      <ellipse cx="110" cy="85" rx="88" ry="52" fill="url(#torG)" stroke="var(--sv-stroke)" stroke-width="1.8"/>
+      <ellipse cx="110" cy="85" rx="38" ry="22" fill="var(--sv-bg)" stroke="var(--sv-stroke)" stroke-width="1.8"/>
+      <ellipse cx="110" cy="85" rx="63" ry="37" fill="none" stroke="var(--sv-stroke)" stroke-width="1" stroke-dasharray="5,4" opacity=".3"/>
+      <line x1="110" y1="85" x2="172" y2="85" stroke="var(--sv-dim)" stroke-width="1.2" stroke-dasharray="4,3"/>
+      <text x="143" y="80" font-family="JetBrains Mono,monospace" font-size="10" fill="var(--sv-dim)" font-weight="700">R</text>
+      <line x1="148" y1="85" x2="172" y2="85" stroke="var(--sv-dim)" stroke-width="2" opacity=".5"/>
+      <text x="168" y="98" font-family="JetBrains Mono,monospace" font-size="10" fill="var(--sv-dim)" font-weight="700">r</text>
+    `),
+    elipsoid: ()=>svgWrap(`
+      <defs>
+        <radialGradient id="elG" cx="35%" cy="30%" r="68%">
+          <stop offset="0%" stop-color="var(--sv-face3)"/>
+          <stop offset="60%" stop-color="var(--sv-face1)"/>
+          <stop offset="100%" stop-color="var(--sv-face2)"/>
+        </radialGradient>
+      </defs>
+      <ellipse cx="110" cy="85" rx="98" ry="62" fill="url(#elG)" stroke="var(--sv-stroke)" stroke-width="1.8"/>
+      <ellipse cx="110" cy="85" rx="98" ry="28" fill="none" stroke="var(--sv-stroke)" stroke-width="1" stroke-dasharray="6,4" opacity=".4"/>
+      <path d="M110,23 Q130,85 110,147" fill="none" stroke="var(--sv-stroke)" stroke-width="1" stroke-dasharray="5,4" opacity=".35"/>
+      <line x1="110" y1="85" x2="208" y2="85" stroke="var(--sv-dim)" stroke-width="1.2" stroke-dasharray="4,3"/>
+      <text x="164" y="80" font-family="JetBrains Mono,monospace" font-size="10" fill="var(--sv-dim)" font-weight="700">a</text>
+      <line x1="110" y1="85" x2="110" y2="23" stroke="var(--sv-dim)" stroke-width="1.2" stroke-dasharray="4,3"/>
+      <text x="116" y="56" font-family="JetBrains Mono,monospace" font-size="10" fill="var(--sv-dim)" font-weight="700">c</text>
+      <text x="116" y="100" font-family="JetBrains Mono,monospace" font-size="10" fill="var(--sv-dim)" font-weight="700">b</text>
+      <circle cx="110" cy="85" r="3" fill="var(--sv-dim)"/>
+    `,'0 0 220 170'),
+  };
+
+  /* ─── DATA (formulas unchanged from GeoCalc) ─── */
+  var shapes2d=[
+    {id:'lingkaran',name:'Lingkaran',icon:'fa-circle',svgFn:svg2d.lingkaran,
+     inputs:[{id:'r',label:'Jari-jari (r)',ph:'mis. 7'}],
+     formulas:['Luas = π × r²','Keliling = 2 × π × r'],
+     calc:v=>[{label:'Luas',value:(PI*v.r**2).toFixed(6),unit:'satuan²',c:'var(--accent)'},{label:'Keliling',value:(2*PI*v.r).toFixed(6),unit:'satuan',c:'var(--warn)'}]},
+    {id:'persegi',name:'Persegi',icon:'fa-square',svgFn:svg2d.persegi,
+     inputs:[{id:'s',label:'Sisi (s)',ph:'mis. 5'}],
+     formulas:['Luas = s²','Keliling = 4 × s'],
+     calc:v=>[{label:'Luas',value:(v.s**2).toFixed(6),unit:'satuan²',c:'var(--accent)'},{label:'Keliling',value:(4*v.s).toFixed(6),unit:'satuan',c:'var(--warn)'}]},
+    {id:'persegipanjang',name:'Persegi Panjang',icon:'fa-rectangle-wide',svgFn:svg2d.persegipanjang,
+     inputs:[{id:'p',label:'Panjang (p)',ph:'mis. 10'},{id:'l',label:'Lebar (l)',ph:'mis. 5'}],
+     formulas:['Luas = p × l','Keliling = 2 × (p + l)'],
+     calc:v=>[{label:'Luas',value:(v.p*v.l).toFixed(6),unit:'satuan²',c:'var(--accent)'},{label:'Keliling',value:(2*(v.p+v.l)).toFixed(6),unit:'satuan',c:'var(--warn)'}]},
+    {id:'segitiga',name:'Segitiga',icon:'fa-play',svgFn:svg2d.segitiga,
+     inputs:[{id:'a',label:'Alas (a)',ph:'mis. 8'},{id:'t',label:'Tinggi (t)',ph:'mis. 6'},{id:'s1',label:'Sisi 1',ph:'mis. 7'},{id:'s2',label:'Sisi 2',ph:'mis. 7'},{id:'s3',label:'Sisi 3 (alas)',ph:'mis. 8'}],
+     formulas:['Luas = ½ × a × t','Keliling = s1 + s2 + s3'],
+     calc:v=>[{label:'Luas',value:(.5*v.a*v.t).toFixed(6),unit:'satuan²',c:'var(--accent)'},{label:'Keliling',value:(v.s1+v.s2+v.s3).toFixed(6),unit:'satuan',c:'var(--warn)'}]},
+    {id:'trapesium',name:'Trapesium',icon:'fa-filter',svgFn:svg2d.trapesium,
+     inputs:[{id:'a',label:'Sisi sejajar a',ph:'mis. 10'},{id:'b',label:'Sisi sejajar b',ph:'mis. 6'},{id:'t',label:'Tinggi (t)',ph:'mis. 5'},{id:'c',label:'Sisi miring 1',ph:'mis. 5'},{id:'d',label:'Sisi miring 2',ph:'mis. 5'}],
+     formulas:['Luas = ½ × (a+b) × t','Keliling = a + b + c + d'],
+     calc:v=>[{label:'Luas',value:(.5*(v.a+v.b)*v.t).toFixed(6),unit:'satuan²',c:'var(--accent)'},{label:'Keliling',value:(v.a+v.b+v.c+v.d).toFixed(6),unit:'satuan',c:'var(--warn)'}]},
+    {id:'jajarangenjang',name:'Jajargenjang',icon:'fa-arrows-left-right',svgFn:svg2d.jajarangenjang,
+     inputs:[{id:'a',label:'Alas (a)',ph:'mis. 10'},{id:'t',label:'Tinggi (t)',ph:'mis. 7'},{id:'b',label:'Sisi miring (b)',ph:'mis. 8'}],
+     formulas:['Luas = a × t','Keliling = 2 × (a + b)'],
+     calc:v=>[{label:'Luas',value:(v.a*v.t).toFixed(6),unit:'satuan²',c:'var(--accent)'},{label:'Keliling',value:(2*(v.a+v.b)).toFixed(6),unit:'satuan',c:'var(--warn)'}]},
+    {id:'belahketupat',name:'Belah Ketupat',icon:'fa-diamond',svgFn:svg2d.belahketupat,
+     inputs:[{id:'d1',label:'Diagonal 1 (d1)',ph:'mis. 10'},{id:'d2',label:'Diagonal 2 (d2)',ph:'mis. 8'}],
+     formulas:['Luas = ½ × d1 × d2','Keliling = 4 × √((d1/2)² + (d2/2)²)'],
+     calc:v=>{const s=Math.sqrt((v.d1/2)**2+(v.d2/2)**2);return[{label:'Luas',value:(.5*v.d1*v.d2).toFixed(6),unit:'satuan²',c:'var(--accent)'},{label:'Keliling',value:(4*s).toFixed(6),unit:'satuan',c:'var(--warn)'}]}},
+    {id:'elips',name:'Elips',icon:'fa-egg',svgFn:svg2d.elips,
+     inputs:[{id:'a',label:'Semi-major (a)',ph:'mis. 7'},{id:'b',label:'Semi-minor (b)',ph:'mis. 4'}],
+     formulas:['Luas = π × a × b','Keliling ≈ π[3(a+b)−√((3a+b)(a+3b))]'],
+     calc:v=>{const k=PI*(3*(v.a+v.b)-Math.sqrt((3*v.a+v.b)*(v.a+3*v.b)));return[{label:'Luas',value:(PI*v.a*v.b).toFixed(6),unit:'satuan²',c:'var(--accent)'},{label:'Keliling (approx)',value:k.toFixed(6),unit:'satuan',c:'var(--warn)'}]}},
+    {id:'segi5',name:'Segi Lima',icon:'fa-star',svgFn:svg2d.segi5,
+     inputs:[{id:'s',label:'Panjang Sisi (s)',ph:'mis. 6'}],
+     formulas:['Luas = (5/4)×s²×tan(54°)','Keliling = 5 × s'],
+     calc:v=>[{label:'Luas',value:((5/4)*v.s**2*Math.tan(54*PI/180)).toFixed(6),unit:'satuan²',c:'var(--accent)'},{label:'Keliling',value:(5*v.s).toFixed(6),unit:'satuan',c:'var(--warn)'}]},
+    {id:'segi6',name:'Segi Enam',icon:'fa-shapes',svgFn:svg2d.segi6,
+     inputs:[{id:'s',label:'Panjang Sisi (s)',ph:'mis. 5'}],
+     formulas:['Luas = (3√3/2) × s²','Keliling = 6 × s'],
+     calc:v=>[{label:'Luas',value:((3*Math.sqrt(3)/2)*v.s**2).toFixed(6),unit:'satuan²',c:'var(--accent)'},{label:'Keliling',value:(6*v.s).toFixed(6),unit:'satuan',c:'var(--warn)'}]},
+  ];
+
+  var shapes3d=[
+    {id:'kubus',name:'Kubus',icon:'fa-cube',svgFn:svg3d.kubus,
+     inputs:[{id:'s',label:'Sisi (s)',ph:'mis. 5'}],
+     formulas:['Volume = s³','Luas Permukaan = 6 × s²'],
+     calc:v=>[{label:'Volume',value:(v.s**3).toFixed(6),unit:'satuan³',c:'var(--accent)'},{label:'Luas Permukaan',value:(6*v.s**2).toFixed(6),unit:'satuan²',c:'var(--warn)'}]},
+    {id:'balok',name:'Balok',icon:'fa-box',svgFn:svg3d.balok,
+     inputs:[{id:'p',label:'Panjang (p)',ph:'mis. 8'},{id:'l',label:'Lebar (l)',ph:'mis. 5'},{id:'t',label:'Tinggi (t)',ph:'mis. 4'}],
+     formulas:['Volume = p × l × t','Luas Permukaan = 2(pl+pt+lt)'],
+     calc:v=>[{label:'Volume',value:(v.p*v.l*v.t).toFixed(6),unit:'satuan³',c:'var(--accent)'},{label:'Luas Permukaan',value:(2*(v.p*v.l+v.p*v.t+v.l*v.t)).toFixed(6),unit:'satuan²',c:'var(--warn)'}]},
+    {id:'bola',name:'Bola',icon:'fa-circle',svgFn:svg3d.bola,
+     inputs:[{id:'r',label:'Jari-jari (r)',ph:'mis. 7'}],
+     formulas:['Volume = (4/3) × π × r³','Luas Permukaan = 4 × π × r²'],
+     calc:v=>[{label:'Volume',value:((4/3)*PI*v.r**3).toFixed(6),unit:'satuan³',c:'var(--accent)'},{label:'Luas Permukaan',value:(4*PI*v.r**2).toFixed(6),unit:'satuan²',c:'var(--warn)'}]},
+    {id:'silinder',name:'Silinder',icon:'fa-database',svgFn:svg3d.silinder,
+     inputs:[{id:'r',label:'Jari-jari (r)',ph:'mis. 5'},{id:'t',label:'Tinggi (t)',ph:'mis. 10'}],
+     formulas:['Volume = π × r² × t','Luas Permukaan = 2πr(r + t)'],
+     calc:v=>[{label:'Volume',value:(PI*v.r**2*v.t).toFixed(6),unit:'satuan³',c:'var(--accent)'},{label:'Luas Permukaan',value:(2*PI*v.r*(v.r+v.t)).toFixed(6),unit:'satuan²',c:'var(--warn)'}]},
+    {id:'kerucut',name:'Kerucut',icon:'fa-play',svgFn:svg3d.kerucut,
+     inputs:[{id:'r',label:'Jari-jari alas (r)',ph:'mis. 5'},{id:'t',label:'Tinggi (t)',ph:'mis. 12'}],
+     formulas:['Volume = (1/3)×π×r²×t','Luas Permukaan = πr(r+s), s=√(r²+t²)'],
+     calc:v=>{const s=Math.sqrt(v.r**2+v.t**2);return[{label:'Volume',value:((1/3)*PI*v.r**2*v.t).toFixed(6),unit:'satuan³',c:'var(--accent)'},{label:'Luas Permukaan',value:(PI*v.r*(v.r+s)).toFixed(6),unit:'satuan²',c:'var(--warn)'},{label:'Garis Pelukis (s)',value:s.toFixed(6),unit:'satuan',c:'var(--good)'}]}},
+    {id:'limas',name:'Limas Segi 4',icon:'fa-mountain',svgFn:svg3d.limas,
+     inputs:[{id:'p',label:'Panjang alas (p)',ph:'mis. 8'},{id:'l',label:'Lebar alas (l)',ph:'mis. 8'},{id:'t',label:'Tinggi (t)',ph:'mis. 10'}],
+     formulas:['Volume = (1/3)×p×l×t','Luas Permukaan = pl + Σ sisi tegak'],
+     calc:v=>{const ts1=Math.sqrt((v.p/2)**2+v.t**2),ts2=Math.sqrt((v.l/2)**2+v.t**2);return[{label:'Volume',value:((1/3)*v.p*v.l*v.t).toFixed(6),unit:'satuan³',c:'var(--accent)'},{label:'Luas Permukaan',value:(v.p*v.l+v.p*ts1+v.l*ts2).toFixed(6),unit:'satuan²',c:'var(--warn)'}]}},
+    {id:'prisma',name:'Prisma Segitiga',icon:'fa-layer-group',svgFn:svg3d.prisma,
+     inputs:[{id:'a',label:'Alas segitiga (a)',ph:'mis. 6'},{id:'t',label:'Tinggi segitiga (t)',ph:'mis. 4'},{id:'tp',label:'Panjang prisma (p)',ph:'mis. 10'},{id:'s1',label:'Sisi 1',ph:'mis. 5'},{id:'s2',label:'Sisi 2',ph:'mis. 5'}],
+     formulas:['Volume = ½×a×t×panjang','Luas = 2×Lalas + keliling×panjang'],
+     calc:v=>{const la=.5*v.a*v.t,kel=v.a+v.s1+v.s2;return[{label:'Volume',value:(la*v.tp).toFixed(6),unit:'satuan³',c:'var(--accent)'},{label:'Luas Permukaan',value:(2*la+kel*v.tp).toFixed(6),unit:'satuan²',c:'var(--warn)'}]}},
+    {id:'setengahbola',name:'Setengah Bola',icon:'fa-circle-half-stroke',svgFn:svg3d.setengahbola,
+     inputs:[{id:'r',label:'Jari-jari (r)',ph:'mis. 7'}],
+     formulas:['Volume = (2/3)×π×r³','Luas Permukaan = 3×π×r²'],
+     calc:v=>[{label:'Volume',value:((2/3)*PI*v.r**3).toFixed(6),unit:'satuan³',c:'var(--accent)'},{label:'Luas Permukaan',value:(3*PI*v.r**2).toFixed(6),unit:'satuan²',c:'var(--warn)'}]},
+    {id:'torus',name:'Torus',icon:'fa-ring',svgFn:svg3d.torus,
+     inputs:[{id:'R',label:'Jari-jari mayor (R)',ph:'mis. 8'},{id:'r',label:'Jari-jari minor (r)',ph:'mis. 3'}],
+     formulas:['Volume = 2π² × R × r²','Luas Permukaan = 4π² × R × r'],
+     calc:v=>[{label:'Volume',value:(2*PI**2*v.R*v.r**2).toFixed(6),unit:'satuan³',c:'var(--accent)'},{label:'Luas Permukaan',value:(4*PI**2*v.R*v.r).toFixed(6),unit:'satuan²',c:'var(--warn)'}]},
+    {id:'elipsoid',name:'Elipsoid',icon:'fa-egg',svgFn:svg3d.elipsoid,
+     inputs:[{id:'a',label:'Semi-axis a',ph:'mis. 5'},{id:'b',label:'Semi-axis b',ph:'mis. 4'},{id:'c',label:'Semi-axis c',ph:'mis. 3'}],
+     formulas:['Volume = (4/3)×π×a×b×c','Luas ≈ Knud Thomsen formula'],
+     calc:v=>{const p=1.6075,lp=4*PI*Math.pow((Math.pow(v.a*v.b,p)+Math.pow(v.a*v.c,p)+Math.pow(v.b*v.c,p))/3,1/p);return[{label:'Volume',value:((4/3)*PI*v.a*v.b*v.c).toFixed(6),unit:'satuan³',c:'var(--accent)'},{label:'Luas Permukaan (approx)',value:lp.toFixed(6),unit:'satuan²',c:'var(--warn)'}]}},
+  ];
+
+  /* ─── LOGIC ─── */
+  var cur=null;
+  function esc(s){ return String(s).replace(/[&<>"]/g,function(ch){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch];}); }
+  function renderCards(list,cid,dim){
+    var $c=$('#'+cid).empty();
+    list.forEach(function(s){
+      $c.append('<div class="geo-scard" data-id="'+s.id+'" data-dim="'+dim+'"><div class="geo-si"><i class="fa-solid '+s.icon+'"></i></div><p class="geo-sn">'+esc(s.name)+'</p></div>');
+    });
+  }
+  function selectShape(id,dim){
+    var list=dim==='2d'?shapes2d:shapes3d;
+    cur=list.find(function(s){return s.id===id;}); if(!cur) return;
+    $('#geoShapes'+dim+' .geo-scard').removeClass('active');
+    $('#geoShapes'+dim+' .geo-scard[data-id="'+id+'"]').addClass('active');
+    $('#geoEmpty').hide();
+    $('#geoCalcArea').show().addClass('geo-fade-up');
+    $('#geoCalcIcon').attr('class','fa-solid '+cur.icon);
+    $('#geoCalcTitle').text(cur.name);
+    $('#geoCalcSub').text(dim==='2d'?'2 Dimensi':'3 Dimensi');
+    $('#geoSvgPreview').html(cur.svgFn());
+    var $f=$('#geoInputFields').empty();
+    cur.inputs.forEach(function(inp){
+      $f.append('<div class="geo-field"><label class="geo-f-label">'+esc(inp.label)+'</label><input type="number" id="geoInp_'+inp.id+'" class="geo-f-input" placeholder="'+esc(inp.ph)+'" min="0" step="any"/></div>');
+    });
+    var $fc=$('#geoFormula').empty();
+    cur.formulas.forEach(function(f){ $fc.append('<p class="geo-formula-line">'+esc(f)+'</p>'); });
+    $('#geoResults').html('<div class="geo-res-empty"><i class="fa-regular fa-circle-question"></i><p>Masukkan nilai &amp; tekan hitung</p></div>');
+    setTimeout(function(){ $('#geoInp_'+cur.inputs[0].id).trigger('focus'); },100);
+  }
+  function calculate(){
+    if(!cur) return;
+    var v={}, ok=true;
+    cur.inputs.forEach(function(inp){
+      var $el=$('#geoInp_'+inp.id);
+      var n=parseFloat($el.val());
+      if(isNaN(n)||n<=0){ $el.addClass('err'); ok=false; }
+      else { $el.removeClass('err'); v[inp.id]=n; }
+    });
+    if(!ok){ $('#geoResults').html('<div class="geo-res-error"><i class="fa-solid fa-triangle-exclamation"></i><p>Semua nilai harus angka positif!</p></div>'); return; }
+    var res=cur.calc(v);
+    var html='<div class="geo-fade-up">';
+    res.forEach(function(r){
+      var disp=fmt(r.value);
+      html+='<div class="geo-res-card" style="border-left:4px solid '+r.c+'"><p class="geo-res-lbl">'+esc(r.label)+'</p><p class="geo-res-val" style="color:'+r.c+'">'+disp+'</p><span class="geo-res-unit">'+esc(r.unit)+'</span></div>';
+    });
+    html+='</div>'; $('#geoResults').html(html);
+  }
+  function fmt(val){
+    var n=parseFloat(val);
+    if(n>=1e8) return n.toExponential(5);
+    var clean=parseFloat(n.toFixed(6));
+    if(Number.isInteger(clean)) return clean.toLocaleString('id-ID');
+    return clean.toLocaleString('id-ID',{minimumFractionDigits:2,maximumFractionDigits:6});
+  }
+  function switchDim(dim){
+    if(dim!=='2d'&&dim!=='3d') return;
+    $('#geoTab2d,#geoTab3d').removeClass('active');
+    $('#geoTab'+dim).addClass('active');
+    $('.geo-subpanel').removeClass('active');
+    $('#geoPanel'+dim).addClass('active');
+    cur=null; $('#geoCalcArea').hide().removeClass('geo-fade-up'); $('#geoEmpty').show();
+  }
+
+  $(function(){
+    if(!document.getElementById('panel-geometri')) return;
+    renderCards(shapes2d,'geoShapes2d','2d');
+    renderCards(shapes3d,'geoShapes3d','3d');
+    var $root=$('#panel-geometri');
+    $root.on('click','.geo-tab-btn',function(){ switchDim($(this).data('dim')); });
+    $root.on('click','.geo-scard',function(){ selectShape($(this).data('id'), $(this).data('dim')); });
+    $root.on('click','#geoCalcBtn', calculate);
+    $root.on('keydown','#geoInputFields input',function(e){ if(e.key==='Enter'){ e.preventDefault(); calculate(); } });
+  });
+})();
 </script>
 </body>
 </html>
