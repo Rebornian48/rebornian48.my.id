@@ -9,7 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/theme.css">
 <link rel="stylesheet" href="/assets/brand.css">
-<script>(function(){var s=localStorage.getItem('rebornian.theme');var d=matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',s||(d?'dark':'light'));})();</script>
+<script>(function(){const s=localStorage.getItem('rebornian.theme');const d=matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',s||(d?'dark':'light'));})();</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(1200px 500px at 90% -10%,var(--bg-2),transparent 60%),radial-gradient(900px 400px at -10% 110%,var(--bg-2),transparent 60%),var(--bg);color:var(--text);min-height:100vh;line-height:1.5;-webkit-font-smoothing:antialiased;transition:background-color .5s ease,color .5s ease}
@@ -75,33 +75,33 @@ input[type=color]{width:100%;height:40px;border:1px solid var(--border);border-r
 <script>
 (function(){
   'use strict';
-  var $=function(s){return document.querySelector(s)};
-  var img=new Image(),loaded=false;
-  function load(f){if(!f||!/^image\//.test(f.type))return;var url=URL.createObjectURL(f);img.onload=function(){loaded=true;$('#ph').style.display='none';$('#cv').style.display='block';draw()};img.src=url}
+  const $=function(s){return document.querySelector(s)};
+  let img=new Image(),loaded=false;
+  function load(f){if(!f||!/^image\//.test(f.type))return;const url=URL.createObjectURL(f);img.onload=function(){loaded=true;$('#ph').style.display='none';$('#cv').style.display='block';draw()};img.src=url}
   $('#drop').addEventListener('click',function(){$('#file').click()});
   $('#file').addEventListener('change',function(){load(this.files[0])});
   $('#drop').addEventListener('dragover',function(e){e.preventDefault();this.style.background='var(--accent-soft)'});
   $('#drop').addEventListener('dragleave',function(){this.style.background=''});
   $('#drop').addEventListener('drop',function(e){e.preventDefault();this.style.background='';load(e.dataTransfer.files[0])});
   function wrap(ctx,text,maxW){
-    var words=text.split(' '),lines=[],line='';
-    for(var i=0;i<words.length;i++){var test=line?line+' '+words[i]:words[i];if(ctx.measureText(test).width>maxW&&line){lines.push(line);line=words[i]}else line=test}
+    let words=text.split(' '),lines=[],line='';
+    for(let i=0;i<words.length;i++){const test=line?line+' '+words[i]:words[i];if(ctx.measureText(test).width>maxW&&line){lines.push(line);line=words[i]}else line=test}
     if(line)lines.push(line);return lines;
   }
   function draw(){
     if(!loaded)return;
-    var cv=$('#cv'),W=img.width,H=img.height;cv.width=W;cv.height=H;
-    var ctx=cv.getContext('2d');ctx.drawImage(img,0,0,W,H);
-    var fs=Math.round(H*(+$('#fs').value)/100);
+    const cv=$('#cv'),W=img.width,H=img.height;cv.width=W;cv.height=H;
+    const ctx=cv.getContext('2d');ctx.drawImage(img,0,0,W,H);
+    const fs=Math.round(H*(+$('#fs').value)/100);
     ctx.font='800 '+fs+'px "Plus Jakarta Sans", Impact, sans-serif';
     ctx.textAlign='center';ctx.lineJoin='round';
     ctx.fillStyle=$('#fc').value;ctx.strokeStyle=$('#sc').value;ctx.lineWidth=+$('#os').value;
-    var maxW=W*0.92;
+    const maxW=W*0.92;
     function put(text,pos){
       if(!text)return;text=text.toUpperCase();
-      var lines=wrap(ctx,text,maxW);var lh=fs*1.1;
+      const lines=wrap(ctx,text,maxW);const lh=fs*1.1;
       lines.forEach(function(l,i){
-        var y=pos==='top'?(fs+10+i*lh):(H-10-(lines.length-1-i)*lh);
+        const y=pos==='top'?(fs+10+i*lh):(H-10-(lines.length-1-i)*lh);
         if(+$('#os').value>0)ctx.strokeText(l,W/2,y);
         ctx.fillText(l,W/2,y);
       });
@@ -111,7 +111,7 @@ input[type=color]{width:100%;height:40px;border:1px solid var(--border);border-r
   ['top','bottom','fc','sc'].forEach(function(id){$('#'+id).addEventListener('input',draw)});
   $('#fs').addEventListener('input',function(){$('#fsv').textContent=this.value+'%';draw()});
   $('#os').addEventListener('input',function(){$('#osv').textContent=this.value;draw()});
-  $('#dl').addEventListener('click',function(){if(!loaded){alert('Unggah gambar dulu');return}var a=document.createElement('a');a.download='meme-rebornian48.png';a.href=$('#cv').toDataURL('image/png');a.click()});
+  $('#dl').addEventListener('click',function(){if(!loaded){alert('Unggah gambar dulu');return}const a=document.createElement('a');a.download='meme-rebornian48.png';a.href=$('#cv').toDataURL('image/png');a.click()});
 })();
 </script>
 </body>

@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="styles.css">
 <script>
   (function() {
-    var saved = localStorage.getItem('rebornian.theme');
+    const saved = localStorage.getItem('rebornian.theme');
     if (saved === 'dark' || saved === 'light') {
       document.documentElement.setAttribute('data-theme', saved);
     }
@@ -312,10 +312,10 @@
 <script>
   // theme toggle (aligned with waktukita)
   (function() {
-    var root = document.documentElement;
-    var btns = document.querySelectorAll('[data-theme-btn]');
+    const root = document.documentElement;
+    const btns = document.querySelectorAll('[data-theme-btn]');
     function currentTheme() {
-      var explicit = root.getAttribute('data-theme');
+      const explicit = root.getAttribute('data-theme');
       if (explicit) return explicit;
       return matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
     }

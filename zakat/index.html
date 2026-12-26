@@ -9,7 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/theme.css">
 <link rel="stylesheet" href="/assets/brand.css">
-<script>(function(){var s=localStorage.getItem('rebornian.theme');var d=matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',s||(d?'dark':'light'));})();</script>
+<script>(function(){const s=localStorage.getItem('rebornian.theme');const d=matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',s||(d?'dark':'light'));})();</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(1200px 500px at 90% -10%,var(--bg-2),transparent 60%),radial-gradient(900px 400px at -10% 110%,var(--bg-2),transparent 60%),var(--bg);color:var(--text);min-height:100vh;line-height:1.5;-webkit-font-smoothing:antialiased;transition:background-color .5s ease,color .5s ease}
@@ -105,45 +105,45 @@ input:focus{border-color:var(--accent)}
 <script>
 (function(){
   'use strict';
-  var $=function(s){return document.querySelector(s)};
-  var tabsDef=[['mal','Mal'],['income','Penghasilan'],['goldz','Emas/Perak'],['trade','Dagang'],['fitrah','Fitrah']];
-  var cur='mal';
-  var tb=$('#tabs');
+  const $=function(s){return document.querySelector(s)};
+  const tabsDef=[['mal','Mal'],['income','Penghasilan'],['goldz','Emas/Perak'],['trade','Dagang'],['fitrah','Fitrah']];
+  let cur='mal';
+  const tb=$('#tabs');
   tabsDef.forEach(function(t){
-    var b=document.createElement('button');b.className='tab';b.textContent=t[1];b.setAttribute('aria-selected',t[0]===cur?'true':'false');
+    const b=document.createElement('button');b.className='tab';b.textContent=t[1];b.setAttribute('aria-selected',t[0]===cur?'true':'false');
     b.addEventListener('click',function(){cur=t[0];document.querySelectorAll('.tab').forEach(function(x){x.setAttribute('aria-selected','false')});b.setAttribute('aria-selected','true');document.querySelectorAll('.panel').forEach(function(p){p.classList.remove('on')});$('#'+t[0]).classList.add('on');calc()});
     tb.appendChild(b);
   });
   function rp(n){return 'Rp '+Math.round(n).toLocaleString('id-ID')}
   function goldVal(){return parseFloat($('#gold').value)||0}
   function nisab(){return 85*goldVal()}
-  function sumGroup(g){var t=0;document.querySelectorAll('.z[data-g="'+g+'"]').forEach(function(i){var v=parseFloat(i.value)||0;t+=i.classList.contains('neg')?-v:v});return t}
+  function sumGroup(g){let t=0;document.querySelectorAll('.z[data-g="'+g+'"]').forEach(function(i){const v=parseFloat(i.value)||0;t+=i.classList.contains('neg')?-v:v});return t}
   function out(amount,base,wajib,extra){
-    var nis=nisab();
-    var html='';
+    const nis=nisab();
+    let html='';
     if(wajib){html+='<div class="amt">'+rp(amount)+'</div><div class="note"><span class="wajib">Wajib zakat ✓</span> — '+extra+'</div>';}
     else{html+='<div class="amt" style="color:var(--text)">'+rp(amount)+'</div><div class="note"><span class="belum">Belum wajib</span> — '+extra+'</div>';}
     $('#res').innerHTML=html;
   }
   function calc(){
-    var nis=nisab();
+    const nis=nisab();
     if(cur==='mal'){
-      var base=sumGroup('mal');var z=base>=nis?base*0.025:0;
+      const base=sumGroup('mal');const z=base>=nis?base*0.025:0;
       out(z,base,base>=nis,'Harta bersih '+rp(base)+' · nisab '+rp(nis));
     }else if(cur==='income'){
-      var m=(parseFloat($('#inc-month').value)||0)+(parseFloat($('#inc-extra').value)||0)-(parseFloat($('#inc-need').value)||0);
-      var yr=m*12;var wajib=yr>=nis;var z=wajib&&m>0?m*0.025:0;
+      const m=(parseFloat($('#inc-month').value)||0)+(parseFloat($('#inc-extra').value)||0)-(parseFloat($('#inc-need').value)||0);
+      const yr=m*12;const wajib=yr>=nis;const z=wajib&&m>0?m*0.025:0;
       out(z,m,wajib,'Zakat per bulan. Setahun '+rp(yr>0?yr:0)+' · nisab '+rp(nis));
     }else if(cur==='goldz'){
-      var gg=parseFloat($('#g-gold').value)||0,gs=parseFloat($('#g-silver').value)||0,sp=parseFloat($('#g-sprice').value)||0;
-      var wajib=gg>=85||gs>=595;var val=gg*goldVal()+gs*sp;var z=wajib?val*0.025:0;
+      const gg=parseFloat($('#g-gold').value)||0,gs=parseFloat($('#g-silver').value)||0,sp=parseFloat($('#g-sprice').value)||0;
+      const wajib=gg>=85||gs>=595;const val=gg*goldVal()+gs*sp;const z=wajib?val*0.025:0;
       out(z,val,wajib,'Nilai '+rp(val)+' · nisab emas 85g / perak 595g');
     }else if(cur==='trade'){
-      var base=sumGroup('trade');var z=base>=nis?base*0.025:0;
+      const base=sumGroup('trade');const z=base>=nis?base*0.025:0;
       out(z,base,base>=nis,'Aset usaha bersih '+rp(base)+' · nisab '+rp(nis));
     }else if(cur==='fitrah'){
-      var souls=Math.max(0,parseInt($('#f-souls').value)||0);var perKg=parseFloat($('#rice').value)||0;
-      var total=souls*2.5*perKg;
+      const souls=Math.max(0,parseInt($('#f-souls').value)||0);const perKg=parseFloat($('#rice').value)||0;
+      const total=souls*2.5*perKg;
       $('#res').innerHTML='<div class="amt">'+rp(total)+'</div><div class="note">'+souls+' jiwa × 2,5 kg beras × '+rp(perKg)+'/kg ≈ <b>'+(souls*2.5)+' kg</b> beras</div>';
     }
     $('#hint').textContent='Perhitungan mengikuti kadar 2,5% dan nisab 85 gram emas (BAZNAS). Angka bersifat estimasi — untuk kepastian, rujuk lembaga amil zakat resmi.';

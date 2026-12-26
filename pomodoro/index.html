@@ -9,7 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/theme.css">
 <link rel="stylesheet" href="/assets/brand.css">
-<script>(function(){var s=localStorage.getItem('rebornian.theme');var d=matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',s||(d?'dark':'light'));})();</script>
+<script>(function(){const s=localStorage.getItem('rebornian.theme');const d=matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',s||(d?'dark':'light'));})();</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(1200px 500px at 90% -10%,var(--bg-2),transparent 60%),radial-gradient(900px 400px at -10% 110%,var(--bg-2),transparent 60%),var(--bg);color:var(--text);min-height:100vh;line-height:1.5;-webkit-font-smoothing:antialiased;transition:background-color .5s ease,color .5s ease}
@@ -85,20 +85,20 @@ body{font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,s
 <script>
 (function(){
   'use strict';
-  var $=function(s){return document.querySelector(s)};
-  var CIRC=2*Math.PI*120;
-  var S=JSON.parse(localStorage.getItem('rebornian.pomo')||'null')||{focus:25,short:5,long:15,auto:false,sound:true};
+  const $=function(s){return document.querySelector(s)};
+  const CIRC=2*Math.PI*120;
+  let S=JSON.parse(localStorage.getItem('rebornian.pomo')||'null')||{focus:25,short:5,long:15,auto:false,sound:true};
   $('#s-focus').value=S.focus;$('#s-short').value=S.short;$('#s-long').value=S.long;$('#s-auto').checked=S.auto;$('#s-sound').checked=S.sound;
   function saveS(){S={focus:+$('#s-focus').value||25,short:+$('#s-short').value||5,long:+$('#s-long').value||15,auto:$('#s-auto').checked,sound:$('#s-sound').checked};localStorage.setItem('rebornian.pomo',JSON.stringify(S));if(!running){total=dur();remain=total;paint()}}
   ['s-focus','s-short','s-long','s-auto','s-sound'].forEach(function(id){$('#'+id).addEventListener('change',saveS)});
-  var mode='focus',running=false,timer=null,done=0,cycle=0;
-  var total=0,remain=0,endAt=0;
+  let mode='focus',running=false,timer=null,done=0,cycle=0;
+  let total=0,remain=0,endAt=0;
   function dur(){return (mode==='focus'?S.focus:mode==='short'?S.short:S.long)*60}
-  function mmss(s){var m=Math.floor(s/60),x=Math.round(s%60);if(x===60){m++;x=0}return String(m).padStart(2,'0')+':'+String(x).padStart(2,'0')}
+  function mmss(s){let m=Math.floor(s/60),x=Math.round(s%60);if(x===60){m++;x=0}return String(m).padStart(2,'0')+':'+String(x).padStart(2,'0')}
   function paint(){
     $('#time').textContent=mmss(remain);
     document.title=mmss(remain)+' · '+(mode==='focus'?'Fokus':'Istirahat');
-    var frac=total>0?remain/total:0;$('#arc').style.strokeDashoffset=CIRC*(1-frac);
+    const frac=total>0?remain/total:0;$('#arc').style.strokeDashoffset=CIRC*(1-frac);
     $('#meta').textContent=(mode==='focus'?'Sesi fokus':'Istirahat')+' · '+done+' fokus selesai hari ini';
   }
   function setMode(m){mode=m;document.querySelectorAll('.mode').forEach(function(x){x.setAttribute('aria-selected',x.dataset.mode===m?'true':'false')});stop();total=dur();remain=total;paint()}
@@ -107,15 +107,15 @@ body{font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,s
   function start(){if(running)return;running=true;endAt=Date.now()+remain*1000;timer=setInterval(tick,200);$('#start').textContent='Jeda'}
   function pause(){running=false;clearInterval(timer);$('#start').textContent='Mulai'}
   function stop(){pause();}
-  function beep(){if(!S.sound)return;try{var a=new(window.AudioContext||window.webkitAudioContext)();var o=a.createOscillator(),g=a.createGain();o.connect(g);g.connect(a.destination);o.type='sine';o.frequency.value=880;g.gain.setValueAtTime(0.001,a.currentTime);g.gain.exponentialRampToValueAtTime(0.3,a.currentTime+0.02);g.gain.exponentialRampToValueAtTime(0.001,a.currentTime+0.9);o.start();o.stop(a.currentTime+0.95)}catch(e){}}
+  function beep(){if(!S.sound)return;try{const a=new(window.AudioContext||window.webkitAudioContext)();const o=a.createOscillator(),g=a.createGain();o.connect(g);g.connect(a.destination);o.type='sine';o.frequency.value=880;g.gain.setValueAtTime(0.001,a.currentTime);g.gain.exponentialRampToValueAtTime(0.3,a.currentTime+0.02);g.gain.exponentialRampToValueAtTime(0.001,a.currentTime+0.9);o.start();o.stop(a.currentTime+0.95)}catch(e){}}
   function complete(){
     pause();beep();
-    if(mode==='focus'){done++;cycle++;var next=(cycle%4===0)?'long':'short';flashDone();setMode(next)}
+    if(mode==='focus'){done++;cycle++;const next=(cycle%4===0)?'long':'short';flashDone();setMode(next)}
     else{setMode('focus')}
     if(S.auto)setTimeout(start,600);
     if('Notification'in window&&Notification.permission==='granted'){new Notification('Pomodoro',{body:mode==='focus'?'Waktunya fokus!':'Waktunya istirahat.'})}
   }
-  function flashDone(){var t=$('#time');t.animate([{transform:'scale(1)'},{transform:'scale(1.12)'},{transform:'scale(1)'}],{duration:500})}
+  function flashDone(){const t=$('#time');t.animate([{transform:'scale(1)'},{transform:'scale(1.12)'},{transform:'scale(1)'}],{duration:500})}
   $('#start').addEventListener('click',function(){if('Notification'in window&&Notification.permission==='default')Notification.requestPermission();running?pause():start()});
   $('#reset').addEventListener('click',function(){stop();total=dur();remain=total;paint()});
   setMode('focus');

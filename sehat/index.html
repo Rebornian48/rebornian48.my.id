@@ -9,7 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/theme.css">
 <link rel="stylesheet" href="/assets/brand.css">
-<script>(function(){var s=localStorage.getItem('rebornian.theme');var d=matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',s||(d?'dark':'light'));})();</script>
+<script>(function(){const s=localStorage.getItem('rebornian.theme');const d=matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',s||(d?'dark':'light'));})();</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(1200px 500px at 90% -10%,var(--bg-2),transparent 60%),radial-gradient(900px 400px at -10% 110%,var(--bg-2),transparent 60%),var(--bg);color:var(--text);min-height:100vh;line-height:1.5;-webkit-font-smoothing:antialiased;transition:background-color .5s ease,color .5s ease}
@@ -111,26 +111,26 @@ input:focus,select:focus{border-color:var(--accent)}
 <script>
 (function(){
   'use strict';
-  var $=function(s){return document.querySelector(s)};
+  const $=function(s){return document.querySelector(s)};
   document.querySelectorAll('.tab').forEach(function(t){t.addEventListener('click',function(){document.querySelectorAll('.tab').forEach(function(x){x.setAttribute('aria-selected','false')});t.setAttribute('aria-selected','true');document.querySelectorAll('.panel').forEach(function(p){p.classList.remove('on')});$('#'+t.dataset.tab).classList.add('on')})});
   // BMI
   function bmi(){
-    var w=parseFloat($('#b-w').value),h=parseFloat($('#b-h').value)/100;
+    const w=parseFloat($('#b-w').value),h=parseFloat($('#b-h').value)/100;
     if(!w||!h){$('#b-res').innerHTML='';return}
-    var v=w/(h*h),cat,col;
+    let v=w/(h*h),cat,col;
     if(v<18.5){cat='Kurus';col='#5b9bd5'}else if(v<25){cat='Normal';col='var(--good)'}else if(v<30){cat='Berlebih';col='var(--warn)'}else{cat='Obesitas';col='var(--crit)'}
-    var ideal=(18.5*h*h).toFixed(1)+'–'+(24.9*h*h).toFixed(1);
+    const ideal=(18.5*h*h).toFixed(1)+'–'+(24.9*h*h).toFixed(1);
     $('#b-res').innerHTML='<div class="big">'+v.toFixed(1)+'</div><div class="cat" style="color:'+col+'">'+cat+'</div><div class="note">Berat ideal untuk tinggimu: '+ideal+' kg</div>';
   }
   ['b-w','b-h'].forEach(function(id){$('#'+id).addEventListener('input',bmi)});
   // KALORI
-  var sex='m';
+  let sex='m';
   $('#k-sex').querySelectorAll('button').forEach(function(b){b.addEventListener('click',function(){sex=b.dataset.v;$('#k-sex').querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed','false')});b.setAttribute('aria-pressed','true');kal()})});
   function kal(){
-    var w=parseFloat($('#k-w').value),h=parseFloat($('#k-h').value),a=parseFloat($('#k-age').value),act=parseFloat($('#k-act').value);
+    const w=parseFloat($('#k-w').value),h=parseFloat($('#k-h').value),a=parseFloat($('#k-age').value),act=parseFloat($('#k-act').value);
     if(!w||!h||!a){$('#k-res').innerHTML='';$('#k-goals').innerHTML='';return}
-    var bmr=10*w+6.25*h-5*a+(sex==='m'?5:-161);
-    var tdee=bmr*act;
+    const bmr=10*w+6.25*h-5*a+(sex==='m'?5:-161);
+    const tdee=bmr*act;
     $('#k-res').innerHTML='<div class="big">'+Math.round(tdee)+'</div><div class="cat">kkal / hari</div><div class="note">BMR (istirahat): '+Math.round(bmr)+' kkal</div>';
     $('#k-goals').innerHTML=
       '<div class="goal"><span>🔻 Turun berat (−0,5 kg/mgg)</span><b>'+Math.round(tdee-500)+' kkal</b></div>'+
@@ -140,9 +140,9 @@ input:focus,select:focus{border-color:var(--accent)}
   ['k-age','k-w','k-h','k-act'].forEach(function(id){$('#'+id).addEventListener('input',kal)});
   // AIR
   function air(){
-    var w=parseFloat($('#a-w').value),ex=parseFloat($('#a-ex').value)||0;
+    const w=parseFloat($('#a-w').value),ex=parseFloat($('#a-ex').value)||0;
     if(!w){$('#a-res').innerHTML='';$('#a-cups').innerHTML='';return}
-    var ml=w*33+Math.round(ex/30)*350;var cups=Math.round(ml/250);
+    const ml=w*33+Math.round(ex/30)*350;const cups=Math.round(ml/250);
     $('#a-res').innerHTML='<div class="big">'+(ml/1000).toFixed(1)+' L</div><div class="cat">per hari</div><div class="note">≈ '+cups+' gelas (250 ml)</div>';
     $('#a-cups').innerHTML=new Array(Math.min(cups,16)).fill('🥤').join('')+(cups>16?' +'+(cups-16):'');
   }

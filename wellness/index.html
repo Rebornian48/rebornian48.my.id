@@ -9,7 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/theme.css">
 <link rel="stylesheet" href="/assets/brand.css">
-<script>(function(){var s=localStorage.getItem('rebornian.theme');var d=matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',s||(d?'dark':'light'));})();</script>
+<script>(function(){const s=localStorage.getItem('rebornian.theme');const d=matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',s||(d?'dark':'light'));})();</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(1200px 500px at 90% -10%,var(--bg-2),transparent 60%),radial-gradient(900px 400px at -10% 110%,var(--bg-2),transparent 60%),var(--bg);color:var(--text);min-height:100vh;line-height:1.5;-webkit-font-smoothing:antialiased;transition:background-color .5s ease,color .5s ease}
@@ -57,7 +57,7 @@ iframe{width:100%;height:calc(100vh - 230px);min-height:520px;border:0;display:b
 (function(){
   'use strict';
   function ensure(tab){
-    var f=document.querySelector('#panel-'+tab+' iframe');
+    const f=document.querySelector('#panel-'+tab+' iframe');
     if(f && !f.src && f.dataset.src) f.src=f.dataset.src;
   }
   ensure('sehat');
@@ -66,7 +66,7 @@ iframe{width:100%;height:calc(100vh - 230px);min-height:520px;border:0;display:b
       document.querySelectorAll('.tab').forEach(function(x){x.setAttribute('aria-selected','false')});
       t.setAttribute('aria-selected','true');
       document.querySelectorAll('.panel').forEach(function(p){p.classList.remove('on')});
-      var tab=t.dataset.tab;
+      const tab=t.dataset.tab;
       document.getElementById('panel-'+tab).classList.add('on');
       ensure(tab);
     });

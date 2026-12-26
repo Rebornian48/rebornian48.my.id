@@ -65,9 +65,9 @@
     if (!document.body) return;
     if (embedded) { wireEmbeddedThemeSync(); return; }
     if (document.querySelector('.r48-bar')) return;
-    var body = document.body;
-    var cs = window.getComputedStyle(body);
-    var disp = cs.display;
+    const body = document.body;
+    const cs = window.getComputedStyle(body);
+    const disp = cs.display;
 
     // App-shell apps set display:flex/grid on <body> itself (e.g. devkit, calc,
     // codevault use a sidebar + main row). Dropping the full-width bar straight
@@ -75,9 +75,9 @@
     // Move the app into a wrapper that keeps its original layout, and stack the
     // bar above it in a fresh column.
     if (disp === 'flex' || disp === 'inline-flex' || disp === 'grid' || disp === 'inline-grid') {
-      var wrap = document.createElement('div');
+      const wrap = document.createElement('div');
       wrap.className = 'r48-appwrap';
-      var st = wrap.style;
+      const st = wrap.style;
       st.display = disp;
       st.flexDirection = cs.flexDirection;
       st.flexWrap = cs.flexWrap;

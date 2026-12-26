@@ -9,7 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/theme.css">
 <link rel="stylesheet" href="/assets/brand.css">
-<script>(function(){var s=localStorage.getItem('rebornian.theme');var d=matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',s||(d?'dark':'light'));})();</script>
+<script>(function(){const s=localStorage.getItem('rebornian.theme');const d=matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',s||(d?'dark':'light'));})();</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(1200px 500px at 90% -10%,var(--bg-2),transparent 60%),radial-gradient(900px 400px at -10% 110%,var(--bg-2),transparent 60%),var(--bg);color:var(--text);min-height:100vh;line-height:1.5;-webkit-font-smoothing:antialiased;transition:background-color .5s ease,color .5s ease}
@@ -143,7 +143,7 @@ video{width:100%;border-radius:12px;background:#000;max-height:320px;object-fit:
 <script>
 (function(){
   'use strict';
-  var $=function(s){return document.querySelector(s)};
+  const $=function(s){return document.querySelector(s)};
   // tabs
   document.querySelectorAll('.tab').forEach(function(t){
     t.addEventListener('click',function(){
@@ -154,45 +154,45 @@ video{width:100%;border-radius:12px;background:#000;max-height:320px;object-fit:
     });
   });
   // type switch
-  var fields={text:'#f-text',wifi:'#f-wifi',contact:'#f-contact',mail:'#f-mail',tel:'#f-tel'};
+  const fields={text:'#f-text',wifi:'#f-wifi',contact:'#f-contact',mail:'#f-mail',tel:'#f-tel'};
   $('#qtype').addEventListener('change',function(){
-    for(var k in fields){$(fields[k]).style.display='none'}
+    for(const k in fields){$(fields[k]).style.display='none'}
     $(fields[this.value]).style.display='';
   });
   function esc(s){return String(s||'').replace(/([\\;,:"])/g,'\\$1')}
   function buildPayload(){
-    var t=$('#qtype').value;
+    const t=$('#qtype').value;
     if(t==='text')return $('#qtext').value.trim();
-    if(t==='wifi'){var e=$('#w-enc').value;return 'WIFI:T:'+e+';S:'+esc($('#w-ssid').value)+';P:'+(e==='nopass'?'':esc($('#w-pass').value))+';;'}
+    if(t==='wifi'){const e=$('#w-enc').value;return 'WIFI:T:'+e+';S:'+esc($('#w-ssid').value)+';P:'+(e==='nopass'?'':esc($('#w-pass').value))+';;'}
     if(t==='contact'){return 'BEGIN:VCARD\nVERSION:3.0\nN:'+$('#c-name').value+'\nFN:'+$('#c-name').value+'\nTEL:'+$('#c-tel').value+'\nEMAIL:'+$('#c-mail').value+'\nORG:'+$('#c-org').value+'\nEND:VCARD'}
     if(t==='mail'){return 'mailto:'+$('#m-to').value+($('#m-sub').value?('?subject='+encodeURIComponent($('#m-sub').value)):'')}
     if(t==='tel'){return 'tel:'+$('#t-num').value}
     return '';
   }
-  var lastModel=null;
+  let lastModel=null;
   function draw(){
     $('#q-err').textContent='';
-    var data=buildPayload();
+    const data=buildPayload();
     if(!data){$('#q-err').textContent='Isi dulu kontennya.';$('#q-out').style.display='none';return}
     if(typeof qrcode==='undefined'){$('#q-err').textContent='Library QR gagal dimuat. Cek koneksi lalu refresh.';return}
-    var qr=qrcode(0,$('#q-ec').value);
+    const qr=qrcode(0,$('#q-ec').value);
     try{qr.addData(data);qr.make();}catch(e){$('#q-err').textContent='Teks terlalu panjang untuk QR.';$('#q-out').style.display='none';return}
     lastModel=qr;
-    var n=qr.getModuleCount(),cell=8,quiet=4,size=(n+quiet*2)*cell;
-    var cv=$('#q-canvas');cv.width=size;cv.height=size;
-    var ctx=cv.getContext('2d');
+    const n=qr.getModuleCount(),cell=8,quiet=4,size=(n+quiet*2)*cell;
+    const cv=$('#q-canvas');cv.width=size;cv.height=size;
+    const ctx=cv.getContext('2d');
     ctx.fillStyle='#ffffff';ctx.fillRect(0,0,size,size);
     ctx.fillStyle=$('#q-fg').value;
-    for(var r=0;r<n;r++)for(var c=0;c<n;c++)if(qr.isDark(r,c))ctx.fillRect((c+quiet)*cell,(r+quiet)*cell,cell,cell);
+    for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(qr.isDark(r,c))ctx.fillRect((c+quiet)*cell,(r+quiet)*cell,cell,cell);
     $('#q-out').style.display='flex';
   }
   $('#q-make').addEventListener('click',draw);
-  $('#q-png').addEventListener('click',function(){var a=document.createElement('a');a.download='qr-rebornian48.png';a.href=$('#q-canvas').toDataURL('image/png');a.click()});
+  $('#q-png').addEventListener('click',function(){const a=document.createElement('a');a.download='qr-rebornian48.png';a.href=$('#q-canvas').toDataURL('image/png');a.click()});
   $('#q-svg').addEventListener('click',function(){
-    if(!lastModel)return;var n=lastModel.getModuleCount(),q=4,s=n+q*2,fg=$('#q-fg').value;
-    var p='';for(var r=0;r<n;r++)for(var c=0;c<n;c++)if(lastModel.isDark(r,c))p+='M'+(c+q)+' '+(r+q)+'h1v1h-1z';
-    var svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+s+' '+s+'" shape-rendering="crispEdges"><rect width="'+s+'" height="'+s+'" fill="#fff"/><path fill="'+fg+'" d="'+p+'"/></svg>';
-    var a=document.createElement('a');a.download='qr-rebornian48.svg';a.href='data:image/svg+xml,'+encodeURIComponent(svg);a.click();
+    if(!lastModel)return;const n=lastModel.getModuleCount(),q=4,s=n+q*2,fg=$('#q-fg').value;
+    let p='';for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(lastModel.isDark(r,c))p+='M'+(c+q)+' '+(r+q)+'h1v1h-1z';
+    const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+s+' '+s+'" shape-rendering="crispEdges"><rect width="'+s+'" height="'+s+'" fill="#fff"/><path fill="'+fg+'" d="'+p+'"/></svg>';
+    const a=document.createElement('a');a.download='qr-rebornian48.svg';a.href='data:image/svg+xml,'+encodeURIComponent(svg);a.click();
   });
   $('#q-copy').addEventListener('click',function(){
     $('#q-canvas').toBlob(function(b){
@@ -204,22 +204,22 @@ video{width:100%;border-radius:12px;background:#000;max-height:320px;object-fit:
 
   // READER
   function decodeImageData(img){
-    var cv=document.createElement('canvas'),m=Math.min(1000,Math.max(img.width,img.height)),sc=m/Math.max(img.width,img.height);
+    const cv=document.createElement('canvas'),m=Math.min(1000,Math.max(img.width,img.height)),sc=m/Math.max(img.width,img.height);
     cv.width=img.width*sc;cv.height=img.height*sc;
-    var ctx=cv.getContext('2d');ctx.drawImage(img,0,0,cv.width,cv.height);
-    var id=ctx.getImageData(0,0,cv.width,cv.height);
+    const ctx=cv.getContext('2d');ctx.drawImage(img,0,0,cv.width,cv.height);
+    const id=ctx.getImageData(0,0,cv.width,cv.height);
     return (typeof jsQR!=='undefined')?jsQR(id.data,id.width,id.height):null;
   }
   function showResult(code){
-    var el=$('#r-result');
+    const el=$('#r-result');
     if(!code){el.innerHTML='<div class="result" style="color:var(--crit)">Tidak ada QR terdeteksi di gambar.</div>';return}
-    var v=code.data,link='';
+    let v=code.data,link='';
     if(/^https?:\/\//i.test(v))link='<div style="margin-top:8px"><a href="'+v.replace(/"/g,'')+'" target="_blank" rel="noopener">Buka link ↗</a></div>';
     el.innerHTML='<div class="result">'+v.replace(/</g,'&lt;')+link+'</div><button class="btn" id="r-copy" style="margin-top:10px">Salin teks</button>';
     $('#r-copy').addEventListener('click',function(){navigator.clipboard.writeText(v);this.textContent='Tersalin ✓'});
   }
   function handleFile(f){
-    if(!f)return;var img=new Image();img.onload=function(){showResult(decodeImageData(img))};img.src=URL.createObjectURL(f);
+    if(!f)return;const img=new Image();img.onload=function(){showResult(decodeImageData(img))};img.src=URL.createObjectURL(f);
   }
   $('#r-drop').addEventListener('click',function(){$('#r-file').click()});
   $('#r-file').addEventListener('change',function(){handleFile(this.files[0])});
@@ -227,15 +227,15 @@ video{width:100%;border-radius:12px;background:#000;max-height:320px;object-fit:
   $('#r-drop').addEventListener('dragleave',function(){this.style.background=''});
   $('#r-drop').addEventListener('drop',function(e){e.preventDefault();this.style.background='';handleFile(e.dataTransfer.files[0])});
   // camera
-  var stream=null,raf=null;
+  let stream=null,raf=null;
   $('#r-cam').addEventListener('click',function(){
     if(!navigator.mediaDevices){$('#r-result').innerHTML='<div class="result" style="color:var(--crit)">Kamera tidak tersedia di browser ini.</div>';return}
     navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}}).then(function(s){
-      stream=s;var v=$('#r-video');v.srcObject=s;v.style.display='block';v.play();
+      stream=s;const v=$('#r-video');v.srcObject=s;v.style.display='block';v.play();
       $('#r-cam').style.display='none';$('#r-stop').style.display='';
-      var cv=document.createElement('canvas');
+      const cv=document.createElement('canvas');
       (function tick(){
-        if(v.readyState===v.HAVE_ENOUGH_DATA){cv.width=v.videoWidth;cv.height=v.videoHeight;var ctx=cv.getContext('2d');ctx.drawImage(v,0,0,cv.width,cv.height);var id=ctx.getImageData(0,0,cv.width,cv.height);var code=(typeof jsQR!=='undefined')?jsQR(id.data,id.width,id.height):null;if(code){showResult(code);stopCam();return}}
+        if(v.readyState===v.HAVE_ENOUGH_DATA){cv.width=v.videoWidth;cv.height=v.videoHeight;const ctx=cv.getContext('2d');ctx.drawImage(v,0,0,cv.width,cv.height);const id=ctx.getImageData(0,0,cv.width,cv.height);const code=(typeof jsQR!=='undefined')?jsQR(id.data,id.width,id.height):null;if(code){showResult(code);stopCam();return}}
         raf=requestAnimationFrame(tick);
       })();
     }).catch(function(){$('#r-result').innerHTML='<div class="result" style="color:var(--crit)">Izin kamera ditolak.</div>'});
