@@ -23,16 +23,18 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" integrity="sha384-3zSEDfvllQohrq0PHL1fOXJuC/jSOO34H46t6UQfobFOmxE5BpjjaIJY5F2/bMnU" crossorigin="anonymous"></script>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cinzel:wght@400;600;900&family=DM+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,700;0,900;1,400&family=Orbitron:wght@400;700;900&family=Syne:wght@400;600;700;800&family=Space+Mono:wght@400;700&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,400&family=EB+Garamond:ital,wght@0,400;1,400&display=swap" rel="stylesheet"/>
 <style>
-:root {
+/* randomizer is a neon-on-dark design; assert its palette even when the
+   shared theme toggle injects light tokens (higher specificity than :root) */
+:root, :root[data-theme] {
   --bg: #07080f;
   --surface: #0d0f1c;
   --surface2: #131627;
   --border: rgba(255,255,255,0.07);
   --accent: #c9a84c;
   --accent2: #00f5ff;
-  --accent3: #ff2d78;
+  --accent3: #ff4d8e;
   --text: #e8e8f0;
-  --muted: #5a5a7a;
+  --muted: #8484a8;
   --sidebar-w: 220px;
 }
 *{box-sizing:border-box;margin:0;padding:0;}

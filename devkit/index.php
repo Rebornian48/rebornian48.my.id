@@ -23,7 +23,9 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H" crossorigin="anonymous"/>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH" crossorigin="anonymous"></script>
 <style>
-:root {
+/* devkit is a dark-only design; assert its palette even when the shared
+   theme toggle injects light tokens (higher specificity than :root) */
+:root, :root[data-theme] {
   --bg: #070710;
   --sidebar: #0d0d1f;
   --card: #12122a;
@@ -31,7 +33,7 @@
   --border: rgba(255,255,255,0.07);
   --border2: rgba(255,255,255,0.12);
   --text: #e8e8f8;
-  --muted: #6b6b9a;
+  --muted: #8686b5;
   --accent: #4f8dff;
   --accent2: #a78bfa;
   --pink: #ff3d8e;
