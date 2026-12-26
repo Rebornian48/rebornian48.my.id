@@ -4,21 +4,21 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Wellness — rebornian48</title>
-<meta name="description" content="Wellness — satu shell untuk BMI &amp; kalori, habit tracker, dan timer Pomodoro. Jaga kesehatan dan fokus harianmu.">
+<meta name="description" content="Wellness — satu halaman untuk BMI &amp; kalori, habit tracker, dan timer Pomodoro. Jaga kesehatan dan fokus harianmu.">
 <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="rebornian48">
 <meta property="og:title" content="Wellness — rebornian48">
-<meta property="og:description" content="Wellness — satu shell untuk BMI &amp; kalori, habit tracker, dan timer Pomodoro. Jaga kesehatan dan fokus harianmu.">
+<meta property="og:description" content="Wellness — satu halaman untuk BMI &amp; kalori, habit tracker, dan timer Pomodoro. Jaga kesehatan dan fokus harianmu.">
 <meta property="og:url" content="https://rebornian48.my.id/wellness/">
 <meta property="og:image" content="https://rebornian48.my.id/assets/og-default.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Wellness — rebornian48">
-<meta name="twitter:description" content="Wellness — satu shell untuk BMI &amp; kalori, habit tracker, dan timer Pomodoro. Jaga kesehatan dan fokus harianmu.">
+<meta name="twitter:description" content="Wellness — satu halaman untuk BMI &amp; kalori, habit tracker, dan timer Pomodoro. Jaga kesehatan dan fokus harianmu.">
 <meta name="twitter:image" content="https://rebornian48.my.id/assets/og-default.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/theme.css">
 <link rel="stylesheet" href="/assets/brand.css">
 <script>(function(){var s=localStorage.getItem('rebornian.theme');var d=matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',s||(d?'dark':'light'));})();</script>
@@ -31,16 +31,108 @@ body{font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,s
 .app-head h1{margin:14px 0 6px;font-size:clamp(26px,5vw,40px);line-height:1.08;letter-spacing:-.03em;font-weight:800}
 .app-head h1 .accent{color:var(--accent)}
 .app-head p{color:var(--text-soft);max-width:54ch;margin:0 auto;font-size:14.5px}
-.tabs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:14px}
-.tab{cursor:pointer;font:inherit;font-weight:700;font-size:13px;padding:9px 16px;border:1px solid var(--border-strong);border-radius:999px;background:var(--surface);color:var(--text);box-shadow:2px 2px 0 var(--border-strong);transition:transform .1s,box-shadow .1s;display:inline-flex;align-items:center;gap:7px}
-@media (hover:hover) and (pointer:fine){.tab:hover{transform:translate(-1px,-1px);box-shadow:3px 3px 0 var(--border-strong)}}
-.tab:active{transform:translate(-1px,-1px);box-shadow:3px 3px 0 var(--border-strong)}
-.tab[aria-selected="true"]{background:var(--accent);color:var(--accent-ink)}
-.tab .ic{font-size:15px}
+.wtabs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:14px}
+.wtab{cursor:pointer;font:inherit;font-weight:700;font-size:13px;padding:9px 16px;border:1px solid var(--border-strong);border-radius:999px;background:var(--surface);color:var(--text);box-shadow:2px 2px 0 var(--border-strong);transition:transform .1s,box-shadow .1s;display:inline-flex;align-items:center;gap:7px}
+@media (hover:hover) and (pointer:fine){.wtab:hover{transform:translate(-1px,-1px);box-shadow:3px 3px 0 var(--border-strong)}}
+.wtab:active{transform:translate(-1px,-1px);box-shadow:3px 3px 0 var(--border-strong)}
+.wtab[aria-selected="true"]{background:var(--accent);color:var(--accent-ink)}
+.wtab .ic{font-size:15px}
 .frame-card{background:var(--surface);border:1px solid var(--border-strong);border-radius:20px;box-shadow:var(--pop);overflow:hidden}
-.panel{display:none}.panel.on{display:block}
-iframe{width:100%;height:calc(100vh - 230px);height:calc(100dvh - 230px);min-height:520px;border:0;display:block;background:transparent}
-.hint{text-align:center;font-size:12px;color:var(--muted);margin-top:12px}
+.wpane{display:none}.wpane.on{display:block}
+/* tool roots inherit page bg; their own .wrap provides padding */
+.miniroot{width:100%}
+.miniroot .wrap{padding-top:18px;padding-bottom:28px}
+.endnote{text-align:center;font-size:12px;color:var(--muted);margin-top:12px}
+/* === sehat === */
+#tool-sehat .wrap{max-width:720px;margin:0 auto;padding:24px clamp(14px,3vw,28px) 56px}
+#tool-sehat .app-head{text-align:center;margin:10px 0 20px}
+#tool-sehat .app-head .pill{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border:1px solid var(--border-strong);background:var(--surface);border-radius:999px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;box-shadow:3px 3px 0 var(--border-strong)}
+#tool-sehat .app-head h1{margin:16px 0 8px;font-size:clamp(28px,5vw,44px);line-height:1.08;letter-spacing:-.03em;font-weight:800}
+#tool-sehat .app-head h1 .accent{color:var(--accent)}
+#tool-sehat .app-head p{color:var(--text-soft);max-width:48ch;margin:0 auto;font-size:15px}
+#tool-sehat .tabs{display:flex;gap:8px;justify-content:center;margin-bottom:20px}
+#tool-sehat .tab{cursor:pointer;font:inherit;font-weight:700;font-size:13px;padding:9px 18px;border:1px solid var(--border-strong);border-radius:999px;background:var(--surface);color:var(--text);box-shadow:2px 2px 0 var(--border-strong)}
+#tool-sehat .tab[aria-selected="true"]{background:var(--accent);color:var(--accent-ink)}
+#tool-sehat .card{background:var(--surface);border:1px solid var(--border-strong);border-radius:20px;padding:22px;box-shadow:var(--pop)}
+#tool-sehat .panel{display:none}
+#tool-sehat .panel.on{display:block}
+#tool-sehat label{display:block;font-size:13px;font-weight:700;margin-bottom:6px;color:var(--text-soft)}
+#tool-sehat input, #tool-sehat select{width:100%;font:inherit;padding:11px 13px;border:1px solid var(--border);border-radius:12px;background:var(--surface-2);color:var(--text);outline:none}
+#tool-sehat input:focus, #tool-sehat select:focus{border-color:var(--accent)}
+#tool-sehat .grid{display:grid;gap:14px}
+@media(min-width:520px){#tool-sehat .grid2{grid-template-columns:1fr 1fr}}
+#tool-sehat .seg{display:flex;gap:0;border:1px solid var(--border-strong);border-radius:12px;overflow:hidden}
+#tool-sehat .seg button{flex:1;appearance:none;cursor:pointer;font:inherit;font-weight:700;padding:11px;border:0;background:var(--surface-2);color:var(--text)}
+#tool-sehat .seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+#tool-sehat .result{margin-top:20px;padding:20px;border-radius:16px;border:1px solid var(--border-strong);background:var(--accent-soft);text-align:center}
+#tool-sehat .result .big{font-family:"JetBrains Mono",monospace;font-size:clamp(30px,7vw,46px);font-weight:700;color:var(--accent);line-height:1.1}
+#tool-sehat .result .cat{font-weight:800;font-size:19px;margin-top:6px}
+#tool-sehat .result .note{font-size:13px;color:var(--text-soft);margin-top:6px}
+#tool-sehat .scale{display:flex;height:12px;border-radius:999px;overflow:hidden;margin:16px 0 6px;border:1px solid var(--border-strong)}
+#tool-sehat .scale i{display:block}
+#tool-sehat .scale-l{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);font-family:"JetBrains Mono",monospace}
+#tool-sehat .goals{display:grid;gap:10px;margin-top:16px}
+#tool-sehat .goal{display:flex;justify-content:space-between;padding:12px 14px;border:1px solid var(--border);border-radius:12px;background:var(--surface-2)}
+#tool-sehat .goal b{font-family:"JetBrains Mono",monospace;color:var(--accent)}
+#tool-sehat .cups{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:16px;font-size:26px}
+#tool-sehat .hint{font-size:12px;color:var(--muted);margin-top:14px;text-align:center}
+/* === habit === */
+#tool-habit .wrap{max-width:780px;margin:0 auto;padding:24px clamp(14px,3vw,28px) 56px}
+#tool-habit .app-head{text-align:center;margin:10px 0 20px}
+#tool-habit .app-head .pill{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border:1px solid var(--border-strong);background:var(--surface);border-radius:999px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;box-shadow:3px 3px 0 var(--border-strong)}
+#tool-habit .app-head h1{margin:16px 0 8px;font-size:clamp(28px,5vw,44px);line-height:1.08;letter-spacing:-.03em;font-weight:800}
+#tool-habit .app-head h1 .accent{color:var(--accent)}
+#tool-habit .app-head p{color:var(--text-soft);max-width:48ch;margin:0 auto;font-size:15px}
+#tool-habit .add{display:flex;gap:10px;margin-bottom:20px}
+#tool-habit .add input{flex:1;font:inherit;padding:12px 14px;border:1px solid var(--border-strong);border-radius:12px;background:var(--surface);color:var(--text);outline:none}
+#tool-habit .add input:focus{border-color:var(--accent)}
+#tool-habit .btn{appearance:none;cursor:pointer;font:inherit;font-weight:800;padding:12px 20px;border:1px solid var(--border-strong);border-radius:12px;background:var(--accent);color:var(--accent-ink);box-shadow:3px 3px 0 var(--border-strong);transition:transform .1s,box-shadow .1s}
+@media (hover:hover) and (pointer:fine){#tool-habit .btn:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--border-strong)}}
+#tool-habit .btn:active{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--border-strong)}
+#tool-habit .hcard{background:var(--surface);border:1px solid var(--border-strong);border-radius:16px;padding:16px 18px;box-shadow:3px 3px 0 var(--border-strong);margin-bottom:14px}
+#tool-habit .hhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+#tool-habit .hname{font-weight:800;font-size:17px;min-width:0;overflow-wrap:anywhere;word-break:break-word}
+#tool-habit .streak{font-family:"JetBrains Mono",monospace;font-size:13px;font-weight:700;color:var(--accent)}
+#tool-habit .del{appearance:none;cursor:pointer;background:transparent;border:0;color:var(--muted);font-size:18px;line-height:1}
+@media (hover:hover) and (pointer:fine){#tool-habit .del:hover{color:var(--crit)}}
+#tool-habit .days{display:flex;gap:7px;flex-wrap:wrap}
+#tool-habit .day{display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer}
+#tool-habit .day .dot{width:38px;height:38px;border-radius:12px;border:1px solid var(--border-strong);background:var(--surface-2);display:grid;place-items:center;font-size:16px;transition:transform .1s}
+@media (hover:hover) and (pointer:fine){#tool-habit .day .dot:hover{transform:scale(1.08)}}
+#tool-habit .day .dot:active{transform:scale(1.08)}
+#tool-habit .day.done .dot{background:var(--accent);color:var(--accent-ink)}
+#tool-habit .day.today .dot{box-shadow:0 0 0 3px var(--accent-soft)}
+#tool-habit .day small{font-size:10px;color:var(--muted);font-weight:700}
+#tool-habit .empty{text-align:center;color:var(--muted);padding:40px 0}
+#tool-habit .foot{display:flex;justify-content:space-between;margin-top:18px;font-size:13px}
+#tool-habit .foot button{appearance:none;cursor:pointer;background:transparent;border:0;color:var(--accent);font-weight:700;font:inherit}
+#tool-habit .rate{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--muted);margin-top:8px}
+/* === pomodoro === */
+#tool-pomodoro .wrap{max-width:560px;margin:0 auto;padding:24px clamp(14px,3vw,28px) 56px}
+#tool-pomodoro .app-head{text-align:center;margin:10px 0 18px}
+#tool-pomodoro .app-head .pill{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border:1px solid var(--border-strong);background:var(--surface);border-radius:999px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;box-shadow:3px 3px 0 var(--border-strong)}
+#tool-pomodoro .app-head h1{margin:14px 0 6px;font-size:clamp(28px,5vw,42px);line-height:1.08;letter-spacing:-.03em;font-weight:800}
+#tool-pomodoro .app-head h1 .accent{color:var(--accent)}
+#tool-pomodoro .modes{display:flex;gap:8px;justify-content:center;margin-bottom:20px}
+#tool-pomodoro .mode{cursor:pointer;font:inherit;font-weight:700;font-size:13px;padding:9px 16px;border:1px solid var(--border-strong);border-radius:999px;background:var(--surface);color:var(--text);box-shadow:2px 2px 0 var(--border-strong)}
+#tool-pomodoro .mode[aria-selected="true"]{background:var(--accent);color:var(--accent-ink)}
+#tool-pomodoro .timer{background:var(--surface);border:1px solid var(--border-strong);border-radius:24px;padding:30px 24px;box-shadow:var(--pop);text-align:center}
+#tool-pomodoro .ring{position:relative;width:260px;height:260px;margin:0 auto 20px}
+#tool-pomodoro .ring svg{transform:rotate(-90deg)}
+#tool-pomodoro .ring .time{position:absolute;inset:0;display:grid;place-items:center;font-family:"JetBrains Mono",monospace;font-size:54px;font-weight:700;letter-spacing:-.02em}
+#tool-pomodoro .ctrls{display:flex;gap:10px;justify-content:center}
+#tool-pomodoro .btn{appearance:none;cursor:pointer;font:inherit;font-weight:800;font-size:15px;padding:14px 28px;border:1px solid var(--border-strong);border-radius:14px;background:var(--surface);color:var(--text);box-shadow:3px 3px 0 var(--border-strong);transition:transform .1s,box-shadow .1s}
+@media (hover:hover) and (pointer:fine){#tool-pomodoro .btn:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--border-strong)}}
+#tool-pomodoro .btn:active{transform:translate(1px,1px);box-shadow:1px 1px 0 var(--border-strong)}
+#tool-pomodoro .btn.primary{background:var(--accent);color:var(--accent-ink)}
+#tool-pomodoro .meta{margin-top:18px;color:var(--muted);font-size:13px;font-weight:600}
+#tool-pomodoro .settings{margin-top:18px;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:18px}
+#tool-pomodoro .settings summary{cursor:pointer;font-weight:700;font-size:14px}
+#tool-pomodoro .setgrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:14px}
+#tool-pomodoro .setgrid label{font-size:12px;font-weight:700;color:var(--text-soft);display:block;margin-bottom:5px}
+#tool-pomodoro .setgrid input{width:100%;font:inherit;font-family:"JetBrains Mono",monospace;padding:10px;border:1px solid var(--border);border-radius:10px;background:var(--surface-2);color:var(--text);text-align:center}
+#tool-pomodoro .chk{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:13px;font-weight:600}
+#tool-pomodoro .chk input{width:18px;height:18px;accent-color:var(--accent)}
 </style>
 <script type="application/ld+json">
 {
@@ -52,21 +144,10 @@ iframe{width:100%;height:calc(100vh - 230px);height:calc(100dvh - 230px);min-hei
   "operatingSystem": "Any",
   "browserRequirements": "Requires JavaScript",
   "inLanguage": "id-ID",
-  "isPartOf": {
-    "@type": "WebSite",
-    "@id": "https://rebornian48.my.id/#website"
-  },
-  "offers": {
-    "@type": "Offer",
-    "price": "0",
-    "priceCurrency": "IDR"
-  },
-  "publisher": {
-    "@type": "Organization",
-    "name": "rebornian48",
-    "url": "https://rebornian48.my.id/"
-  },
-  "description": "Wellness — satu shell untuk BMI & kalori, habit tracker, dan timer Pomodoro. Jaga kesehatan dan fokus harianmu."
+  "isPartOf": { "@type": "WebSite", "@id": "https://rebornian48.my.id/#website" },
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "IDR" },
+  "publisher": { "@type": "Organization", "name": "rebornian48", "url": "https://rebornian48.my.id/" },
+  "description": "Wellness — satu halaman untuk BMI & kalori, habit tracker, dan timer Pomodoro. Jaga kesehatan dan fokus harianmu."
 }
 </script>
 </head>
@@ -78,39 +159,290 @@ iframe{width:100%;height:calc(100vh - 230px);height:calc(100dvh - 230px);min-hei
     <p>Jaga diri dalam satu tempat: hitung BMI &amp; kebutuhan kalori/air, lacak kebiasaan harian, dan fokus kerja dengan timer Pomodoro.</p>
   </div>
 
-  <div class="tabs" role="tablist">
-    <button class="tab" aria-selected="true"  data-tab="sehat"><span class="ic">🩺</span> Sehat</button>
-    <button class="tab" aria-selected="false" data-tab="habit"><span class="ic">✅</span> Habit</button>
-    <button class="tab" aria-selected="false" data-tab="pomodoro"><span class="ic">🍅</span> Pomodoro</button>
+  <div class="wtabs" role="tablist">
+    <button class="wtab" aria-selected="true"  data-tab="sehat"><span class="ic">🩺</span> Sehat</button>
+    <button class="wtab" aria-selected="false" data-tab="habit"><span class="ic">✅</span> Habit</button>
+    <button class="wtab" aria-selected="false" data-tab="pomodoro"><span class="ic">🍅</span> Pomodoro</button>
   </div>
 
   <div class="frame-card">
-    <div class="panel on" id="panel-sehat"><iframe title="Sehat — BMI, kalori, air" data-src="/sehat/"></iframe></div>
-    <div class="panel" id="panel-habit"><iframe title="Habit Tracker" data-src="/habit/"></iframe></div>
-    <div class="panel" id="panel-pomodoro"><iframe title="Pomodoro Timer" data-src="/pomodoro/"></iframe></div>
+    <section class="wpane on" id="tp-sehat" role="tabpanel">
+      <div class="miniroot" id="tool-sehat">
+<div class="wrap">
+  <div class="app-head">
+    <span class="pill">Kesehatan · Harian</span>
+    <h1>Kalkulator <span class="accent">Sehat</span></h1>
+    <p>Hitung BMI, kebutuhan kalori harian, dan target minum air dari data tubuhmu.</p>
   </div>
-  <p class="hint">Tiap alat tetap bisa dibuka langsung: /sehat/ · /habit/ · /pomodoro/</p>
+
+  <div class="tabs">
+    <button class="tab" aria-selected="true" data-tab="bmi">BMI</button>
+    <button class="tab" aria-selected="false" data-tab="kalori">Kalori</button>
+    <button class="tab" aria-selected="false" data-tab="air">Air</button>
+  </div>
+
+  <!-- BMI -->
+  <div class="card panel on" id="bmi">
+    <div class="grid grid2">
+      <div><label>Berat badan (kg)</label><input type="number" id="b-w" value="65" step="any"></div>
+      <div><label>Tinggi badan (cm)</label><input type="number" id="b-h" value="170" step="any"></div>
+    </div>
+    <div class="result" id="b-res"></div>
+    <div class="scale">
+      <i style="flex:18.5;background:#5b9bd5"></i><i style="flex:6.5;background:var(--good)"></i><i style="flex:5;background:var(--warn)"></i><i style="flex:10;background:var(--crit)"></i>
+    </div>
+    <div class="scale-l"><span>Kurus</span><span>18.5</span><span>25</span><span>30</span><span>Obesitas</span></div>
+  </div>
+
+  <!-- KALORI -->
+  <div class="card panel" id="kalori">
+    <div class="grid grid2">
+      <div><label>Jenis kelamin</label>
+        <div class="seg" id="k-sex"><button data-v="m" aria-pressed="true">Pria</button><button data-v="f" aria-pressed="false">Wanita</button></div>
+      </div>
+      <div><label>Usia (tahun)</label><input type="number" id="k-age" value="25"></div>
+      <div><label>Berat (kg)</label><input type="number" id="k-w" value="65" step="any"></div>
+      <div><label>Tinggi (cm)</label><input type="number" id="k-h" value="170" step="any"></div>
+    </div>
+    <label style="margin-top:14px">Tingkat aktivitas</label>
+    <select id="k-act">
+      <option value="1.2">Jarang gerak (kerja duduk)</option>
+      <option value="1.375">Ringan (olahraga 1–3×/minggu)</option>
+      <option value="1.55" selected>Sedang (3–5×/minggu)</option>
+      <option value="1.725">Berat (6–7×/minggu)</option>
+      <option value="1.9">Sangat berat (fisik/atlet)</option>
+    </select>
+    <div class="result" id="k-res"></div>
+    <div class="goals" id="k-goals"></div>
+    <p class="hint">Rumus Mifflin-St Jeor. TDEE = kalori rumatan per hari.</p>
+  </div>
+
+  <!-- AIR -->
+  <div class="card panel" id="air">
+    <div class="grid grid2">
+      <div><label>Berat badan (kg)</label><input type="number" id="a-w" value="65" step="any"></div>
+      <div><label>Menit olahraga / hari</label><input type="number" id="a-ex" value="30" step="5"></div>
+    </div>
+    <div class="result" id="a-res"></div>
+    <div class="cups" id="a-cups"></div>
+    <p class="hint">Estimasi: ±33 ml per kg berat + 350 ml per 30 menit aktivitas. 1 gelas ≈ 250 ml.</p>
+  </div>
+</div>
+      </div>
+    </section>
+    <section class="wpane" id="tp-habit" role="tabpanel">
+      <div class="miniroot" id="tool-habit">
+<div class="wrap">
+  <div class="app-head">
+    <span class="pill">Produktivitas · Kebiasaan</span>
+    <h1>Habit <span class="accent">Tracker</span></h1>
+    <p>Catat kebiasaan harian, centang tiap hari, jaga streak-mu. Tersimpan di browser ini.</p>
+  </div>
+
+  <div class="add">
+    <input type="text" id="new" placeholder="Kebiasaan baru… (mis. Olahraga, Baca 10 halaman)" maxlength="40">
+    <button class="btn" id="addBtn">Tambah</button>
+  </div>
+
+  <div id="list"></div>
+
+  <div class="foot">
+    <button id="export">⬇ Export</button>
+    <button id="import">⬆ Import</button>
+  </div>
+  <input type="file" id="importFile" accept="application/json" hidden>
+</div>
+      </div>
+    </section>
+    <section class="wpane" id="tp-pomodoro" role="tabpanel">
+      <div class="miniroot" id="tool-pomodoro">
+<div class="wrap">
+  <div class="app-head">
+    <span class="pill">Fokus · Pomodoro</span>
+    <h1>Pomo<span class="accent">doro</span></h1>
+  </div>
+
+  <div class="modes">
+    <button class="mode" aria-selected="true" data-mode="focus">Fokus</button>
+    <button class="mode" aria-selected="false" data-mode="short">Istirahat</button>
+    <button class="mode" aria-selected="false" data-mode="long">Istirahat Panjang</button>
+  </div>
+
+  <div class="timer">
+    <div class="ring">
+      <svg width="260" height="260" viewBox="0 0 260 260">
+        <circle cx="130" cy="130" r="120" fill="none" stroke="var(--border)" stroke-width="14"/>
+        <circle id="arc" cx="130" cy="130" r="120" fill="none" stroke="var(--accent)" stroke-width="14" stroke-linecap="round" stroke-dasharray="753.98" stroke-dashoffset="0"/>
+      </svg>
+      <div class="time" id="time">25:00</div>
+    </div>
+    <div class="ctrls">
+      <button class="btn primary" id="start">Mulai</button>
+      <button class="btn" id="reset">Reset</button>
+    </div>
+    <div class="meta" id="meta">Sesi fokus · 0 selesai hari ini</div>
+  </div>
+
+  <details class="settings">
+    <summary>⚙ Pengaturan</summary>
+    <div class="setgrid">
+      <div><label>Fokus (menit)</label><input type="number" id="s-focus" value="25" min="1" max="180"></div>
+      <div><label>Istirahat</label><input type="number" id="s-short" value="5" min="1" max="60"></div>
+      <div><label>Ist. panjang</label><input type="number" id="s-long" value="15" min="1" max="90"></div>
+    </div>
+    <label class="chk"><input type="checkbox" id="s-auto"> Lanjut otomatis sesi berikutnya</label>
+    <label class="chk"><input type="checkbox" id="s-sound" checked> Bunyi saat sesi selesai</label>
+    <div style="font-size:12px;color:var(--muted);margin-top:10px">Istirahat panjang tiap 4 sesi fokus.</div>
+  </details>
+</div>
+      </div>
+    </section>
+  </div>
+  <p class="endnote">Semua alat berjalan 100% di browser — data tersimpan lokal di perangkatmu.</p>
 </div>
 
 <script src="/assets/brand.js" data-app="wellness" defer></script>
 <script>
 (function(){
   'use strict';
-  function ensure(tab){
-    var f=document.querySelector('#panel-'+tab+' iframe');
-    if(f && !f.src && f.dataset.src) f.src=f.dataset.src;
+  var tabs=document.querySelectorAll('.wtab');
+  var panes=document.querySelectorAll('.wpane');
+  function activate(name){
+    tabs.forEach(function(t){t.setAttribute('aria-selected',t.dataset.tab===name?'true':'false')});
+    panes.forEach(function(p){p.classList.toggle('on',p.id==='tp-'+name)});
   }
-  ensure('sehat');
-  document.querySelectorAll('.tab').forEach(function(t){
-    t.addEventListener('click',function(){
-      document.querySelectorAll('.tab').forEach(function(x){x.setAttribute('aria-selected','false')});
-      t.setAttribute('aria-selected','true');
-      document.querySelectorAll('.panel').forEach(function(p){p.classList.remove('on')});
-      var tab=t.dataset.tab;
-      document.getElementById('panel-'+tab).classList.add('on');
-      ensure(tab);
+  tabs.forEach(function(t){t.addEventListener('click',function(){activate(t.dataset.tab)})});
+  activate('sehat');
+})();
+</script>
+<script>
+/* sehat */
+(function(){
+  'use strict';var _r=document.getElementById('tool-sehat');
+  var $=function(s){return _r.querySelector(s)};
+  _r.querySelectorAll('.tab').forEach(function(t){t.addEventListener('click',function(){_r.querySelectorAll('.tab').forEach(function(x){x.setAttribute('aria-selected','false')});t.setAttribute('aria-selected','true');_r.querySelectorAll('.panel').forEach(function(p){p.classList.remove('on')});$('#'+t.dataset.tab).classList.add('on')})});
+  // BMI
+  function bmi(){
+    var w=parseFloat($('#b-w').value),h=parseFloat($('#b-h').value)/100;
+    if(!w||!h){$('#b-res').innerHTML='';return}
+    var v=w/(h*h),cat,col;
+    if(v<18.5){cat='Kurus';col='#5b9bd5'}else if(v<25){cat='Normal';col='var(--good)'}else if(v<30){cat='Berlebih';col='var(--warn)'}else{cat='Obesitas';col='var(--crit)'}
+    var ideal=(18.5*h*h).toFixed(1)+'–'+(24.9*h*h).toFixed(1);
+    $('#b-res').innerHTML='<div class="big">'+v.toFixed(1)+'</div><div class="cat" style="color:'+col+'">'+cat+'</div><div class="note">Berat ideal untuk tinggimu: '+ideal+' kg</div>';
+  }
+  ['b-w','b-h'].forEach(function(id){$('#'+id).addEventListener('input',bmi)});
+  // KALORI
+  var sex='m';
+  $('#k-sex').querySelectorAll('button').forEach(function(b){b.addEventListener('click',function(){sex=b.dataset.v;$('#k-sex').querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed','false')});b.setAttribute('aria-pressed','true');kal()})});
+  function kal(){
+    var w=parseFloat($('#k-w').value),h=parseFloat($('#k-h').value),a=parseFloat($('#k-age').value),act=parseFloat($('#k-act').value);
+    if(!w||!h||!a){$('#k-res').innerHTML='';$('#k-goals').innerHTML='';return}
+    var bmr=10*w+6.25*h-5*a+(sex==='m'?5:-161);
+    var tdee=bmr*act;
+    $('#k-res').innerHTML='<div class="big">'+Math.round(tdee)+'</div><div class="cat">kkal / hari</div><div class="note">BMR (istirahat): '+Math.round(bmr)+' kkal</div>';
+    $('#k-goals').innerHTML=
+      '<div class="goal"><span>🔻 Turun berat (−0,5 kg/mgg)</span><b>'+Math.round(tdee-500)+' kkal</b></div>'+
+      '<div class="goal"><span>⚖️ Jaga berat</span><b>'+Math.round(tdee)+' kkal</b></div>'+
+      '<div class="goal"><span>🔺 Naik berat (+0,5 kg/mgg)</span><b>'+Math.round(tdee+500)+' kkal</b></div>';
+  }
+  ['k-age','k-w','k-h','k-act'].forEach(function(id){$('#'+id).addEventListener('input',kal)});
+  // AIR
+  function air(){
+    var w=parseFloat($('#a-w').value),ex=parseFloat($('#a-ex').value)||0;
+    if(!w){$('#a-res').innerHTML='';$('#a-cups').innerHTML='';return}
+    var ml=w*33+Math.round(ex/30)*350;var cups=Math.round(ml/250);
+    $('#a-res').innerHTML='<div class="big">'+(ml/1000).toFixed(1)+' L</div><div class="cat">per hari</div><div class="note">≈ '+cups+' gelas (250 ml)</div>';
+    $('#a-cups').innerHTML=new Array(Math.min(cups,16)).fill('🥤').join('')+(cups>16?' +'+(cups-16):'');
+  }
+  ['a-w','a-ex'].forEach(function(id){$('#'+id).addEventListener('input',air)});
+  bmi();kal();air();
+})();
+</script>
+<script>
+/* habit */
+(function(){
+  'use strict';var _r=document.getElementById('tool-habit');
+  var $=function(s){return _r.querySelector(s)};
+  var KEY='rebornian.habits';
+  var data=JSON.parse(localStorage.getItem(KEY)||'[]');
+  function save(){localStorage.setItem(KEY,JSON.stringify(data))}
+  function dayKey(d){return d.toISOString().slice(0,10)}
+  function lastDays(n){var arr=[],today=new Date();for(var i=n-1;i>=0;i--){var d=new Date(today);d.setDate(today.getDate()-i);arr.push(d)}return arr}
+  function streak(h){var s=0,d=new Date();while(true){if(h.log[dayKey(d)]){s++;d.setDate(d.getDate()-1)}else{if(s===0&&dayKey(d)===dayKey(new Date())){d.setDate(d.getDate()-1);if(h.log[dayKey(d)]){continue}}break}}return s}
+  var DOW=['Min','Sen','Sel','Rab','Kam','Jum','Sab'];
+  function render(){
+    var list=$('#list');
+    if(!data.length){list.innerHTML='<div class="empty">Belum ada kebiasaan. Tambahkan satu di atas 👆</div>';return}
+    list.innerHTML='';
+    var days=lastDays(7),todayK=dayKey(new Date());
+    data.forEach(function(h,idx){
+      var card=document.createElement('div');card.className='hcard';
+      var doneCount=days.filter(function(d){return h.log[dayKey(d)]}).length;
+      var head=document.createElement('div');head.className='hhead';
+      head.innerHTML='<div class="hname">'+esc(h.name)+'</div><div style="display:flex;align-items:center;gap:12px"><span class="streak">🔥 '+streak(h)+' hari</span><button class="del" title="Hapus">✕</button></div>';
+      head.querySelector('.del').addEventListener('click',function(){if(confirm('Hapus "'+h.name+'"?')){data.splice(idx,1);save();render()}});
+      card.appendChild(head);
+      var row=document.createElement('div');row.className='days';
+      days.forEach(function(d){
+        var k=dayKey(d),done=!!h.log[k];
+        var el=document.createElement('div');el.className='day'+(done?' done':'')+(k===todayK?' today':'');
+        el.innerHTML='<div class="dot">'+(done?'✓':'')+'</div><small>'+DOW[d.getDay()]+'</small>';
+        el.addEventListener('click',function(){if(done){delete h.log[k]}else{h.log[k]=1}save();render()});
+        row.appendChild(el);
+      });
+      card.appendChild(row);
+      var r=document.createElement('div');r.className='rate';r.textContent='7 hari: '+doneCount+'/7 ('+Math.round(doneCount/7*100)+'%)';card.appendChild(r);
+      list.appendChild(card);
     });
-  });
+  }
+  function esc(s){return String(s).replace(/</g,'&lt;')}
+  function add(){var v=$('#new').value.trim();if(!v)return;data.push({name:v,log:{}});save();$('#new').value='';render()}
+  $('#addBtn').addEventListener('click',add);
+  $('#new').addEventListener('keydown',function(e){if(e.key==='Enter')add()});
+  $('#export').addEventListener('click',function(){var a=document.createElement('a');a.download='habits-rebornian48.json';a.href='data:application/json,'+encodeURIComponent(JSON.stringify(data,null,2));a.click()});
+  $('#import').addEventListener('click',function(){$('#importFile').click()});
+  $('#importFile').addEventListener('change',function(){var f=this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var d=JSON.parse(r.result);if(Array.isArray(d)){data=d;save();render()}}catch(e){alert('File tidak valid')}};r.readAsText(f)});
+  render();
+})();
+</script>
+<script>
+/* pomodoro */
+(function(){
+  'use strict';var _r=document.getElementById('tool-pomodoro');
+  var $=function(s){return _r.querySelector(s)};
+  var CIRC=2*Math.PI*120;
+  var S=JSON.parse(localStorage.getItem('rebornian.pomo')||'null')||{focus:25,short:5,long:15,auto:false,sound:true};
+  $('#s-focus').value=S.focus;$('#s-short').value=S.short;$('#s-long').value=S.long;$('#s-auto').checked=S.auto;$('#s-sound').checked=S.sound;
+  function saveS(){S={focus:+$('#s-focus').value||25,short:+$('#s-short').value||5,long:+$('#s-long').value||15,auto:$('#s-auto').checked,sound:$('#s-sound').checked};localStorage.setItem('rebornian.pomo',JSON.stringify(S));if(!running){total=dur();remain=total;paint()}}
+  ['s-focus','s-short','s-long','s-auto','s-sound'].forEach(function(id){$('#'+id).addEventListener('change',saveS)});
+  var mode='focus',running=false,timer=null,done=0,cycle=0;
+  var total=0,remain=0,endAt=0;
+  function dur(){return (mode==='focus'?S.focus:mode==='short'?S.short:S.long)*60}
+  function mmss(s){var m=Math.floor(s/60),x=Math.round(s%60);if(x===60){m++;x=0}return String(m).padStart(2,'0')+':'+String(x).padStart(2,'0')}
+  function paint(){
+    $('#time').textContent=mmss(remain);
+    
+    var frac=total>0?remain/total:0;$('#arc').style.strokeDashoffset=CIRC*(1-frac);
+    $('#meta').textContent=(mode==='focus'?'Sesi fokus':'Istirahat')+' · '+done+' fokus selesai hari ini';
+  }
+  function setMode(m){mode=m;_r.querySelectorAll('.mode').forEach(function(x){x.setAttribute('aria-selected',x.dataset.mode===m?'true':'false')});stop();total=dur();remain=total;paint()}
+  _r.querySelectorAll('.mode').forEach(function(b){b.addEventListener('click',function(){setMode(b.dataset.mode)})});
+  function tick(){remain=Math.max(0,(endAt-Date.now())/1000);paint();if(remain<=0.05){complete()}}
+  function start(){if(running)return;running=true;endAt=Date.now()+remain*1000;timer=setInterval(tick,200);$('#start').textContent='Jeda'}
+  function pause(){running=false;clearInterval(timer);$('#start').textContent='Mulai'}
+  function stop(){pause();}
+  function beep(){if(!S.sound)return;try{var a=new(window.AudioContext||window.webkitAudioContext)();var o=a.createOscillator(),g=a.createGain();o.connect(g);g.connect(a.destination);o.type='sine';o.frequency.value=880;g.gain.setValueAtTime(0.001,a.currentTime);g.gain.exponentialRampToValueAtTime(0.3,a.currentTime+0.02);g.gain.exponentialRampToValueAtTime(0.001,a.currentTime+0.9);o.start();o.stop(a.currentTime+0.95)}catch(e){}}
+  function complete(){
+    pause();beep();
+    if(mode==='focus'){done++;cycle++;var next=(cycle%4===0)?'long':'short';flashDone();setMode(next)}
+    else{setMode('focus')}
+    if(S.auto)setTimeout(start,600);
+    if('Notification'in window&&Notification.permission==='granted'){new Notification('Pomodoro',{body:mode==='focus'?'Waktunya fokus!':'Waktunya istirahat.'})}
+  }
+  function flashDone(){var t=$('#time');t.animate([{transform:'scale(1)'},{transform:'scale(1.12)'},{transform:'scale(1)'}],{duration:500})}
+  $('#start').addEventListener('click',function(){if('Notification'in window&&Notification.permission==='default')Notification.requestPermission();running?pause():start()});
+  $('#reset').addEventListener('click',function(){stop();total=dur();remain=total;paint()});
+  setMode('focus');
 })();
 </script>
 </body>
