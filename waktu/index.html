@@ -4,21 +4,22 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Waktu &amp; Kalender — rebornian48</title>
-<meta name="description" content="Waktu &amp; Kalender — dashboard jam, cuaca, dan adzan plus kalender Nusantara dan kalkulator usia dalam satu tempat.">
+<meta name="description" content="Waktu &amp; Kalender — dashboard jam, cuaca, dan adzan plus kalender Nusantara dan kalkulator usia dalam satu halaman.">
 <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="rebornian48">
 <meta property="og:title" content="Waktu &amp; Kalender — rebornian48">
-<meta property="og:description" content="Waktu &amp; Kalender — dashboard jam, cuaca, dan adzan plus kalender Nusantara dan kalkulator usia dalam satu tempat.">
+<meta property="og:description" content="Waktu &amp; Kalender — dashboard jam, cuaca, dan adzan plus kalender Nusantara dan kalkulator usia dalam satu halaman.">
 <meta property="og:url" content="https://rebornian48.my.id/waktu/">
 <meta property="og:image" content="https://rebornian48.my.id/assets/og-default.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Waktu &amp; Kalender — rebornian48">
-<meta name="twitter:description" content="Waktu &amp; Kalender — dashboard jam, cuaca, dan adzan plus kalender Nusantara dan kalkulator usia dalam satu tempat.">
+<meta name="twitter:description" content="Waktu &amp; Kalender — dashboard jam, cuaca, dan adzan plus kalender Nusantara dan kalkulator usia dalam satu halaman.">
 <meta name="twitter:image" content="https://rebornian48.my.id/assets/og-default.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Cinzel+Decorative:wght@400;700&family=Noto+Serif:ital,wght@0,400;0,600;1,400&family=Noto+Sans:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 <link rel="stylesheet" href="/assets/theme.css">
 <link rel="stylesheet" href="/assets/brand.css">
 <script>(function(){var s=localStorage.getItem('rebornian.theme');var d=matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',s||(d?'dark':'light'));})();</script>
@@ -31,16 +32,868 @@ body{font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,s
 .app-head h1{margin:14px 0 6px;font-size:clamp(26px,5vw,40px);line-height:1.08;letter-spacing:-.03em;font-weight:800}
 .app-head h1 .accent{color:var(--accent)}
 .app-head p{color:var(--text-soft);max-width:54ch;margin:0 auto;font-size:14.5px}
-.tabs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:14px}
-.tab{cursor:pointer;font:inherit;font-weight:700;font-size:13px;padding:9px 16px;border:1px solid var(--border-strong);border-radius:999px;background:var(--surface);color:var(--text);box-shadow:2px 2px 0 var(--border-strong);transition:transform .1s,box-shadow .1s;display:inline-flex;align-items:center;gap:7px}
-@media (hover:hover) and (pointer:fine){.tab:hover{transform:translate(-1px,-1px);box-shadow:3px 3px 0 var(--border-strong)}}
-.tab:active{transform:translate(-1px,-1px);box-shadow:3px 3px 0 var(--border-strong)}
-.tab[aria-selected="true"]{background:var(--accent);color:var(--accent-ink)}
-.tab .ic{font-size:15px}
+.wtabs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:14px}
+.wtab{cursor:pointer;font:inherit;font-weight:700;font-size:13px;padding:9px 16px;border:1px solid var(--border-strong);border-radius:999px;background:var(--surface);color:var(--text);box-shadow:2px 2px 0 var(--border-strong);transition:transform .1s,box-shadow .1s;display:inline-flex;align-items:center;gap:7px}
+@media (hover:hover) and (pointer:fine){.wtab:hover{transform:translate(-1px,-1px);box-shadow:3px 3px 0 var(--border-strong)}}
+.wtab:active{transform:translate(-1px,-1px);box-shadow:3px 3px 0 var(--border-strong)}
+.wtab[aria-selected="true"]{background:var(--accent);color:var(--accent-ink)}
+.wtab .ic{font-size:15px}
 .frame-card{background:var(--surface);border:1px solid var(--border-strong);border-radius:20px;box-shadow:var(--pop);overflow:hidden}
-.panel{display:none}.panel.on{display:block}
-iframe{width:100%;height:calc(100vh - 230px);height:calc(100dvh - 230px);min-height:560px;border:0;display:block;background:transparent}
-.hint{text-align:center;font-size:12px;color:var(--muted);margin-top:12px}
+.wpane{display:none}.wpane.on{display:block}
+.miniroot{width:100%}
+.endnote{text-align:center;font-size:12px;color:var(--muted);margin-top:12px}
+/* === waktukita === */
+#tool-waktukita{--bg: #f5f2ec;
+  --bg-2: #efeadf;
+  --surface: #ffffff;
+  --surface-2: #f6f2e9;
+  --border: #e6dfce;
+  --border-strong: #14213d;
+  --text: #14213d;
+  --text-soft: #3b4a6b;
+  --muted: #6b6a5e;
+  --accent: #c2185b;
+  --accent-ink: #ffffff;
+  --accent-soft: #ffe1e9;
+  --highlight: #ffe66b;
+  --highlight-soft: #fff5b8;
+  --good: #4b7a3a;
+  --warn: #b08508;
+  --crit: #a63b2a;
+  --ring: rgba(20, 33, 61, .12);
+  --shadow-sm: 0 1px 0 rgba(20, 33, 61, .05);
+  --shadow: 0 1px 2px rgba(20, 33, 61, .04), 0 10px 30px rgba(20, 33, 61, .06);
+  --shadow-nav: 0 1px 0 rgba(20, 33, 61, .04), 0 12px 40px rgba(20, 33, 61, .08);
+  --pop: 6px 6px 0 var(--border-strong);}
+#tool-waktukita[data-theme="dark"]{--bg: #0d1220;
+  --bg-2: #121a2e;
+  --surface: #16203a;
+  --surface-2: #1c2947;
+  --border: #263356;
+  --border-strong: #0b1220;
+  --text: #eef2fb;
+  --text-soft: #c2ccdf;
+  --muted: #a0abc6;
+  --accent: #ff85a3;
+  --accent-ink: #0d1220;
+  --accent-soft: #3a1b2a;
+  --highlight: #ffd447;
+  --highlight-soft: #4a3a10;
+  --good: #6fd39a;
+  --warn: #f2c268;
+  --crit: #ef7a7a;
+  --ring: rgba(238, 242, 251, .12);
+  --shadow-sm: 0 1px 0 rgba(0, 0, 0, .35);
+  --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 12px 32px rgba(0, 0, 0, .45);
+  --shadow-nav: 0 1px 0 rgba(0, 0, 0, .3), 0 14px 40px rgba(0, 0, 0, .5);
+  --pop: 6px 6px 0 #05080f;}
+@media (prefers-color-scheme: dark){#tool-waktukita:not([data-theme]){--bg: #0d1220; --bg-2: #121a2e; --surface: #16203a; --surface-2: #1c2947;
+    --border: #263356; --border-strong: #0b1220; --text: #eef2fb; --text-soft: #c2ccdf;
+    --muted: #a0abc6; --accent: #ff85a3; --accent-ink: #0d1220; --accent-soft: #3a1b2a;
+    --highlight: #ffd447; --highlight-soft: #4a3a10;
+    --good: #6fd39a; --warn: #f2c268; --crit: #ef7a7a;
+    --ring: rgba(238, 242, 251, .12);
+    --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 12px 32px rgba(0, 0, 0, .45);
+    --shadow-nav: 0 1px 0 rgba(0, 0, 0, .3), 0 14px 40px rgba(0, 0, 0, .5);
+    --pop: 6px 6px 0 #05080f;}}
+#tool-waktukita *{box-sizing: border-box;}
+#tool-waktukita, #tool-waktukita{margin: 0;}
+#tool-waktukita{font-family: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background:
+    radial-gradient(1200px 500px at 90% -10%, var(--bg-2), transparent 60%),
+    radial-gradient(900px 400px at -10% 110%, var(--bg-2), transparent 60%),
+    var(--bg);
+  color: var(--text);
+  min-height: 100vh;min-height: 100dvh;
+  -webkit-font-smoothing: antialiased;
+  line-height: 1.5;
+  padding: 20px clamp(14px, 3vw, 32px) 40px;
+  transition: background-color .5s ease, color .5s ease;}
+#tool-waktukita.theme-anim, #tool-waktukita.theme-anim *, #tool-waktukita.theme-anim *::before, #tool-waktukita.theme-anim *::after{transition:
+    background-color .5s ease,
+    background .5s ease,
+    color .5s ease,
+    border-color .5s ease,
+    fill .5s ease,
+    stroke .5s ease,
+    box-shadow .5s ease !important;}
+#tool-waktukita ::view-transition-old(root), #tool-waktukita ::view-transition-new(root){animation: none;
+  mix-blend-mode: normal;}
+#tool-waktukita ::view-transition-old(root){z-index: 1;}
+#tool-waktukita ::view-transition-new(root){z-index: 2;}
+@keyframes theme-clip{
+  from { clip-path: circle(0% at var(--tx, 90%) var(--ty, 5%)); }
+  to   { clip-path: circle(150% at var(--tx, 90%) var(--ty, 5%)); }
+}
+#tool-waktukita ::view-transition-new(root){animation: theme-clip .6s cubic-bezier(.22, 1, .36, 1);}
+#tool-waktukita{padding: 0 !important;}
+#tool-waktukita .brand-nav{display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 14px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 28px;}
+#tool-waktukita .brand{display: inline-flex; align-items: center; gap: 10px;
+  text-decoration: none; color: var(--text);}
+#tool-waktukita .brand-logo{width: 30px; height: 30px;
+  display: grid; place-items: center;
+  border-radius: 9px;
+  background: linear-gradient(135deg, #a77bff, var(--accent));
+  color: #fff; flex-shrink: 0;}
+#tool-waktukita .brand-logo svg{width: 16px; height: 16px;}
+#tool-waktukita .brand-name{font-weight: 800; letter-spacing: -0.02em; font-size: 16px;}
+#tool-waktukita .brand-slash{color: var(--muted); font-weight: 500; margin: 0 2px;}
+#tool-waktukita .brand-app{color: var(--accent); font-weight: 700; font-size: 15px;}
+#tool-waktukita .brand-chip{font-size: 11px; font-weight: 700; letter-spacing: .04em;
+  padding: 3px 10px 3px 8px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  border-radius: 999px;
+  color: var(--text);
+  display: inline-flex; align-items: center; gap: 6px;}
+#tool-waktukita .brand-chip::before{content: ""; width: 7px; height: 7px; border-radius: 50%;
+  background: #37c47a; box-shadow: 0 0 0 2px rgba(55, 196, 122, .2);}
+#tool-waktukita .nav-mid{display: flex; justify-content: flex-start;}
+@media (max-width: 720px){#tool-waktukita .nav-mid{display: none;}}
+#tool-waktukita .nav-actions{display: flex; align-items: center; gap: 10px;}
+#tool-waktukita .theme-toggle{display: inline-flex;
+  padding: 3px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  gap: 2px;}
+#tool-waktukita .theme-toggle button{appearance: none; border: 0;
+  width: 28px; height: 28px;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  display: grid; place-items: center;
+  transition: background-color .2s, color .2s;}
+#tool-waktukita .theme-toggle button svg{width: 14px; height: 14px;}
+@media (hover:hover) and (pointer:fine){#tool-waktukita .theme-toggle button:hover{color: var(--text);}}
+#tool-waktukita .theme-toggle button[aria-pressed="true"]{background: var(--surface);
+  color: var(--accent);
+  box-shadow: 0 1px 3px var(--ring);}
+#tool-waktukita .theme-toggle button:focus-visible{outline: 2px solid var(--accent); outline-offset: 2px;}
+#tool-waktukita :focus-visible{outline: 2px solid #d6336c !important; outline-offset: 2px !important;}
+#tool-waktukita .back-link{display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 12px; font-weight: 600;
+  transition: background-color .15s, color .15s, border-color .15s;}
+#tool-waktukita .back-link:hover{background: var(--surface);
+  color: var(--text);
+  border-color: var(--border-strong);}
+#tool-waktukita .back-link svg{width: 12px; height: 12px;}
+#tool-waktukita .shell{max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 clamp(14px, 3vw, 32px) 40px;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(20px, 2.5vw, 32px);}
+#tool-waktukita .hero{display: block;
+  padding: clamp(16px, 3vw, 32px) 8px;}
+#tool-waktukita .pill{display: inline-flex; align-items: center; gap: 8px;
+  padding: 6px 12px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  border-radius: 999px;
+  font-size: 12px; font-weight: 700; letter-spacing: .06em;
+  text-transform: uppercase;
+  box-shadow: 3px 3px 0 var(--border-strong);}
+#tool-waktukita .pulse-dot{width: 8px; height: 8px; border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 0 var(--accent);
+  animation: pulse 1.8s ease-out infinite;}
+@keyframes pulse{
+  0% { box-shadow: 0 0 0 0 rgba(255, 59, 107, .5); }
+  70% { box-shadow: 0 0 0 10px rgba(255, 59, 107, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(255, 59, 107, 0); }
+}
+#tool-waktukita .headline{margin: 20px 0 14px;
+  font-size: clamp(38px, 6vw, 68px);
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+  font-weight: 800;
+  color: var(--text);}
+#tool-waktukita .mark{background: linear-gradient(180deg, transparent 60%, var(--highlight) 60%);
+  padding: 0 4px;
+  border-radius: 4px;}
+#tool-waktukita .accent{color: var(--accent);}
+#tool-waktukita .star{display: inline-block;
+  color: var(--highlight);
+  font-size: 0.5em;
+  vertical-align: super;
+  margin-left: 6px;
+  transform: rotate(12deg);}
+#tool-waktukita .lead{max-width: 46ch;
+  color: var(--text-soft);
+  font-size: 16px;
+  margin: 0 0 24px;}
+#tool-waktukita .lead b{color: var(--text); font-weight: 700;}
+#tool-waktukita .clock-block{background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 20px;
+  padding: 18px 22px;
+  box-shadow: var(--pop);
+  margin-bottom: 20px;}
+#tool-waktukita .clock-top{display: flex; justify-content: space-between; align-items: center;
+  gap: 12px;}
+#tool-waktukita .clock-label{font-size: 11px; font-weight: 700; letter-spacing: .14em;
+  text-transform: uppercase; color: var(--muted);}
+#tool-waktukita .fmt-toggle{display: inline-flex;
+  padding: 3px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  gap: 2px;}
+#tool-waktukita .fmt-toggle button{appearance: none; border: 0;
+  background: transparent;
+  color: var(--muted);
+  font: inherit; font-size: 11px; font-weight: 700;
+  letter-spacing: .06em;
+  padding: 4px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color .2s, color .2s;
+  font-variant-numeric: tabular-nums;}
+@media (hover:hover) and (pointer:fine){#tool-waktukita .fmt-toggle button:hover{color: var(--text);}}
+#tool-waktukita .fmt-toggle button[aria-pressed="true"]{background: var(--surface);
+  color: var(--accent);
+  box-shadow: 0 1px 2px var(--ring);}
+#tool-waktukita .fmt-toggle button:focus-visible{outline: 2px solid var(--accent); outline-offset: 2px;}
+#tool-waktukita .clock .ap{font-size: 0.32em;
+  color: var(--muted);
+  font-weight: 600;
+  letter-spacing: .04em;
+  margin-left: 4px;
+  align-self: baseline;}
+#tool-waktukita .clock{font-family: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(44px, 7vw, 72px);
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+  font-weight: 700;
+  color: var(--text);
+  display: flex; align-items: baseline; gap: 10px;
+  margin-top: 4px;}
+#tool-waktukita .clock .sec{font-size: 0.4em;
+  color: var(--accent);
+  font-weight: 600;}
+#tool-waktukita .date-line{margin-top: 4px; color: var(--muted); font-size: 14px;}
+#tool-waktukita .date-line strong{color: var(--text); font-weight: 700;}
+#tool-waktukita .chip-row{display: flex; flex-wrap: wrap; align-items: center;
+  gap: 10px 16px;}
+#tool-waktukita .chip{display: inline-flex; align-items: center; gap: 10px;
+  padding: 8px 14px 8px 10px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  text-decoration: none; color: var(--text);
+  box-shadow: 3px 3px 0 var(--border-strong);
+  transition: transform .1s, box-shadow .1s;}
+@media (hover:hover) and (pointer:fine){#tool-waktukita .chip:hover{transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--border-strong);}}
+#tool-waktukita .chip:active{transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--border-strong);}
+#tool-waktukita .chip-ic{width: 26px; height: 26px;
+  display: grid; place-items: center;
+  border-radius: 50%;
+  background: var(--highlight-soft);
+  font-size: 14px;}
+#tool-waktukita .chip b{display: block; font-size: 13px; font-weight: 700; line-height: 1.1;}
+#tool-waktukita .chip em{display: block; font-style: normal;
+  font-size: 10px; letter-spacing: .06em; text-transform: uppercase;
+  color: var(--muted);}
+#tool-waktukita .chip-text{font-size: 12px; font-weight: 700; letter-spacing: .08em;
+  color: var(--text); text-decoration: none;
+  padding-bottom: 2px;
+  border-bottom: 2px solid var(--text);}
+@media (hover:hover) and (pointer:fine){#tool-waktukita .chip-text:hover{color: var(--accent); border-color: var(--accent);}}
+#tool-waktukita .year{background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: clamp(22px, 3vw, 36px);
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;}
+#tool-waktukita .year-head{display: flex; justify-content: space-between; align-items: center;
+  gap: 12px; flex-wrap: wrap;}
+#tool-waktukita .year-title{margin: 0;
+  font-family: inherit;
+  font-size: clamp(22px, 3vw, 32px);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--text);}
+#tool-waktukita .grad{color: var(--accent);}
+#tool-waktukita .year-sub{margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;}
+#tool-waktukita .year-sub a{color: var(--accent); text-decoration: none; font-weight: 700;}
+@media (hover:hover) and (pointer:fine){#tool-waktukita .year-sub a:hover{text-decoration: underline;}}
+#tool-waktukita .year-big{font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: clamp(48px, 9vw, 96px);
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+  font-weight: 700;
+  color: var(--text);
+  margin: 8px 0 2px;
+  font-variant-numeric: tabular-nums;}
+#tool-waktukita .year-bar{height: 8px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  overflow: hidden;
+  position: relative;
+  margin: 4px 0 0;}
+#tool-waktukita .year-bar-fill{height: 100%;
+  width: 0%;
+  background: var(--accent);
+  border-radius: 999px;
+  transition: width .8s cubic-bezier(.22, 1, .36, 1);}
+#tool-waktukita .year-bar-labels{display: flex; justify-content: space-between;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 12px;
+  color: var(--muted);}
+#tool-waktukita .year-toward{margin: 6px 0 4px;
+  color: var(--muted);
+  font-size: 13px;}
+#tool-waktukita .year-toward b{color: var(--accent); font-weight: 700;}
+#tool-waktukita .year-stats{display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: clamp(10px, 1.5vw, 14px);
+  margin-top: 8px;}
+@media (max-width: 820px){#tool-waktukita .year-stats{grid-template-columns: 1fr 1fr;}}
+#tool-waktukita .ystat{background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 16px;
+  display: flex; flex-direction: column; gap: 8px;
+  min-height: 110px;}
+#tool-waktukita .ystat-lbl{font-size: 10px; font-weight: 700; letter-spacing: .12em;
+  text-transform: uppercase; color: var(--muted);}
+#tool-waktukita .ystat-val{font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: clamp(18px, 2.2vw, 22px);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+  margin-top: auto;}
+#tool-waktukita .ystat-val em{font-style: normal; font-size: 0.55em;
+  color: var(--muted); font-weight: 500;
+  margin-left: 4px;
+  text-transform: uppercase;
+  letter-spacing: .08em;}
+#tool-waktukita .ystat-g{color: var(--accent);}
+#tool-waktukita .grid{display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: clamp(14px, 2vw, 20px);}
+@media (max-width: 960px){#tool-waktukita .grid{grid-template-columns: 1fr 1fr;}}
+@media (max-width: 640px){#tool-waktukita .grid{grid-template-columns: 1fr;}}
+#tool-waktukita .card{background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 22px;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 280px;
+  transition: transform .15s, box-shadow .15s, border-color .15s;}
+#tool-waktukita .card:hover{transform: translateY(-2px);
+  border-color: var(--border-strong);
+  box-shadow: 0 1px 2px var(--ring), 0 18px 40px var(--ring);}
+#tool-waktukita .card-head{display: flex; justify-content: space-between; align-items: center;
+  margin: 0;}
+#tool-waktukita .card-head h2{margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: -0.01em;}
+#tool-waktukita .tag{font-size: 10px; font-weight: 700; letter-spacing: .08em;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--muted);
+  border: 1px solid var(--border);
+  text-transform: uppercase;}
+#tool-waktukita .tag-warm{background: var(--accent-soft); color: var(--accent); border-color: transparent;}
+#tool-waktukita .tag-cool{background: var(--highlight-soft); color: #8a6600; border-color: transparent;}
+#tool-waktukita[data-theme="dark"] .tag-cool{color: #f2c268;}
+@media (prefers-color-scheme: dark){#tool-waktukita:not([data-theme]) .tag-cool{color:#f2c268;}}
+#tool-waktukita .weather-main{display: flex; align-items: baseline; gap: 14px;}
+#tool-waktukita .weather-main .temp{font-family: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+  font-size: 60px; font-weight: 700;
+  line-height: 1; letter-spacing: -0.04em;}
+#tool-waktukita .weather-main .cond{color: var(--muted); font-size: 14px;}
+#tool-waktukita .weather-meta{display: grid; grid-template-columns: 1fr 1fr;
+  gap: 10px 16px; font-size: 13px; color: var(--muted);
+  padding-top: 10px; border-top: 1px dashed var(--border);}
+#tool-waktukita .weather-meta b{color: var(--text); font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  font-family: "JetBrains Mono", ui-monospace, monospace;}
+#tool-waktukita .adzan-next{background: var(--highlight-soft);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: 14px;
+  padding: 14px 16px;
+  display: flex; justify-content: space-between; align-items: baseline;
+  gap: 12px;}
+#tool-waktukita .adzan-next .lbl{font-size: 10px; letter-spacing: .12em;
+  text-transform: uppercase; color: var(--muted); font-weight: 700;}
+#tool-waktukita .adzan-next .name{font-size: 18px; font-weight: 700; margin-top: 2px;}
+#tool-waktukita .adzan-next .cd{font-family: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+  font-size: 22px; font-weight: 700;
+  color: var(--accent); letter-spacing: -0.02em;}
+#tool-waktukita .adzan-list{display: flex; flex-direction: column; gap: 2px;
+  margin: 0; padding: 0; list-style: none;}
+#tool-waktukita .adzan-list li{display: flex; justify-content: space-between;
+  padding: 8px 4px;
+  border-bottom: 1px solid var(--border);
+  font-size: 14px;}
+#tool-waktukita .adzan-list li:last-child{border-bottom: 0;}
+#tool-waktukita .adzan-list li[data-next="true"]{color: var(--accent); font-weight: 700;}
+#tool-waktukita .adzan-list li .time{font-family: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+  font-variant-numeric: tabular-nums;}
+#tool-waktukita .adzan-list li.passed{color: var(--muted); opacity: .55;}
+#tool-waktukita .loc-place{font-size: 20px; font-weight: 700; line-height: 1.3; letter-spacing: -0.01em;}
+#tool-waktukita .loc-region{color: var(--muted); font-size: 14px; margin-top: 2px;}
+#tool-waktukita .coords{display: grid; grid-template-columns: auto 1fr;
+  gap: 6px 12px; font-size: 13px; color: var(--muted);
+  padding-top: 10px; border-top: 1px dashed var(--border);}
+#tool-waktukita .coords b{color: var(--text); font-weight: 600;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;}
+#tool-waktukita .map{height: 180px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  overflow: hidden;
+  background: var(--surface-2);
+  position: relative;
+  z-index: 0;}
+#tool-waktukita .map:empty::before{content: "peta muncul setelah lokasi tersedia";
+  position: absolute; inset: 0;
+  display: grid; place-items: center;
+  color: var(--muted); font-size: 12px;}
+#tool-waktukita .leaflet-container{background: var(--surface-2);
+  font-family: inherit;}
+#tool-waktukita .leaflet-control-attribution{background: rgba(255, 255, 255, .8) !important;
+  color: var(--muted) !important;
+  font-size: 10px !important;}
+#tool-waktukita[data-theme="dark"] .leaflet-control-attribution{background: rgba(13, 18, 32, .8) !important;}
+#tool-waktukita[data-theme="dark"] .leaflet-control-attribution a{color: var(--accent) !important;}
+#tool-waktukita .leaflet-control-zoom a{background: var(--surface) !important;
+  color: var(--text) !important;
+  border-color: var(--border) !important;}
+#tool-waktukita[data-theme="dark"] .leaflet-tile{filter: brightness(.85);}
+#tool-waktukita .refresh{margin-top: auto;
+  appearance: none;
+  background: var(--surface-2);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  padding: 8px 14px;
+  font: inherit; font-size: 13px; font-weight: 700;
+  cursor: pointer;
+  align-self: flex-start;
+  box-shadow: 2px 2px 0 var(--border-strong);
+  transition: transform .1s, box-shadow .1s;}
+@media (hover:hover) and (pointer:fine){#tool-waktukita .refresh:hover{transform: translate(-1px, -1px); box-shadow: 3px 3px 0 var(--border-strong);}}
+#tool-waktukita .refresh:active{transform: translate(1px, 1px); box-shadow: 1px 1px 0 var(--border-strong);}
+#tool-waktukita .refresh:focus-visible{outline: 2px solid var(--accent); outline-offset: 2px;}
+#tool-waktukita .status{font-size: 13px; color: var(--muted);}
+#tool-waktukita .status.err{color: var(--crit);}
+@media (prefers-reduced-motion: reduce){#tool-waktukita *{transition: none !important; animation: none !important;}}
+#tool-waktukita .meta{display: flex; gap: 16px; justify-content: space-between;
+  flex-wrap: wrap;
+  color: var(--muted); font-size: 12px;
+  padding: 6px 6px 0;
+  border-top: 1px dashed var(--border);
+  margin-top: 8px;
+  padding-top: 16px;}
+#tool-waktukita .meta a{color: var(--accent); text-decoration: none; font-weight: 600;}
+@media (hover:hover) and (pointer:fine){#tool-waktukita .meta a:hover{text-decoration: underline;}}
+#tool-waktukita{-webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; text-size-adjust: 100%;}
+#tool-waktukita button, #tool-waktukita a, #tool-waktukita [role="button"], #tool-waktukita summary, #tool-waktukita label[for]{touch-action: manipulation;}
+#tool-waktukita button, #tool-waktukita [role="button"]{-webkit-user-select: none; user-select: none; -webkit-touch-callout: none;}
+@media (pointer: coarse){#tool-waktukita input, #tool-waktukita textarea, #tool-waktukita select{font-size: 16px;}}
+/* === calendar === */
+#tool-calendar *, #tool-calendar :after, #tool-calendar :before{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style:}
+#tool-calendar ::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style:}
+#tool-calendar *, #tool-calendar :after, #tool-calendar :before{box-sizing:border-box;border:0 solid #e5e7eb}
+#tool-calendar :after, #tool-calendar :before{--tw-content:""}
+#tool-calendar, #tool-calendar{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;-o-tab-size:4;tab-size:4;font-family:Noto Sans,sans-serif;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}
+#tool-calendar{margin:0;line-height:inherit}
+#tool-calendar hr{height:0;color:inherit;border-top-width:1px}
+#tool-calendar abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}
+#tool-calendar h1, #tool-calendar h2, #tool-calendar h3, #tool-calendar h4, #tool-calendar h5, #tool-calendar h6{font-size:inherit;font-weight:inherit}
+#tool-calendar a{color:inherit;text-decoration:inherit}
+#tool-calendar b, #tool-calendar strong{font-weight:bolder}
+#tool-calendar code, #tool-calendar kbd, #tool-calendar pre, #tool-calendar samp{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,Liberation Mono,Courier New,monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}
+#tool-calendar small{font-size:80%}
+#tool-calendar sub, #tool-calendar sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}
+#tool-calendar sub{bottom:-.25em}
+#tool-calendar sup{top:-.5em}
+#tool-calendar table{text-indent:0;border-color:inherit;border-collapse:collapse}
+#tool-calendar button, #tool-calendar input, #tool-calendar optgroup, #tool-calendar select, #tool-calendar textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}
+#tool-calendar button, #tool-calendar select{text-transform:none}
+#tool-calendar button, #tool-calendar input:where([type=button]), #tool-calendar input:where([type=reset]), #tool-calendar input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}
+#tool-calendar :-moz-focusring{outline:auto}
+#tool-calendar :-moz-ui-invalid{box-shadow:none}
+#tool-calendar progress{vertical-align:baseline}
+#tool-calendar ::-webkit-inner-spin-button, #tool-calendar ::-webkit-outer-spin-button{height:auto}
+#tool-calendar [type=search]{-webkit-appearance:textfield;outline-offset:-2px}
+#tool-calendar ::-webkit-search-decoration{-webkit-appearance:none}
+#tool-calendar ::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}
+#tool-calendar summary{display:list-item}
+#tool-calendar blockquote, #tool-calendar dd, #tool-calendar dl, #tool-calendar figure, #tool-calendar h1, #tool-calendar h2, #tool-calendar h3, #tool-calendar h4, #tool-calendar h5, #tool-calendar h6, #tool-calendar hr, #tool-calendar p, #tool-calendar pre{margin:0}
+#tool-calendar fieldset{margin:0}
+#tool-calendar fieldset, #tool-calendar legend{padding:0}
+#tool-calendar menu, #tool-calendar ol, #tool-calendar ul{list-style:none;margin:0;padding:0}
+#tool-calendar dialog{padding:0}
+#tool-calendar textarea{resize:vertical}
+#tool-calendar input::-moz-placeholder, #tool-calendar textarea::-moz-placeholder{opacity:1;color:#9ca3af}
+#tool-calendar input::placeholder, #tool-calendar textarea::placeholder{opacity:1;color:#9ca3af}
+#tool-calendar [role=button], #tool-calendar button{cursor:pointer}
+#tool-calendar :disabled{cursor:default}
+#tool-calendar audio, #tool-calendar canvas, #tool-calendar embed, #tool-calendar iframe, #tool-calendar img, #tool-calendar object, #tool-calendar svg, #tool-calendar video{display:block;vertical-align:middle}
+#tool-calendar img, #tool-calendar video{max-width:100%;height:auto}
+#tool-calendar [hidden]:where(:not([hidden=until-found])){display:none}
+#tool-calendar .mx-auto{margin-left:auto;margin-right:auto}
+#tool-calendar .mb-1{margin-bottom:.25rem}
+#tool-calendar .mb-1\.5{margin-bottom:.375rem}
+#tool-calendar .mb-2{margin-bottom:.5rem}
+#tool-calendar .mb-3{margin-bottom:.75rem}
+#tool-calendar .mb-4{margin-bottom:1rem}
+#tool-calendar .mb-5{margin-bottom:1.25rem}
+#tool-calendar .mb-6{margin-bottom:1.5rem}
+#tool-calendar .ml-1{margin-left:.25rem}
+#tool-calendar .mt-0\.5{margin-top:.125rem}
+#tool-calendar .mt-1{margin-top:.25rem}
+#tool-calendar .mt-1\.5{margin-top:.375rem}
+#tool-calendar .mt-2{margin-top:.5rem}
+#tool-calendar .mt-3{margin-top:.75rem}
+#tool-calendar .mt-5{margin-top:1.25rem}
+#tool-calendar .mt-6{margin-top:1.5rem}
+#tool-calendar .flex{display:flex}
+#tool-calendar .grid{display:grid}
+#tool-calendar .hidden{display:none}
+#tool-calendar .h-9{height:2.25rem}
+#tool-calendar .h-full{height:100%}
+#tool-calendar .max-h-\[80vh\]{max-height:80vh}
+#tool-calendar .min-h-\[200px\]{min-height:200px}
+#tool-calendar .min-h-\[52px\]{min-height:52px}
+#tool-calendar .w-9{width:2.25rem}
+#tool-calendar .max-w-7xl{max-width:80rem}
+#tool-calendar .max-w-md{max-width:28rem}
+#tool-calendar .grid-cols-7{grid-template-columns:repeat(7,minmax(0,1fr))}
+#tool-calendar .flex-col{flex-direction:column}
+#tool-calendar .flex-wrap{flex-wrap:wrap}
+#tool-calendar .items-center{align-items:center}
+#tool-calendar .items-baseline{align-items:baseline}
+#tool-calendar .justify-start{justify-content:flex-start}
+#tool-calendar .justify-center{justify-content:center}
+#tool-calendar .justify-between{justify-content:space-between}
+#tool-calendar .gap-1{gap:.25rem}
+#tool-calendar .gap-2{gap:.5rem}
+#tool-calendar .gap-5{gap:1.25rem}
+#tool-calendar .gap-x-4{-moz-column-gap:1rem;column-gap:1rem}
+#tool-calendar .gap-y-1{row-gap:.25rem}
+#tool-calendar .overflow-y-auto{overflow-y:auto}
+#tool-calendar .rounded-2xl{border-radius:1rem}
+#tool-calendar .rounded-full{border-radius:9999px}
+#tool-calendar .rounded-lg{border-radius:.5rem}
+#tool-calendar .border{border-width:1px}
+#tool-calendar .border-t{border-top-width:1px}
+#tool-calendar .border-batik-500\/40{border-color:rgba(30,148,112,.4)}
+#tool-calendar .border-batik-600\/40{border-color:rgba(18,117,88,.4)}
+#tool-calendar .border-batik-800\/50{border-color:rgba(13,74,56,.5)}
+#tool-calendar .border-batik-800\/60{border-color:rgba(13,74,56,.6)}
+#tool-calendar .border-kraton-700\/40{border-color:rgba(153,78,30,.4)}
+#tool-calendar .bg-batik-600\/50{background-color:rgba(18,117,88,.5)}
+#tool-calendar .bg-batik-700\/60{background-color:rgba(14,93,70,.6)}
+#tool-calendar .bg-black\/20{background-color:rgba(0,0,0,.2)}
+#tool-calendar .bg-kraton-900\/50{background-color:rgba(102,52,28,.5)}
+#tool-calendar .bg-parang-mid\/60{background-color:rgba(15,61,38,.6)}
+#tool-calendar .bg-yellow-900\/50{background-color:rgba(113,63,18,.5)}
+#tool-calendar .p-2\.5{padding:.625rem}
+#tool-calendar .p-5{padding:1.25rem}
+#tool-calendar .px-1{padding-left:.25rem;padding-right:.25rem}
+#tool-calendar .px-3{padding-left:.75rem;padding-right:.75rem}
+#tool-calendar .px-4{padding-left:1rem;padding-right:1rem}
+#tool-calendar .py-0\.5{padding-top:.125rem;padding-bottom:.125rem}
+#tool-calendar .py-1{padding-top:.25rem;padding-bottom:.25rem}
+#tool-calendar .py-1\.5{padding-top:.375rem;padding-bottom:.375rem}
+#tool-calendar .py-6{padding-top:1.5rem;padding-bottom:1.5rem}
+#tool-calendar .pt-4{padding-top:1rem}
+#tool-calendar .text-center{text-align:center}
+#tool-calendar .font-display{font-family:Cinzel Decorative,serif}
+#tool-calendar .font-sans{font-family:Noto Sans,sans-serif}
+#tool-calendar .font-serif{font-family:"Noto Serif",serif}
+#tool-calendar .text-2xl{font-size:1.5rem;line-height:2rem}
+#tool-calendar .text-4xl{font-size:2.25rem;line-height:2.5rem}
+#tool-calendar .text-\[10px\]{font-size:10px}
+#tool-calendar .text-\[11px\]{font-size:11px}
+#tool-calendar .text-\[9px\]{font-size:9px}
+#tool-calendar .text-lg{font-size:1.125rem;line-height:1.75rem}
+#tool-calendar .text-sm{font-size:.875rem;line-height:1.25rem}
+#tool-calendar .text-xl{font-size:1.25rem;line-height:1.75rem}
+#tool-calendar .text-xs{font-size:.75rem;line-height:1rem}
+#tool-calendar .font-bold{font-weight:700}
+#tool-calendar .font-light{font-weight:300}
+#tool-calendar .font-semibold{font-weight:600}
+#tool-calendar .uppercase{text-transform:uppercase}
+#tool-calendar .italic{font-style:italic}
+#tool-calendar .leading-none{line-height:1}
+#tool-calendar .leading-tight{line-height:1.25}
+#tool-calendar .tracking-wide{letter-spacing:.025em}
+#tool-calendar .tracking-widest{letter-spacing:.1em}
+#tool-calendar .text-batik-100{--tw-text-opacity:1;color:rgb(214 242 228/var(--tw-text-opacity,1))}
+#tool-calendar .text-batik-200{--tw-text-opacity:1;color:rgb(170 227 200/var(--tw-text-opacity,1))}
+#tool-calendar .text-batik-400{--tw-text-opacity:1;color:rgb(63 176 139/var(--tw-text-opacity,1))}
+#tool-calendar .text-batik-600{--tw-text-opacity:1;color:rgb(18 117 88/var(--tw-text-opacity,1))}
+#tool-calendar .text-blue-400{--tw-text-opacity:1;color:rgb(96 165 250/var(--tw-text-opacity,1))}
+#tool-calendar .text-gray-100{--tw-text-opacity:1;color:rgb(243 244 246/var(--tw-text-opacity,1))}
+#tool-calendar .text-kraton-200{--tw-text-opacity:1;color:rgb(242 219 165/var(--tw-text-opacity,1))}
+#tool-calendar .text-kraton-300{--tw-text-opacity:1;color:rgb(233 192 110/var(--tw-text-opacity,1))}
+#tool-calendar .text-red-400{--tw-text-opacity:1;color:rgb(248 113 113/var(--tw-text-opacity,1))}
+#tool-calendar .text-yellow-300{--tw-text-opacity:1;color:rgb(253 224 71/var(--tw-text-opacity,1))}
+#tool-calendar .filter{filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}
+#tool-calendar .backdrop-blur{--tw-backdrop-blur:blur(8px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}
+#tool-calendar .transition-all{transition-property:all;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}
+#tool-calendar .hover\:scale-110:hover{--tw-scale-x:1.1;--tw-scale-y:1.1;transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}
+#tool-calendar .hover\:bg-batik-500:hover{--tw-bg-opacity:1;background-color:rgb(30 148 112/var(--tw-bg-opacity,1))}
+#tool-calendar .hover\:bg-batik-600:hover{--tw-bg-opacity:1;background-color:rgb(18 117 88/var(--tw-bg-opacity,1))}
+@media (min-width:768px){#tool-calendar .md\:text-3xl{font-size:1.875rem;line-height:2.25rem}}
+@media (min-width:1024px){#tool-calendar .lg\:max-h-none{max-height:none}
+#tool-calendar .lg\:w-\[40\%\]{width:40%}
+#tool-calendar .lg\:w-\[60\%\]{width:60%}
+#tool-calendar .lg\:flex-row{flex-direction:row}}
+#tool-calendar{background-color:#0a2818;background-image:radial-gradient(ellipse at 20% 10%,rgba(30,148,112,.15) 0%,transparent 55%),radial-gradient(ellipse at 80% 90%,rgba(212,133,42,.10) 0%,transparent 50%);min-height:100vh;min-height:100dvh;}
+#tool-calendar .ornament-border{border:1px solid rgba(30,148,112,.3);box-shadow:0 0 0 3px rgba(30,148,112,.08),inset 0 0 30px rgba(0,0,0,.3);}
+#tool-calendar .cal-cell{cursor:pointer;transition:all .18s ease;border-radius:8px;position:relative;overflow:hidden;}
+@media (hover:hover) and (pointer:fine){#tool-calendar .cal-cell:hover{background:rgba(30,148,112,.25);transform:translateY(-1px);box-shadow:0 4px 12px rgba(30,148,112,.3);}}
+#tool-calendar .cal-cell:active{background:rgba(30,148,112,.25);transform:translateY(-1px);box-shadow:0 4px 12px rgba(30,148,112,.3);}
+#tool-calendar .cal-cell.today{background:linear-gradient(135deg,#1e9470,#127558);box-shadow:0 0 0 2px #3fb08b,0 4px 16px rgba(30,148,112,.5);}
+#tool-calendar .cal-cell.selected{background:rgba(212,133,42,.25);box-shadow:0 0 0 2px #d4852a,0 4px 16px rgba(212,133,42,.4);}
+#tool-calendar .cal-cell.other-month{opacity:.3;}
+#tool-calendar .pasaran-legi{color:#fcd34d;}
+#tool-calendar .pasaran-pahing{color:#f87171;}
+#tool-calendar .pasaran-pon{color:#60a5fa;}
+#tool-calendar .pasaran-wage{color:#34d399;}
+#tool-calendar .pasaran-kliwon{color:#e879f9;}
+@keyframes fadeSlideIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)}}
+#tool-calendar .sidebar-content{animation:fadeSlideIn .3s ease forwards;}
+#tool-calendar .info-card{background:rgba(255,255,255,.04);border:1px solid rgba(30,148,112,.2);border-radius:12px;padding:14px 16px;margin-bottom:10px;transition:border-color .2s;}
+@media (hover:hover) and (pointer:fine){#tool-calendar .info-card:hover{border-color:rgba(30,148,112,.5);}}
+#tool-calendar .info-card .card-label{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#3fb08b;margin-bottom:6px;font-family:'Noto Sans',sans-serif;font-weight:600;}
+#tool-calendar .info-card .card-main{font-size:18px;font-weight:600;color:#f0faf5;font-family:'Noto Serif',serif;}
+#tool-calendar .info-card .card-sub{font-size:12px;color:#72ccab;margin-top:3px;font-family:'Noto Sans',sans-serif;}
+#tool-calendar .spinner{width:28px;height:28px;border:3px solid rgba(30,148,112,.2);border-top-color:#1e9470;border-radius:50%;animation:spin .7s linear infinite;margin:20px auto;}
+@keyframes spin{to{transform:rotate(360deg)}}
+#tool-calendar ::-webkit-scrollbar{width:5px}
+#tool-calendar ::-webkit-scrollbar-track{background:transparent}
+#tool-calendar ::-webkit-scrollbar-thumb{background:rgba(30,148,112,.4);border-radius:4px}
+#tool-calendar .header-line{height:2px;background:linear-gradient(90deg,transparent,#1e9470 30%,#d4852a 70%,transparent);}
+#tool-calendar .day-header-sun{color:#f87171;}
+#tool-calendar .day-header-sat{color:#60a5fa;}
+#tool-calendar .badge-pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:11px;font-weight:500;}
+#tool-calendar .wuku-badge{background:rgba(139,92,246,.2);border:1px solid rgba(139,92,246,.35);color:#c4b5fd;}
+#tool-calendar .pranata-badge{background:rgba(245,158,11,.15);border:1px solid rgba(245,158,11,.30);color:#fcd34d;}
+#tool-calendar .jawa-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px;}
+#tool-calendar .jawa-mini{background:rgba(255,255,255,.03);border:1px solid rgba(30,148,112,.15);border-radius:8px;padding:8px 10px;}
+#tool-calendar .jawa-mini-label{font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:#3fb08b;font-weight:600;margin-bottom:3px;}
+#tool-calendar .jawa-mini-val{font-size:13px;font-weight:600;color:#f0faf5;font-family:'Noto Serif',serif;}
+#tool-calendar .jawa-mini-sub{font-size:10px;color:#72ccab;margin-top:1px;}
+#tool-calendar .pillar-box{background:rgba(0,0,0,.28);border:1px solid rgba(220,38,38,.28);border-radius:10px;padding:9px 6px;text-align:center;}
+#tool-calendar .pillar-label{font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:#f87171;font-weight:600;margin-bottom:4px;font-family:'Noto Sans',sans-serif;}
+#tool-calendar .pillar-hz{font-size:24px;font-weight:700;color:#fef2f2;letter-spacing:1px;line-height:1;}
+#tool-calendar .pillar-pinyin{font-size:10px;color:#fca5a5;margin-top:2px;font-family:'Noto Sans',sans-serif;}
+#tool-calendar .pillar-elem{font-size:10px;margin-top:4px;font-family:'Noto Sans',sans-serif;font-weight:600;}
+#tool-calendar .elem-wood{color:#86efac;}
+#tool-calendar .elem-fire{color:#fca5a5;}
+#tool-calendar .elem-earth{color:#fde68a;}
+#tool-calendar .elem-metal{color:#e2e8f0;}
+#tool-calendar .elem-water{color:#93c5fd;}
+#tool-calendar .shichen-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:3px;margin-top:6px;}
+#tool-calendar .shichen-cell{background:rgba(0,0,0,.3);border:1px solid rgba(220,38,38,.15);border-radius:6px;padding:5px 2px;text-align:center;}
+#tool-calendar .shichen-cell.active{border-color:rgba(220,38,38,.8);background:rgba(220,38,38,.2);}
+#tool-calendar .sc-stem{font-size:11px;color:#fca5a5;display:block;}
+#tool-calendar .sc-branch{font-size:16px;font-weight:700;color:#fef2f2;display:block;line-height:1.1;}
+#tool-calendar .sc-time{font-size:8px;color:#9ca3af;display:block;margin-top:1px;}
+#tool-calendar .solar-term-box{background:rgba(251,191,36,.08);border:1px solid rgba(251,191,36,.28);border-radius:8px;padding:8px 10px;margin-top:6px;}
+#tool-calendar .cn-divider{height:1px;background:linear-gradient(90deg,transparent,rgba(220,38,38,.3),transparent);margin:10px 0;}
+#tool-calendar .cn-section-label{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#f87171;font-weight:600;margin-bottom:6px;font-family:'Noto Sans',sans-serif;}
+#tool-calendar .cn-mini{background:rgba(0,0,0,.2);border:1px solid rgba(220,38,38,.18);border-radius:8px;padding:8px 10px;}
+#tool-calendar .cn-mini-label{font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:#f87171;font-weight:600;margin-bottom:3px;}
+#tool-calendar .cn-mini-val{font-size:14px;font-weight:700;color:#fef2f2;font-family:'Noto Serif',serif;}
+#tool-calendar .cn-mini-sub{font-size:10px;color:#fca5a5;margin-top:1px;}
+/* === agecalc === */
+#tool-agecalc{--ink: #0d0d0d;
+      --paper: #f5f0e8;
+      --cream: #ede8dc;
+      --gold: #8a6214;
+      --gold-light: #e8b95a;
+      --rust: #9b3d2b;
+      --olive: #4a5c3a;
+      --muted: #7a6f60;}
+#tool-agecalc *{box-sizing: border-box;}
+#tool-agecalc{background-color: var(--paper);
+      color: var(--ink);
+      font-family: 'DM Mono', monospace;
+      min-height: 100vh;min-height: 100dvh;
+      position: relative;
+      overflow-x: hidden;}
+#tool-agecalc::before{content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none; z-index: 0; opacity: 0.4;}
+#tool-agecalc .page-border{position: fixed; background: var(--gold); z-index: 1; opacity: 0.3;}
+#tool-agecalc .page-border.top{top:12px;left:12px;right:12px;height:1px;}
+#tool-agecalc .page-border.bottom{bottom:12px;left:12px;right:12px;height:1px;}
+#tool-agecalc .page-border.left{top:12px;bottom:12px;left:12px;width:1px;}
+#tool-agecalc .page-border.right{top:12px;bottom:12px;right:12px;width:1px;}
+#tool-agecalc .main-wrap{position: relative; z-index: 2;
+      max-width: 740px; margin: 0 auto; padding: 60px 24px 80px;}
+#tool-agecalc .site-header{text-align: center; margin-bottom: 48px;}
+#tool-agecalc .eyebrow{font-size: 10px; font-weight: 500; letter-spacing: 0.25em;
+      text-transform: uppercase; color: var(--gold); margin-bottom: 12px;}
+#tool-agecalc h1{font-family: 'Playfair Display', serif;
+      font-size: clamp(2rem,6vw,3.2rem); font-weight: 700; line-height: 1.1;
+      color: var(--ink); margin: 0 0 10px;}
+#tool-agecalc h1 em{font-style: italic; color: var(--rust);}
+#tool-agecalc .tagline{font-size: 12px; letter-spacing: 0.1em; color: var(--muted);}
+#tool-agecalc .ornament{display:flex;align-items:center;gap:12px;margin:28px 0;}
+#tool-agecalc .ornament::before, #tool-agecalc .ornament::after{content:'';flex:1;height:1px;background:linear-gradient(to right,transparent,var(--gold));}
+#tool-agecalc .ornament::after{background:linear-gradient(to left,transparent,var(--gold));}
+#tool-agecalc .ornament-icon{color:var(--gold);font-size:14px;flex-shrink:0;}
+#tool-agecalc .input-card{background:var(--cream);border:1px solid rgba(200,151,58,.3);
+      border-radius:2px;padding:32px 36px;position:relative;margin-bottom:32px;}
+#tool-agecalc .input-card::before{content:'';position:absolute;top:4px;left:4px;right:4px;bottom:4px;
+      border:1px solid rgba(200,151,58,.1);pointer-events:none;border-radius:2px;}
+#tool-agecalc label{display:block;font-size:10px;letter-spacing:.2em;text-transform:uppercase;
+      color:var(--muted);margin-bottom:10px;}
+#tool-agecalc input[type="date"]{width:100%;background:var(--paper);border:1px solid rgba(200,151,58,.4);
+      border-radius:2px;padding:14px 16px;font-family:'DM Mono',monospace;
+      font-size:15px;color:var(--ink);outline:none;
+      transition:border-color .2s,box-shadow .2s;-webkit-appearance:none;cursor:pointer;}
+#tool-agecalc input[type="date"]:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(200,151,58,.12);}
+#tool-agecalc .today-note{font-size:10px;color:var(--muted);margin-top:8px;letter-spacing:.05em;}
+#tool-agecalc .today-note span{color:var(--gold);}
+#tool-agecalc .calc-btn{width:100%;margin-top:20px;background:var(--ink);color:var(--paper);
+      border:none;border-radius:2px;padding:16px;font-family:'DM Mono',monospace;
+      font-size:11px;font-weight:500;letter-spacing:.25em;text-transform:uppercase;
+      cursor:pointer;position:relative;overflow:hidden;transition:background .2s;}
+#tool-agecalc .calc-btn::after{content:'';position:absolute;inset:0;background:var(--gold);
+      transform:scaleX(0);transform-origin:left;transition:transform .3s ease;}
+#tool-agecalc .calc-btn:hover::after{transform:scaleX(1);}
+#tool-agecalc .calc-btn span{position:relative;z-index:1;}
+#tool-agecalc #result-section{display:none;}
+@keyframes fadeUp{
+      from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}
+    }
+#tool-agecalc .life-banner{text-align:center;border:1px solid rgba(200,151,58,.5);
+      border-radius:2px;padding:28px 32px;background:var(--cream);
+      position:relative;margin-bottom:20px;
+      animation:fadeUp .5s ease both;}
+#tool-agecalc .life-banner::before{content:'';position:absolute;top:5px;left:5px;right:5px;bottom:5px;
+      border:1px solid rgba(200,151,58,.2);pointer-events:none;border-radius:2px;}
+#tool-agecalc .life-banner-title{font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:700;
+      color:var(--ink);margin-bottom:16px;letter-spacing:.05em;}
+#tool-agecalc .life-banner-title span{color:var(--gold);}
+#tool-agecalc .life-dob{font-size:11px;letter-spacing:.2em;text-transform:uppercase;
+      color:var(--muted);margin-bottom:18px;}
+#tool-agecalc .life-dob strong{color:var(--gold);font-weight:500;}
+#tool-agecalc .info-lines{text-align:left;max-width:520px;margin:0 auto;}
+#tool-agecalc .info-line{display:flex;gap:8px;font-size:12px;line-height:1.7;
+      color:var(--ink);padding:3px 0;border-bottom:1px dashed rgba(200,151,58,.15);}
+#tool-agecalc .info-line:last-child{border-bottom:none;}
+#tool-agecalc .info-label{color:var(--muted);min-width:24px;flex-shrink:0;font-size:11px;}
+#tool-agecalc .info-value{color:var(--ink);}
+#tool-agecalc .info-value b{color:var(--rust);font-weight:500;}
+#tool-agecalc .info-value .hl{color:var(--gold);}
+#tool-agecalc .section-title{font-family:'Playfair Display',serif;font-size:1rem;font-style:italic;
+      color:var(--muted);text-align:center;margin-bottom:16px;font-weight:400;}
+#tool-agecalc .cards-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:12px;}
+#tool-agecalc .stat-card{background:var(--cream);border:1px solid rgba(200,151,58,.25);border-radius:2px;
+      padding:18px 16px;position:relative;overflow:hidden;
+      transition:transform .2s,box-shadow .2s;animation:fadeUp .6s ease both;}
+@media (hover:hover) and (pointer:fine){#tool-agecalc .stat-card:hover{transform:translateY(-2px);box-shadow:0 6px 24px rgba(0,0,0,.08);}}
+#tool-agecalc .stat-card:active{transform:translateY(-2px);box-shadow:0 6px 24px rgba(0,0,0,.08);}
+#tool-agecalc .stat-card::before{content:'';position:absolute;top:0;left:0;width:24px;height:24px;
+      border-top:2px solid var(--gold);border-left:2px solid var(--gold);opacity:.4;}
+#tool-agecalc .stat-card:nth-child(1){animation-delay:.05s}
+#tool-agecalc .stat-card:nth-child(2){animation-delay:.10s}
+#tool-agecalc .stat-card:nth-child(3){animation-delay:.15s}
+#tool-agecalc .stat-card:nth-child(4){animation-delay:.20s}
+#tool-agecalc .stat-card:nth-child(5){animation-delay:.25s}
+#tool-agecalc .stat-card:nth-child(6){animation-delay:.30s}
+#tool-agecalc .stat-unit{font-size:9px;letter-spacing:.25em;text-transform:uppercase;color:var(--muted);margin-bottom:4px;}
+#tool-agecalc .stat-value{font-family:'Playfair Display',serif;font-size:clamp(1.6rem,4vw,2.4rem);font-weight:700;color:var(--ink);line-height:1;margin-bottom:4px;}
+#tool-agecalc .stat-desc{font-size:10px;color:var(--muted);line-height:1.4;}
+#tool-agecalc .card-abad   .stat-value{color:var(--rust)}
+#tool-agecalc .card-dekade .stat-value{color:var(--olive)}
+#tool-agecalc .card-windu  .stat-value{color:#5a3e7a}
+#tool-agecalc .card-tahun  .stat-value{color:var(--gold)}
+#tool-agecalc .card-bulan  .stat-value{color:var(--rust)}
+#tool-agecalc .card-hari   .stat-value{color:var(--ink)}
+#tool-agecalc .total-days-bar{background:var(--ink);color:var(--paper);border-radius:2px;padding:20px 24px;
+      display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;
+      animation:fadeUp .6s .35s ease both;}
+#tool-agecalc .total-days-bar .label{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:rgba(245,240,232,.5);}
+#tool-agecalc .total-days-bar .value{font-family:'Playfair Display',serif;font-size:1.8rem;font-weight:700;color:var(--gold-light);}
+#tool-agecalc .fun-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:4px;
+      animation:fadeUp .6s .4s ease both;}
+#tool-agecalc .fun-card{background:var(--cream);border:1px solid rgba(200,151,58,.2);border-radius:2px;
+      padding:14px 16px;text-align:center;}
+#tool-agecalc .fun-card .fun-label{font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-bottom:6px;}
+#tool-agecalc .fun-card .fun-value{font-family:'Playfair Display',serif;font-size:1rem;font-style:italic;color:var(--ink);}
+#tool-agecalc .color-dot{display:inline-block;width:10px;height:10px;border-radius:50%;
+      margin-right:4px;vertical-align:middle;border:1px solid rgba(0,0,0,.1);}
+#tool-agecalc .cal-wrap{animation:fadeUp .6s .45s ease both;
+      border:1px solid rgba(200,151,58,.3);border-radius:2px;overflow:hidden;}
+#tool-agecalc .cal-table{width:100%;border-collapse:collapse;font-size:12px;}
+#tool-agecalc .cal-table th{background:var(--ink);color:var(--paper);padding:10px 16px;
+      text-align:left;font-size:9px;letter-spacing:.2em;text-transform:uppercase;font-weight:500;}
+#tool-agecalc .cal-table th:last-child{text-align:right;}
+#tool-agecalc .cal-table .group-row td{background:rgba(200,151,58,.12);color:var(--gold);
+      font-size:9px;letter-spacing:.18em;text-transform:uppercase;
+      padding:6px 16px;font-weight:500;}
+#tool-agecalc .cal-table tr.data-row td{padding:9px 16px;border-bottom:1px solid rgba(200,151,58,.1);
+      vertical-align:top;}
+#tool-agecalc .cal-table tr.data-row:nth-child(even) td{background:rgba(237,232,220,.5);}
+#tool-agecalc .cal-table tr.data-row:hover td{background:rgba(200,151,58,.07);}
+#tool-agecalc .cal-table .cal-name{color:var(--muted);min-width:180px;}
+#tool-agecalc .cal-table .cal-date{color:var(--ink);text-align:right;font-weight:400;}
+#tool-agecalc .cal-table .cal-date .em{color:var(--rust);font-style:italic;}
+#tool-agecalc .site-footer{text-align:center;margin-top:60px;font-size:10px;letter-spacing:.1em;color:var(--muted);}
+#tool-agecalc .site-footer a{color:var(--gold);text-decoration:none;}
+@media(max-width:520px){#tool-agecalc .cards-grid{grid-template-columns:1fr 1fr}
+#tool-agecalc .input-card{padding:24px 20px}
+#tool-agecalc .total-days-bar{flex-direction:column;gap:8px;text-align:center}
+#tool-agecalc .life-banner{padding:20px 16px}
+#tool-agecalc .info-line{flex-direction:column;gap:2px}
+#tool-agecalc .cal-table{font-size:11px}
+#tool-agecalc .cal-table .cal-name{min-width:120px}}
+#tool-agecalc.dark{--paper: #14120e;
+      --cream: #1e1b15;
+      --ink:   #ece5d8;
+      --muted: #a2977f;}
+#tool-agecalc.dark body{background-color: var(--paper);}
+#tool-agecalc.dark body::before{opacity: 0.22;}
 </style>
 <script type="application/ld+json">
 {
@@ -52,21 +905,10 @@ iframe{width:100%;height:calc(100vh - 230px);height:calc(100dvh - 230px);min-hei
   "operatingSystem": "Any",
   "browserRequirements": "Requires JavaScript",
   "inLanguage": "id-ID",
-  "isPartOf": {
-    "@type": "WebSite",
-    "@id": "https://rebornian48.my.id/#website"
-  },
-  "offers": {
-    "@type": "Offer",
-    "price": "0",
-    "priceCurrency": "IDR"
-  },
-  "publisher": {
-    "@type": "Organization",
-    "name": "rebornian48",
-    "url": "https://rebornian48.my.id/"
-  },
-  "description": "Waktu & Kalender — dashboard jam, cuaca, dan adzan plus kalender Nusantara dan kalkulator usia dalam satu tempat."
+  "isPartOf": { "@type": "WebSite", "@id": "https://rebornian48.my.id/#website" },
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "IDR" },
+  "publisher": { "@type": "Organization", "name": "rebornian48", "url": "https://rebornian48.my.id/" },
+  "description": "Waktu & Kalender — dashboard jam, cuaca, dan adzan plus kalender Nusantara dan kalkulator usia dalam satu halaman."
 }
 </script>
 </head>
@@ -75,41 +917,2014 @@ iframe{width:100%;height:calc(100vh - 230px);height:calc(100dvh - 230px);min-hei
   <div class="app-head">
     <span class="pill">Waktu · Cuaca · Kalender</span>
     <h1>Waktu &amp; <span class="accent">Kalender</span></h1>
-    <p>Dashboard jam · cuaca · adzan, kalender Nusantara (Masehi × Hijriah × Cina × Jawa), dan kalkulator usia — dalam satu tempat.</p>
+    <p>Dashboard jam · cuaca · adzan, kalender Nusantara (Masehi × Hijriah × Cina × Jawa), dan kalkulator usia — satu halaman.</p>
   </div>
 
-  <div class="tabs" role="tablist">
-    <button class="tab" aria-selected="true"  data-tab="dashboard"><span class="ic">🕐</span> Dashboard</button>
-    <button class="tab" aria-selected="false" data-tab="kalender"><span class="ic">📅</span> Kalender</button>
-    <button class="tab" aria-selected="false" data-tab="usia"><span class="ic">🎂</span> Usia</button>
+  <div class="wtabs" role="tablist">
+    <button class="wtab" aria-selected="true"  data-tab="dashboard"><span class="ic">🕐</span> Dashboard</button>
+    <button class="wtab" aria-selected="false" data-tab="kalender"><span class="ic">📅</span> Kalender</button>
+    <button class="wtab" aria-selected="false" data-tab="usia"><span class="ic">🎂</span> Usia</button>
   </div>
 
   <div class="frame-card">
-    <div class="panel on" id="panel-dashboard"><iframe title="Dashboard — waktu, cuaca &amp; adzan" data-src="/waktukita/"></iframe></div>
-    <div class="panel" id="panel-kalender"><iframe title="Kalender Nusantara" data-src="/calendar/"></iframe></div>
-    <div class="panel" id="panel-usia"><iframe title="Kalkulator Usia" data-src="/calendar/agecalc.php"></iframe></div>
+    <section class="wpane on" id="tp-dashboard" role="tabpanel">
+      <div class="miniroot" id="tool-waktukita">
+        <div class="appbody">
+
+
+  <main class="shell">
+
+    <section class="hero" id="waktu">
+      <div class="hero-copy">
+        <span class="pill">
+          <span class="pulse-dot"></span> Realtime · Tanpa login
+        </span>
+        <h1 class="headline">
+          Waktu, cuaca & <span class="mark">adzan</span><br>
+          semua ada <span class="accent">di sini</span><span class="star">✦</span>
+        </h1>
+        <p class="lead">
+          Dashboard harian buat kamu — jam lokal, cuaca real-time,
+          jadwal adzan (Kemenag RI). <b>Gratis selamanya.</b>
+        </p>
+
+        <div class="clock-block">
+          <div class="clock-top">
+            <div class="clock-label">Waktu Lokal</div>
+            <div class="fmt-toggle" role="group" aria-label="Format jam">
+              <button type="button" data-fmt-btn="24" aria-pressed="true">24j</button>
+              <button type="button" data-fmt-btn="12" aria-pressed="false">12j</button>
+            </div>
+          </div>
+          <div class="clock" id="clock" aria-live="off">
+            <span id="hm">--:--</span><span class="sec" id="ss">--</span><span class="ap" id="ap" hidden></span>
+          </div>
+          <div class="date-line" id="dateLine">Memuat tanggal…</div>
+        </div>
+
+        <div class="chip-row">
+          <a class="chip" href="#cuaca">
+            <span class="chip-ic">☀</span>
+            <span><b>Cuaca</b><em>Open-Meteo</em></span>
+          </a>
+          <a class="chip" href="#adzan">
+            <span class="chip-ic">☾</span>
+            <span><b>Adzan</b><em>Kemenag RI</em></span>
+          </a>
+          <a class="chip-text" href="#lokasi">PANDUAN LOKASI →</a>
+          <a class="chip-text" href="#tools">LIHAT SEMUA →</a>
+        </div>
+      </div>
+
+    </section>
+
+    <section class="year" id="year">
+      <header class="year-head">
+        <h2 class="year-title">Year <span class="grad">Progress</span> <span id="yearNum">—</span></h2>
+        <p class="year-sub">Terinspirasi dari <a href="https://yearsprogress.com" target="_blank" rel="noopener">yearsprogress.com</a></p>
+      </header>
+      <div class="year-big" id="yearPct">—</div>
+      <div class="year-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <div class="year-bar-fill" id="yearBarFill"></div>
+      </div>
+      <div class="year-bar-labels">
+        <span>Jan 1</span>
+        <span id="yearEnd">Dec 31</span>
+      </div>
+      <p class="year-toward">Menuju Tahun Baru <b id="yearNext">—</b></p>
+
+      <div class="year-stats">
+        <div class="ystat">
+          <div class="ystat-lbl">Tahun baru jatuh pada</div>
+          <div class="ystat-val ystat-y" id="yNewDate">—</div>
+        </div>
+        <div class="ystat">
+          <div class="ystat-lbl">Progress tahun ini</div>
+          <div class="ystat-val ystat-g" id="yPct">—</div>
+        </div>
+        <div class="ystat">
+          <div class="ystat-lbl">Waktu yang telah berlalu</div>
+          <div class="ystat-val ystat-o" id="yPassed">— <em>hari</em></div>
+        </div>
+        <div class="ystat">
+          <div class="ystat-lbl">Sisa waktu tahun ini</div>
+          <div class="ystat-val ystat-p" id="yLeft">— <em>hari</em></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid" id="tools">
+
+      <article class="card" id="cardWeather">
+        <header class="card-head">
+          <h2>Cuaca Saat Ini</h2>
+          <span class="tag tag-warm" id="cuaca">Live</span>
+        </header>
+        <div class="weather-main">
+          <div class="temp" id="wTemp">—</div>
+          <div class="cond" id="wCond">menunggu lokasi…</div>
+        </div>
+        <div class="weather-meta">
+          <div>Terasa <b id="wFeels">—</b></div>
+          <div>Kelembapan <b id="wHum">—</b></div>
+          <div>Angin <b id="wWind">—</b></div>
+          <div>Presipitasi <b id="wPrec">—</b></div>
+        </div>
+        <div class="status" id="wStatus"></div>
+      </article>
+
+      <article class="card" id="cardAdzan">
+        <header class="card-head">
+          <h2>Jadwal Adzan</h2>
+          <span class="tag tag-cool" id="adzan">Kemenag</span>
+        </header>
+        <div class="adzan-next">
+          <div>
+            <div class="lbl">Berikutnya</div>
+            <div class="name" id="adzanNextName">—</div>
+          </div>
+          <div class="cd" id="adzanCd">--:--:--</div>
+        </div>
+        <ul class="adzan-list" id="adzanList">
+          <li><span>Subuh</span><span class="time" data-adzan="Fajr">—</span></li>
+          <li><span>Terbit</span><span class="time" data-adzan="Sunrise">—</span></li>
+          <li><span>Dzuhur</span><span class="time" data-adzan="Dhuhr">—</span></li>
+          <li><span>Ashar</span><span class="time" data-adzan="Asr">—</span></li>
+          <li><span>Maghrib</span><span class="time" data-adzan="Maghrib">—</span></li>
+          <li><span>Isya</span><span class="time" data-adzan="Isha">—</span></li>
+        </ul>
+        <div class="status" id="aStatus"></div>
+      </article>
+
+      <article class="card" id="cardLoc">
+        <header class="card-head">
+          <h2>Lokasi Anda</h2>
+          <span class="tag" id="lokasi">GPS/IP</span>
+        </header>
+        <div>
+          <div class="loc-place" id="locPlace">Menunggu izin lokasi…</div>
+          <div class="loc-region" id="locRegion"></div>
+        </div>
+        <div class="coords">
+          <span>Lintang</span><b id="locLat">—</b>
+          <span>Bujur</span><b id="locLon">—</b>
+          <span>Akurasi</span><b id="locAcc">—</b>
+          <span>Zona</span><b id="locTz">—</b>
+        </div>
+        <div class="map" id="map" aria-label="Peta lokasi"></div>
+        <button type="button" class="refresh" id="refreshBtnCard">Perbarui lokasi</button>
+        <div class="status" id="lStatus"></div>
+      </article>
+
+    </section>
+
+    <footer class="meta">
+      <div>
+        Sumber:
+        <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a> ·
+        <a href="https://aladhan.com/prayer-times-api" target="_blank" rel="noopener">Aladhan (Kemenag RI)</a> ·
+        <a href="https://www.bigdatacloud.com/geocoding-apis/free-reverse-geocode-to-city-api" target="_blank" rel="noopener">BigDataCloud</a>
+      </div>
+      <div id="lastUpdate">—</div>
+    </footer>
+
+  </main>
+        </div>
+      </div>
+    </section>
+    <section class="wpane" id="tp-kalender" role="tabpanel">
+      <div class="miniroot" id="tool-calendar">
+        <div class="appbody font-sans text-gray-100 py-6 px-4">
+<header class="max-w-7xl mx-auto mb-6 text-center">
+  <h1 class="font-display text-2xl md:text-3xl text-batik-200 tracking-widest mb-1">Kalender Nusantara</h1>
+  <p class="text-kraton-300 text-sm tracking-widest uppercase font-sans font-light">Masehi &nbsp;·&nbsp; Hijriah &nbsp;·&nbsp; Cina &nbsp;·&nbsp; Jawa</p>
+  <div class="header-line mt-3 max-w-md mx-auto"></div>
+  <nav style="margin-top:14px;display:inline-flex;gap:6px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:999px;padding:4px;">
+    <span style="padding:6px 16px;border-radius:999px;background:rgba(200,153,62,.2);color:#e2b96a;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;">Kalender</span>
+    <a href="#usia" onclick="document.querySelector('[data-tab=usia]').click();return false;" style="padding:6px 16px;border-radius:999px;color:rgba(255,255,255,.6);font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;transition:color .2s;" onmouseover="this.style.color='#e2b96a'" onmouseout="this.style.color='rgba(255,255,255,.6)'">Kalkulator Usia</a>
+  </nav>
+</header>
+
+<main class="max-w-7xl mx-auto flex flex-col lg:flex-row gap-5">
+
+  <section class="lg:w-[60%] ornament-border rounded-2xl p-5 bg-parang-mid/60 backdrop-blur">
+    <div class="flex items-center justify-between mb-5">
+      <button id="btn-prev" class="w-9 h-9 rounded-full bg-batik-700/60 hover:bg-batik-600 text-batik-200 flex items-center justify-center transition-all hover:scale-110 border border-batik-600/40">&#9664;</button>
+      <div class="text-center">
+        <div id="display-month-year"  class="font-serif text-xl text-batik-100 font-semibold tracking-wide"></div>
+        <div id="display-hijri-month" class="text-xs text-kraton-300 mt-0.5 font-sans"></div>
+      </div>
+      <button id="btn-next" class="w-9 h-9 rounded-full bg-batik-700/60 hover:bg-batik-600 text-batik-200 flex items-center justify-center transition-all hover:scale-110 border border-batik-600/40">&#9654;</button>
+    </div>
+    <div class="flex justify-center mb-4">
+      <button id="btn-today" class="px-4 py-1.5 rounded-full text-xs font-sans font-semibold tracking-widest uppercase bg-batik-600/50 hover:bg-batik-500 border border-batik-500/40 text-batik-100 transition-all">◎ Hari Ini</button>
+    </div>
+    <div id="day-headers" class="grid grid-cols-7 mb-2 text-center"></div>
+    <div id="cal-grid"    class="grid grid-cols-7 gap-1"></div>
+    <div class="mt-5 pt-4 border-t border-batik-800/60 flex flex-wrap gap-x-4 gap-y-1 justify-center text-xs font-sans">
+      <span class="pasaran-legi font-semibold">⬤ Legi</span><span class="pasaran-pahing font-semibold">⬤ Pahing</span>
+      <span class="pasaran-pon font-semibold">⬤ Pon</span><span class="pasaran-wage font-semibold">⬤ Wage</span>
+      <span class="pasaran-kliwon font-semibold">⬤ Kliwon</span>
+    </div>
+  </section>
+
+  <aside class="lg:w-[40%] ornament-border rounded-2xl p-5 bg-parang-mid/60 backdrop-blur overflow-y-auto max-h-[80vh] lg:max-h-none">
+    <div id="sidebar-placeholder" class="flex flex-col items-center justify-center h-full min-h-[200px] text-batik-400">
+      <div class="text-4xl mb-3">🗓</div>
+      <p class="font-serif text-sm italic text-center">Klik sebuah tanggal untuk<br>melihat informasi lengkap</p>
+    </div>
+    <div id="sidebar-loading" class="hidden"><div class="spinner"></div><p class="text-center text-batik-400 text-xs mt-2 font-sans">Memuat data...</p></div>
+    <div id="sidebar-content" class="hidden sidebar-content"></div>
+  </aside>
+
+</main>
+
+<footer class="max-w-7xl mx-auto mt-6 text-center text-xs text-batik-400 font-sans">
+  Hijriah via <span class="text-batik-400">Aladhan API</span> &nbsp;·&nbsp;
+  Cina via <span class="text-batik-400">solarlunar + Ganzhi / Jié Qì engine</span> &nbsp;·&nbsp;
+  Jawa via <span class="text-batik-400">Sultan Agung (Kurup Asapon)</span>
+</footer>
+        </div>
+      </div>
+    </section>
+    <section class="wpane" id="tp-usia" role="tabpanel">
+      <div class="miniroot" id="tool-agecalc">
+        <div class="appbody">
+<div class="page-border top"></div>
+  <div class="page-border bottom"></div>
+  <div class="page-border left"></div>
+  <div class="page-border right"></div>
+
+  <div class="main-wrap">
+
+    <header class="site-header">
+      <p class="eyebrow">⟡ Perhitungan Usia ⟡</p>
+      <h1>This Is<br/><em>Your Life</em></h1>
+      <p class="tagline">Abad · Dekade · Windu · Tahun · Bulan · Hari · Shio · Kalender Dunia</p>
+      <nav style="margin-top:18px;display:inline-flex;gap:6px;background:rgba(0,0,0,.05);border:1px solid rgba(0,0,0,.1);border-radius:999px;padding:4px;">
+        <a href="index.php" style="padding:6px 16px;border-radius:999px;color:rgba(0,0,0,.55);font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;font-family:inherit;">Kalender</a>
+        <span style="padding:6px 16px;border-radius:999px;background:var(--gold,#a8802a);color:#fff;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;">Kalkulator Usia</span>
+      </nav>
+    </header>
+
+    <div class="ornament"><span class="ornament-icon">✦</span></div>
+
+    <!-- INPUT CARD -->
+    <div class="input-card">
+      <label for="birthdate">Masukkan Tanggal Lahir</label>
+      <input type="date" id="birthdate" max="" />
+      <p class="today-note">Hari ini: <span id="today-display"></span></p>
+      <button class="calc-btn" id="calcBtn"><span>Hitung Sekarang</span></button>
+    </div>
+
+    <!-- RESULT SECTION -->
+    <div id="result-section">
+
+      <!-- THIS IS YOUR LIFE BANNER -->
+      <div class="life-banner">
+        <p class="life-banner-title"><span>★</span> This is Your Life <span>★</span></p>
+        <p class="life-dob">Tanggal lahir = <strong id="tiyldob">—</strong></p>
+        <div class="info-lines">
+          <div class="info-line"><span class="info-label">☉</span><span class="info-value" id="li-hari">—</span></div>
+          <div class="info-line"><span class="info-label">🎨</span><span class="info-value" id="li-warna">—</span></div>
+          <div class="info-line"><span class="info-label">⏳</span><span class="info-value" id="li-hidup">—</span></div>
+          <div class="info-line"><span class="info-label">📅</span><span class="info-value" id="li-hari-total">—</span></div>
+          <div class="info-line"><span class="info-label">🔖</span><span class="info-value" id="li-milestone">—</span></div>
+          <div class="info-line"><span class="info-label">🎂</span><span class="info-value" id="li-ultah">—</span></div>
+          <div class="info-line"><span class="info-label">🐾</span><span class="info-value" id="li-shio">—</span></div>
+          <div class="info-line"><span class="info-label">🌟</span><span class="info-value" id="li-zodiak">—</span></div>
+          <div class="info-line"><span class="info-label">🀄</span><span class="info-value" id="li-china">—</span></div>
+        </div>
+      </div>
+
+      <div class="ornament"><span class="ornament-icon">◆</span></div>
+      <p class="section-title">Perhitungan Usia dalam Berbagai Satuan Waktu</p>
+
+      <!-- STAT CARDS -->
+      <div class="cards-grid">
+        <div class="stat-card card-abad">
+          <p class="stat-unit">Abad</p>
+          <p class="stat-value" id="val-abad">0</p>
+          <p class="stat-desc">desimal · 1 abad = 100 thn<br/><span id="sisa-abad-txt"></span></p>
+        </div>
+        <div class="stat-card card-dekade">
+          <p class="stat-unit">Dekade</p>
+          <p class="stat-value" id="val-dekade">0</p>
+          <p class="stat-desc">desimal · 1 dekade = 10 thn<br/><span id="sisa-dekade-txt"></span></p>
+        </div>
+        <div class="stat-card card-windu">
+          <p class="stat-unit">Windu</p>
+          <p class="stat-value" id="val-windu">0</p>
+          <p class="stat-desc">desimal · 1 windu = 8 thn<br/><span id="sisa-windu-txt"></span></p>
+        </div>
+        <div class="stat-card card-tahun">
+          <p class="stat-unit">Tahun</p>
+          <p class="stat-value" id="val-tahun">0</p>
+          <p class="stat-desc">desimal sejak lahir<br/><span id="sisa-tahun-txt"></span></p>
+        </div>
+        <div class="stat-card card-bulan">
+          <p class="stat-unit">Total Bulan</p>
+          <p class="stat-value" id="val-bulan">0</p>
+          <p class="stat-desc">sejak tanggal lahir<br/>&nbsp;</p>
+        </div>
+        <div class="stat-card card-hari">
+          <p class="stat-unit">Total Hari</p>
+          <p class="stat-value" id="val-hari">0</p>
+          <p class="stat-desc">sejak tanggal lahir<br/>&nbsp;</p>
+        </div>
+      </div>
+
+      <div class="total-days-bar">
+        <div>
+          <p class="label">Tepat hingga hari ini</p>
+          <p style="font-size:11px;color:rgba(245,240,232,.4);margin-top:2px;letter-spacing:.05em" id="exact-age-text"></p>
+        </div>
+        <div class="value" id="val-total-hari">0</div>
+      </div>
+
+      <div class="fun-row">
+        <div class="fun-card">
+          <p class="fun-label">Zodiak Barat</p>
+          <p class="fun-value" id="val-zodiak">—</p>
+        </div>
+        <div class="fun-card">
+          <p class="fun-label">Shio</p>
+          <p class="fun-value" id="val-shio">—</p>
+        </div>
+        <div class="fun-card">
+          <p class="fun-label">Lahir Hari</p>
+          <p class="fun-value" id="val-hari-lahir">—</p>
+        </div>
+      </div>
+
+      <div class="ornament"><span class="ornament-icon">◆</span></div>
+      <p class="section-title">Tabel Penanggalan Dunia</p>
+
+      <!-- CALENDAR TABLE -->
+      <div class="cal-wrap">
+        <table class="cal-table">
+          <thead>
+            <tr>
+              <th>Kalender</th>
+              <th>Tanggal Lahir</th>
+            </tr>
+          </thead>
+          <tbody>
+            <!-- BARAT & ASIA TENGGARA -->
+            <tr class="group-row"><td colspan="2">⊞ Barat &amp; Asia Tenggara</td></tr>
+            <tr class="data-row"><td class="cal-name">Gregorian (Masehi)</td><td class="cal-date" id="c-gregorian">—</td></tr>
+            <tr class="data-row"><td class="cal-name">Julian (Romawi)</td><td class="cal-date" id="c-julian">—</td></tr>
+            <tr class="data-row"><td class="cal-name">ISO (Minggu)</td><td class="cal-date" id="c-iso">—</td></tr>
+            <tr class="data-row"><td class="cal-name">Thai Solar (Suriyakati)</td><td class="cal-date" id="c-thai">—</td></tr>
+
+            <!-- TIMUR TENGAH -->
+            <tr class="group-row"><td colspan="2">☽ Timur Tengah &amp; Islam</td></tr>
+            <tr class="data-row"><td class="cal-name">Hijriah (Aritmatika)</td><td class="cal-date" id="c-hijri">—</td></tr>
+
+            <!-- JAWA & BALI -->
+            <tr class="group-row"><td colspan="2">⬡ Jawa</td></tr>
+            <tr class="data-row"><td class="cal-name">Kalender Jawa (AJ)</td><td class="cal-date" id="c-jawa">—</td></tr>
+            <tr class="data-row"><td class="cal-name">Pawukon (Wuku)</td><td class="cal-date" id="c-wuku">—</td></tr>
+            <tr class="data-row"><td class="cal-name">Pasaran (Pancawara)</td><td class="cal-date" id="c-pasaran">—</td></tr>
+
+            <!-- TIONGHOA -->
+            <tr class="group-row"><td colspan="2">☯ Tionghoa</td></tr>
+            <tr class="data-row"><td class="cal-name">Tionghoa (Siklus Sexagenary)</td><td class="cal-date" id="c-china">—</td></tr>
+            <tr class="data-row"><td class="cal-name">Shio</td><td class="cal-date" id="c-shio">—</td></tr>
+            <tr class="data-row"><td class="cal-name">Usia Tionghoa</td><td class="cal-date" id="c-china-age">—</td></tr>
+
+            <!-- BENGALI -->
+            <tr class="group-row"><td colspan="2">◈ Asia Selatan</td></tr>
+            <tr class="data-row"><td class="cal-name">Bengali (Bongabdo)</td><td class="cal-date" id="c-bengali">—</td></tr>
+
+            <!-- MAYA -->
+            <tr class="group-row"><td colspan="2">⊕ Maya (Mesoamerika)</td></tr>
+            <tr class="data-row"><td class="cal-name">Maya Long Count</td><td class="cal-date" id="c-mayan-lc">—</td></tr>
+            <tr class="data-row"><td class="cal-name">Maya Tzolkin (Keagamaan)</td><td class="cal-date" id="c-mayan-tz">—</td></tr>
+            <tr class="data-row"><td class="cal-name">Maya Haab (Sipil)</td><td class="cal-date" id="c-mayan-hb">—</td></tr>
+
+            <!-- TIMUR LAUT AFRIKA -->
+            <tr class="group-row"><td colspan="2">☥ Afrika Timur Laut</td></tr>
+            <tr class="data-row"><td class="cal-name">Koptik (Anno Martyrum)</td><td class="cal-date" id="c-coptic">—</td></tr>
+            <tr class="data-row"><td class="cal-name">Etiopia (Amete Alem)</td><td class="cal-date" id="c-ethiopia">—</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+    </div><!-- /result-section -->
+
+    <footer class="site-footer">
+      <p>Dibuat dengan ♥ oleh <a href="https://rebornian48.my.id" target="_blank" rel="noopener noreferrer">Rebornian48</a></p>
+    </footer>
+
+  </div><!-- /main-wrap -->
+        </div>
+      </div>
+    </section>
   </div>
-  <p class="hint">Tiap alat tetap bisa dibuka langsung: /waktukita/ · /calendar/ · /calendar/agecalc.php</p>
+  <p class="endnote">Semua alat berjalan 100% di browser (data jadwal via API publik). Ganti tab tanpa menunggu.</p>
 </div>
 
 <script src="/assets/brand.js" data-app="waktu" defer></script>
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script>
 (function(){
   'use strict';
-  function ensure(tab){
-    var f=document.querySelector('#panel-'+tab+' iframe');
-    if(f && !f.src && f.dataset.src) f.src=f.dataset.src;
+  var tabs=document.querySelectorAll('.wtab');
+  var panes=document.querySelectorAll('.wpane');
+  function activate(name){
+    tabs.forEach(function(t){t.setAttribute('aria-selected',t.dataset.tab===name?'true':'false')});
+    panes.forEach(function(p){p.classList.toggle('on',p.id==='tp-'+name)});
+    // let Leaflet (and anything size-aware) reccompute when its panel becomes visible
+    try{window.dispatchEvent(new Event('resize'));}catch(e){}
   }
-  ensure('dashboard');
-  document.querySelectorAll('.tab').forEach(function(t){
-    t.addEventListener('click',function(){
-      document.querySelectorAll('.tab').forEach(function(x){x.setAttribute('aria-selected','false')});
-      t.setAttribute('aria-selected','true');
-      document.querySelectorAll('.panel').forEach(function(p){p.classList.remove('on')});
-      var tab=t.dataset.tab;
-      document.getElementById('panel-'+tab).classList.add('on');
-      ensure(tab);
+  tabs.forEach(function(t){t.addEventListener('click',function(){activate(t.dataset.tab)})});
+  activate('dashboard');
+})();
+</script>
+<script>
+/* waktukita */
+(function(){
+var _r=document.getElementById('tool-waktukita');
+(function () {
+  'use strict';
+
+  // ---------- theme ----------
+  const THEME_KEY = 'rebornian.theme';
+  const themeBtns = _r.querySelectorAll('[data-theme-btn]');
+  const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const savedTheme = localStorage.getItem(THEME_KEY) || (prefersDark ? 'dark' : 'light');
+  applyThemeRaw(savedTheme);
+  themeBtns.forEach(b => b.addEventListener('click', ev => switchTheme(b.dataset.themeBtn, ev)));
+
+  function applyThemeRaw(t) {
+    document.documentElement.setAttribute('data-theme', t);
+    localStorage.setItem(THEME_KEY, t);
+    themeBtns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.themeBtn === t)));
+    if (window.__map) applyMapTiles(t);
+  }
+
+  function switchTheme(t, ev) {
+    const root = document.documentElement;
+    if (root.getAttribute('data-theme') === t) return;
+    const cx = ev ? (ev.clientX / window.innerWidth * 100) : 90;
+    const cy = ev ? (ev.clientY / window.innerHeight * 100) : 5;
+    root.style.setProperty('--tx', cx + '%');
+    root.style.setProperty('--ty', cy + '%');
+
+    const enableFallback = () => {
+      root.classList.add('theme-anim');
+      setTimeout(() => root.classList.remove('theme-anim'), 600);
+    };
+
+    if (document.startViewTransition && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      document.startViewTransition(() => applyThemeRaw(t));
+    } else {
+      enableFallback();
+      applyThemeRaw(t);
+    }
+  }
+
+  // ---------- clock ----------
+  const HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+  const BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+  const hmEl = document.getElementById('hm');
+  const ssEl = document.getElementById('ss');
+  const apEl = document.getElementById('ap');
+  const dateEl = document.getElementById('dateLine');
+
+  const tzEl = document.getElementById('locTz');
+  tzEl.textContent = Intl.DateTimeFormat().resolvedOptions().timeZone || '—';
+
+  function pad(n) { return String(n).padStart(2, '0'); }
+
+  // state must exist before first tick() call below
+  let nextAdzan = null; // { name, date, key }
+  let adzanTimes = null; // { Fajr: 'HH:MM', ... }
+
+  // ---------- clock format ----------
+  const FMT_KEY = 'dashboard.clockFmt';
+  const fmtBtns = _r.querySelectorAll('[data-fmt-btn]');
+  let clockFmt = localStorage.getItem(FMT_KEY) || '24';
+  // initial UI sync (tick() runs later after all deps declared)
+  fmtBtns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.fmtBtn === clockFmt)));
+  apEl.hidden = (clockFmt !== '12');
+  fmtBtns.forEach(b => b.addEventListener('click', () => applyFmt(b.dataset.fmtBtn)));
+  function applyFmt(f) {
+    clockFmt = (f === '12') ? '12' : '24';
+    localStorage.setItem(FMT_KEY, clockFmt);
+    fmtBtns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.fmtBtn === clockFmt)));
+    apEl.hidden = (clockFmt !== '12');
+    tick();
+  }
+
+  // ---------- year progress (must init before tick) ----------
+  const yEls = {
+    num: document.getElementById('yearNum'),
+    end: document.getElementById('yearEnd'),
+    next: document.getElementById('yearNext'),
+    big: document.getElementById('yearPct'),
+    bar: document.getElementById('yearBarFill'),
+    barWrap: document.querySelector('.year-bar'),
+    date: document.getElementById('yNewDate'),
+    pct: document.getElementById('yPct'),
+    passed: document.getElementById('yPassed'),
+    left: document.getElementById('yLeft'),
+  };
+
+  function updateYearProgress(now) {
+    const y = now.getFullYear();
+    const start = new Date(y, 0, 1, 0, 0, 0, 0);
+    const end = new Date(y + 1, 0, 1, 0, 0, 0, 0);
+    const total = end - start;
+    const elapsed = now - start;
+    const pct = (elapsed / total) * 100;
+
+    yEls.num.textContent = y;
+    yEls.next.textContent = y + 1;
+    yEls.end.textContent = `Dec 31, ${y}`;
+    yEls.big.textContent = pct.toFixed(7);
+    yEls.bar.style.width = pct.toFixed(4) + '%';
+    yEls.barWrap.setAttribute('aria-valuenow', pct.toFixed(2));
+
+    const nd = new Date(y + 1, 0, 1);
+    yEls.date.textContent = `${HARI[nd.getDay()]}, 1 Januari ${y + 1}`;
+    yEls.pct.textContent = pct.toFixed(2) + '%';
+    const dayMs = 86400000;
+    const passedDays = Math.floor(elapsed / dayMs);
+    const leftDays = Math.ceil((end - now) / dayMs);
+    yEls.passed.innerHTML = `${passedDays} <em>hari</em>`;
+    yEls.left.innerHTML = `${leftDays} <em>hari</em>`;
+  }
+
+  function tick() {
+    const now = new Date();
+    let h = now.getHours();
+    if (clockFmt === '12') {
+      const ap = h >= 12 ? 'PM' : 'AM';
+      h = h % 12; if (h === 0) h = 12;
+      apEl.textContent = ap;
+    }
+    hmEl.textContent = `${pad(h)}:${pad(now.getMinutes())}`;
+    ssEl.textContent = pad(now.getSeconds());
+    dateEl.innerHTML = `<strong>${HARI[now.getDay()]}</strong>, ${now.getDate()} ${BULAN[now.getMonth()]} ${now.getFullYear()}`;
+    if (nextAdzan) updateCountdown(now);
+    updateYearProgress(now);
+  }
+  tick();
+  setInterval(tick, 1000);
+
+  // ---------- state ----------
+  const adzanNextName = document.getElementById('adzanNextName');
+  const adzanCd = document.getElementById('adzanCd');
+
+  function updateCountdown(now) {
+    const diff = nextAdzan.date - now;
+    if (diff <= 0) {
+      recomputeNextFromList();
+      return;
+    }
+    const h = Math.floor(diff / 3600000);
+    const m = Math.floor((diff % 3600000) / 60000);
+    const s = Math.floor((diff % 60000) / 1000);
+    adzanCd.textContent = `${pad(h)}:${pad(m)}:${pad(s)}`;
+  }
+
+  // ---------- location ----------
+  const locPlace = document.getElementById('locPlace');
+  const locRegion = document.getElementById('locRegion');
+  const locLat = document.getElementById('locLat');
+  const locLon = document.getElementById('locLon');
+  const locAcc = document.getElementById('locAcc');
+  const lStatus = document.getElementById('lStatus');
+  const wStatus = document.getElementById('wStatus');
+  const aStatus = document.getElementById('aStatus');
+  const lastUpdate = document.getElementById('lastUpdate');
+  document.querySelectorAll('#refreshBtn, #refreshBtnCard').forEach(b => b.addEventListener('click', getLocation));
+
+  function getLocation() {
+    if (!('geolocation' in navigator)) {
+      lStatus.textContent = 'Browser tidak mendukung geolokasi.';
+      lStatus.classList.add('err');
+      fallbackIP();
+      return;
+    }
+    lStatus.textContent = 'Meminta izin lokasi…';
+    lStatus.classList.remove('err');
+    navigator.geolocation.getCurrentPosition(
+      pos => {
+        const { latitude, longitude, accuracy } = pos.coords;
+        onLocation(latitude, longitude, accuracy, 'GPS');
+      },
+      err => {
+        lStatus.textContent = `Geolokasi ditolak (${err.message}). Menggunakan estimasi IP…`;
+        lStatus.classList.add('err');
+        fallbackIP();
+      },
+      { enableHighAccuracy: true, timeout: 12000, maximumAge: 300000 }
+    );
+  }
+
+  async function fallbackIP() {
+    try {
+      const r = await fetch('https://ipapi.co/json/');
+      if (!r.ok) throw new Error('IP lookup gagal');
+      const d = await r.json();
+      onLocation(d.latitude, d.longitude, null, 'IP');
+    } catch (e) {
+      lStatus.textContent = 'Gagal mendeteksi lokasi.';
+      lStatus.classList.add('err');
+    }
+  }
+
+  async function onLocation(lat, lon, acc, source) {
+    locLat.textContent = lat.toFixed(4) + '°';
+    locLon.textContent = lon.toFixed(4) + '°';
+    locAcc.textContent = acc ? `±${Math.round(acc)} m` : source;
+    lStatus.textContent = '';
+    lStatus.classList.remove('err');
+    lastUpdate.textContent = 'Diperbarui ' + new Date().toLocaleTimeString('id-ID');
+
+    renderMap(lat, lon, acc);
+    reverseGeocode(lat, lon);
+    fetchWeather(lat, lon);
+    fetchAdzan(lat, lon);
+  }
+
+  // ---------- map ----------
+  const TILES = {
+    light: {
+      url: 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',
+      attribution: '&copy; OpenStreetMap &copy; CARTO'
+    },
+    dark: {
+      url: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
+      attribution: '&copy; OpenStreetMap &copy; CARTO'
+    }
+  };
+
+  function applyMapTiles(theme) {
+    if (!window.__map || !window.__tileLayer) return;
+    const conf = TILES[theme] || TILES.light;
+    window.__map.removeLayer(window.__tileLayer);
+    window.__tileLayer = L.tileLayer(conf.url, {
+      maxZoom: 19, subdomains: 'abcd', attribution: conf.attribution
+    }).addTo(window.__map);
+  }
+
+  function renderMap(lat, lon, acc) {
+    if (typeof L === 'undefined') {
+      // Leaflet belum siap — retry
+      setTimeout(() => renderMap(lat, lon, acc), 200);
+      return;
+    }
+    const theme = document.documentElement.getAttribute('data-theme') || 'light';
+    const conf = TILES[theme] || TILES.light;
+
+    if (!window.__map) {
+      window.__map = L.map('map', { zoomControl: true, attributionControl: true })
+        .setView([lat, lon], 14);
+      window.__tileLayer = L.tileLayer(conf.url, {
+        maxZoom: 19, subdomains: 'abcd', attribution: conf.attribution
+      }).addTo(window.__map);
+      window.__marker = L.circleMarker([lat, lon], {
+        radius: 8, color: '#ff3b6b', weight: 3,
+        fillColor: '#ff3b6b', fillOpacity: .35
+      }).addTo(window.__map);
+      if (acc) {
+        window.__accCircle = L.circle([lat, lon], {
+          radius: acc, color: '#ff3b6b', weight: 1,
+          fillColor: '#ff3b6b', fillOpacity: .08
+        }).addTo(window.__map);
+      }
+      setTimeout(() => window.__map.invalidateSize(), 150);
+    } else {
+      window.__map.setView([lat, lon], 14);
+      window.__marker.setLatLng([lat, lon]);
+      if (window.__accCircle) window.__map.removeLayer(window.__accCircle);
+      if (acc) {
+        window.__accCircle = L.circle([lat, lon], {
+          radius: acc, color: '#ff3b6b', weight: 1,
+          fillColor: '#ff3b6b', fillOpacity: .08
+        }).addTo(window.__map);
+      }
+    }
+  }
+
+  async function reverseGeocode(lat, lon) {
+    try {
+      const r = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=id`);
+      const d = await r.json();
+      locPlace.textContent = d.city || d.locality || d.principalSubdivision || 'Lokasi tidak dikenal';
+      const parts = [d.principalSubdivision, d.countryName].filter(Boolean);
+      locRegion.textContent = parts.join(', ');
+    } catch (e) {
+      locPlace.textContent = 'Koordinat diketahui';
+      locRegion.textContent = '';
+    }
+  }
+
+  // ---------- weather ----------
+  const WMO = {
+    0: ['Cerah', '☀️'],
+    1: ['Sebagian cerah', '🌤️'], 2: ['Berawan sebagian', '⛅'], 3: ['Mendung', '☁️'],
+    45: ['Berkabut', '🌫️'], 48: ['Kabut beku', '🌫️'],
+    51: ['Gerimis ringan', '🌦️'], 53: ['Gerimis', '🌦️'], 55: ['Gerimis lebat', '🌦️'],
+    56: ['Gerimis dingin', '🌧️'], 57: ['Gerimis dingin lebat', '🌧️'],
+    61: ['Hujan ringan', '🌧️'], 63: ['Hujan', '🌧️'], 65: ['Hujan lebat', '🌧️'],
+    66: ['Hujan dingin', '🌧️'], 67: ['Hujan dingin lebat', '🌧️'],
+    71: ['Salju ringan', '🌨️'], 73: ['Salju', '🌨️'], 75: ['Salju lebat', '🌨️'],
+    77: ['Butir salju', '🌨️'],
+    80: ['Hujan singkat', '🌦️'], 81: ['Hujan singkat lebat', '🌧️'], 82: ['Hujan deras', '⛈️'],
+    85: ['Salju singkat', '🌨️'], 86: ['Salju singkat lebat', '🌨️'],
+    95: ['Badai petir', '⛈️'], 96: ['Badai + hujan es', '⛈️'], 99: ['Badai + hujan es besar', '⛈️']
+  };
+
+  async function fetchWeather(lat, lon) {
+    const wTemp = document.getElementById('wTemp');
+    const wCond = document.getElementById('wCond');
+    wTemp.textContent = '—';
+    wCond.textContent = 'memuat cuaca…';
+    wStatus.textContent = '';
+    wStatus.classList.remove('err');
+    try {
+      const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}` +
+        `&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,precipitation` +
+        `&timezone=auto&wind_speed_unit=kmh`;
+      const r = await fetch(url);
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const d = await r.json();
+      const c = d.current;
+      const [label, icon] = WMO[c.weather_code] || ['—', '•'];
+      wTemp.textContent = Math.round(c.temperature_2m) + '°';
+      wCond.innerHTML = `<span aria-hidden="true">${icon}</span> ${label}`;
+      document.getElementById('wFeels').textContent = Math.round(c.apparent_temperature) + '°C';
+      document.getElementById('wHum').textContent = Math.round(c.relative_humidity_2m) + '%';
+      document.getElementById('wWind').textContent = Math.round(c.wind_speed_10m) + ' km/j';
+      document.getElementById('wPrec').textContent = (c.precipitation ?? 0) + ' mm';
+    } catch (e) {
+      wStatus.textContent = 'Gagal memuat cuaca: ' + e.message;
+      wStatus.classList.add('err');
+    }
+  }
+
+  // ---------- adzan ----------
+  async function fetchAdzan(lat, lon) {
+    aStatus.textContent = '';
+    aStatus.classList.remove('err');
+    try {
+      const now = new Date();
+      const dd = pad(now.getDate());
+      const mm = pad(now.getMonth() + 1);
+      const yyyy = now.getFullYear();
+      // method 20 = Kemenag RI
+      const url = `https://api.aladhan.com/v1/timings/${dd}-${mm}-${yyyy}?latitude=${lat}&longitude=${lon}&method=20`;
+      const r = await fetch(url);
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const d = await r.json();
+      adzanTimes = d.data.timings;
+      document.querySelectorAll('[data-adzan]').forEach(el => {
+        const key = el.dataset.adzan;
+        const t = adzanTimes[key];
+        el.textContent = t || '—';
+      });
+      recomputeNextFromList();
+    } catch (e) {
+      aStatus.textContent = 'Gagal memuat jadwal adzan: ' + e.message;
+      aStatus.classList.add('err');
+    }
+  }
+
+  function recomputeNextFromList() {
+    if (!adzanTimes) return;
+    const order = [
+      ['Fajr', 'Subuh'],
+      ['Dhuhr', 'Dzuhur'],
+      ['Asr', 'Ashar'],
+      ['Maghrib', 'Maghrib'],
+      ['Isha', 'Isya']
+    ];
+    const now = new Date();
+    let next = null;
+
+    document.querySelectorAll('#adzanList li').forEach(li => {
+      li.classList.remove('passed');
+      li.dataset.next = 'false';
     });
+
+    for (const [key, label] of order) {
+      const t = adzanTimes[key];
+      if (!t) continue;
+      const [h, m] = t.split(':').map(Number);
+      const d = new Date(now);
+      d.setHours(h, m, 0, 0);
+      const li = document.querySelector(`[data-adzan="${key}"]`).parentElement;
+      if (d < now) {
+        li.classList.add('passed');
+      } else if (!next) {
+        next = { name: label, date: d, key };
+        li.dataset.next = 'true';
+      }
+    }
+    if (!next) {
+      // semua sudah lewat — target Subuh besok
+      const [h, m] = adzanTimes.Fajr.split(':').map(Number);
+      const d = new Date(now);
+      d.setDate(d.getDate() + 1);
+      d.setHours(h, m, 0, 0);
+      next = { name: 'Subuh (besok)', date: d, key: 'Fajr' };
+    }
+    nextAdzan = next;
+    adzanNextName.textContent = next.name;
+  }
+
+  // ---------- boot ----------
+  getLocation();
+
+  // refresh cuaca + adzan tiap 15 menit
+  setInterval(() => {
+    const lat = parseFloat(locLat.textContent);
+    const lon = parseFloat(locLon.textContent);
+    if (!isNaN(lat) && !isNaN(lon)) {
+      fetchWeather(lat, lon);
+      fetchAdzan(lat, lon);
+    }
+  }, 15 * 60 * 1000);
+})();
+})();
+</script>
+<script>
+/* calendar */
+(function(){
+const lunarInfo = [
+    0x04bd8,0x04ae0,0x0a570,0x054d5,0x0d260,0x0d950,0x16554,0x056a0,0x09ad0,0x055d2,
+    0x04ae0,0x0a5b6,0x0a4d0,0x0d250,0x1d255,0x0b540,0x0d6a0,0x0ada2,0x095b0,0x14977,
+    0x04970,0x0a4b0,0x0b4b5,0x06a50,0x06d40,0x1ab54,0x02b60,0x09570,0x052f2,0x04970,
+    0x06566,0x0d4a0,0x0ea50,0x06e95,0x05ad0,0x02b60,0x186e3,0x092e0,0x1c8d7,0x0c950,
+    0x0d4a0,0x1d8a6,0x0b550,0x056a0,0x1a5b4,0x025d0,0x092d0,0x0d2b2,0x0a950,0x0b557,
+    0x06ca0,0x0b550,0x15355,0x04da0,0x0a5d0,0x14573,0x052b0,0x0a9a8,0x0e950,0x06aa0,
+    0x0aea6,0x0ab50,0x04b60,0x0aae4,0x0a570,0x05260,0x0f263,0x0d950,0x05b57,0x056a0,
+    0x096d0,0x04dd5,0x04ad0,0x0a4d0,0x0d4d4,0x0d250,0x0d558,0x0b540,0x0b6a0,0x195a6,
+    0x095b0,0x049b0,0x0a974,0x0a4b0,0x0b27a,0x06a50,0x06d40,0x0af46,0x0ab60,0x09570,
+    0x04af5,0x04970,0x064b0,0x074a3,0x0ea50,0x06aa0,0x0a6b6,0x056a0,0x02b60,0x09177,
+    0x025d0,0x092d0,0x0cab5,0x0a950,0x0b4a0,0x0baa4,0x0ad50,0x055d9,0x04ba0,0x0a5b0,
+    0x15176,0x052b0,0x0f92f,0x0e950,0x06c20,0x0ada0,0x0ab60,
+    0x093b5,0x04b60,0x0aae0,0x0a570,0x05260,0x0e930,0x0d950,
+    0x1d554,0x056a0,0x096d0,0x04dd5,0x04ad0,0x0a4d0,0x0d4d4,
+    0x0d252,0x0d558,0x0b540,0x0b6a0,0x195a6,0x095b0,0x049b0,
+    0x0a974,0x0a4b0,0x0b27a,0x06a50,0x06d40,0x0af46,0x0ab60,
+    0x09570,0x04af5,0x04970,0x064b0,0x074a3,0x0ea50,0x06aa0,
+    0x0a6b6,0x056a0,0x02b60,0x09177,0x025d0,0x092d0,0x0cab5,
+    0x0a950,0x0b4a0,0x0baa4,0x0ad50,0x055d9,0x04ba0,0x0a5b0,
+    0x15176,0x052b0,0x0f92f,0x0e950,0x06c20,0x0ada0,
+    0x0ab61,0x093b0,0x04b60,0x0aae0,0x0a570,0x05260,0x0e933,0x0d950,0x1d557,0x056a0,
+    0x096d0,0x04dd5,0x04ad0,0x0a4d0,0x0d4d4,0x0d252,0x0d558,0x0b540,0x0b6a0,0x195a6,
+    0x095b0,0x049b0,0x0a974,0x0a4b0,0x0b27a,0x06a50,0x06d40,0x0af46,0x0ab60,0x09570,
+    0x04af5,0x04970,0x064b0,0x074a3,0x0ea50,0x06aa0,0x0a6b6,0x056a0,0x02b60,0x09177,
+    0x025d0,0x092d0,0x0cab5,0x0a950,0x0b4a0,0x0baa4,0x0ad50,0x055d9,0x04ba0,0x0a5b0,
+    0x15176,0x052b0,0x0f92f,0x0e950,0x06c20,0x0ada0,0x0ab61,0x093b0,0x04b60,0x0aae0,
+    0x0a570,0x05260,0x0e933,0x0d950,0x1d557,0x056a0,0x096d0,0x04dd5,0x04ad0,0x0a4d0,
+    0x0d4d4,0x0d252,0x0d558,0x0b540,0x0b6a0,0x195a6,0x095b0,0x049b0,0x0a974,0x0a4b0
+  ];
+  const lunarMonthName = [
+    '正月 Zhēngyuè','二月 Èryuè','三月 Sānyuè','四月 Sìyuè',
+    '五月 Wǔyuè','六月 Liùyuè','七月 Qīyuè','八月 Bāyuè',
+    '九月 Jiǔyuè','十月 Shíyuè','十一月 Shíyīyuè','十二月 Shíèryuè'
+  ];
+  const lunarDayName = [
+    '初一','初二','初三','初四','初五','初六','初七','初八','初九','初十',
+    '十一','十二','十三','十四','十五','十六','十七','十八','十九','二十',
+    '廿一','廿二','廿三','廿四','廿五','廿六','廿七','廿八','廿九','三十'
+  ];
+  function lunarYearDays(y){let s=29*12;for(let i=0x8000;i>0x8;i>>=1)if((lunarInfo[y]&i)!==0)s++;return s+leapDays(y);}
+  function leapMonth(y){return lunarInfo[y]&0xf;}
+  function leapDays(y){if(leapMonth(y))return(lunarInfo[y]&0x10000)?30:29;return 0;}
+  function monthDays(y,m){return(lunarInfo[y]&(0x10000>>m))?30:29;}
+  function daysBetween(y1,m1,d1,y2,m2,d2){return Math.round((Date.UTC(y2,m2-1,d2)-Date.UTC(y1,m1-1,d1))/86400000);}
+  function solar2lunar(sY,sM,sD){
+    const off=daysBetween(1900,1,31,sY,sM,sD);
+    let lY,lM,lD,temp=0,i;
+    for(i=0;i<lunarInfo.length&&temp<=off;i++)temp+=lunarYearDays(i);
+    if(temp>off){i--;temp-=lunarYearDays(i);}
+    lY=i+1900;
+    let leap=leapMonth(i),ilm=false;
+    temp=off-temp;
+    for(let m=1;m<=12&&temp>=0;m++){
+      if(leap>0&&m===(leap+1)&&!ilm){--m;ilm=true;temp-=leapDays(i);}else temp-=monthDays(i,m);
+      if(ilm&&m===(leap+1))ilm=false;
+      if(temp>=0)lM=m;
+    }
+    lM=lM||1; lD=temp+monthDays(i,lM)+1;
+    const ti=((lY-4)%10+10)%10, di=((lY-4)%12+12)%12;
+    return{lYear:lY,lMonth:lM,lDay:lD,isLeap:lM===leap,
+      monthName:lunarMonthName[lM-1],dayName:lunarDayName[lD-1]||String(lD),
+      lunarShioIdx:di};
+  }
+  window.SolarLunar={solar2lunar};
+  
+
+$(function(){
+
+/* ============================================================
+   DATA — KALENDER JAWA
+============================================================ */
+const NAMA_HARI=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+const SAPTAWARA=[
+  {jawa:'Ahad',   skt:'Radite',   makna:'Meneng (diam)'         },
+  {jawa:'Senen',  skt:'Soma',     makna:'Maju'                  },
+  {jawa:'Seloso', skt:'Hanggara', makna:'Mundur'                },
+  {jawa:'Rebo',   skt:'Budha',    makna:'Mangiwa (belok kiri)'  },
+  {jawa:'Kemis',  skt:'Respati',  makna:'Manengen (belok kanan)'},
+  {jawa:'Jemuah', skt:'Sukra',    makna:'Munggah (naik)'        },
+  {jawa:'Setu',   skt:'Tumpak',   makna:'Temurun (turun)'       },
+];
+const PASARAN_DATA={
+  'Legi':  {cls:'pasaran-legi',   makna:'Manis',  patrap:'Mungkur (berbalik)'},
+  'Pahing':{cls:'pasaran-pahing', makna:'Pahit',  patrap:'Madep (menghadap)' },
+  'Pon':   {cls:'pasaran-pon',    makna:'Petak',  patrap:'Sare (tidur)'      },
+  'Wage':  {cls:'pasaran-wage',   makna:'Cemeng', patrap:'Lenggah (duduk)'   },
+  'Kliwon':{cls:'pasaran-kliwon', makna:'Asih',   patrap:'Jumeneng (berdiri)'},
+};
+const PASARAN=['Legi','Pahing','Pon','Wage','Kliwon'];
+const NEPTU_HARI={Ahad:5,Senen:4,Seloso:3,Rebo:7,Kemis:8,Jemuah:6,Setu:9};
+const NEPTU_PASARAN={Legi:5,Pahing:9,Pon:7,Wage:4,Kliwon:8};
+const SASI_JAWA=['Sura','Sapar','Mulud','Bakda Mulud','Jumadilawal','Jumadilakir','Rejeb','Ruwah','Pasa','Sawal','Sela','Besar'];
+const SASI_MAKNA=['Rijal','Wiwit','Kanda','Ambuka','Wiwara','Rahsa','Purwa','Dumadi','Madya','Wujud','Wusana','Kosong'];
+const SASI_WARANA=['Warana','Wadana','Wijangga','Wiyana','Widada','Widarpa','Wilapa','Wahana','Wanana','Wurana','Wujana','Wujala'];
+// =============================================
+// DATA HIJRIAH LENGKAP
+// Sumber: Wikipedia Islamic Calendar + hijri-calendar.com
+// =============================================
+
+// Terjemahan nama bulan (Indonesia)
+const BULAN_HIJRI_ID={'Muharram':'Muharram','Safar':'Safar','Rabi al-awwal':"Rabi'ul Awal",'Rabi al-thani':"Rabi'ul Akhir",'Jumada al-awwal':'Jumadil Awal','Jumada al-thani':'Jumadil Akhir','Rajab':'Rajab',"Sha'ban":"Sya'ban",'Ramadan':'Ramadan','Shawwal':'Syawal',"Dhu al-Qi'dah":'Dzulkaidah','Dhu al-Hijjah':'Dzulhijjah'};
+
+// Data lengkap 12 bulan Hijriah
+// sacred: bulan haram (dilarang berperang) — Muharram(1), Rajab(7), Dzulqaidah(11), Dzulhijjah(12)
+// Sumber: Wikipedia Islamic Calendar, Surah At-Tawbah 9:36
+const BULAN_HIJRI_DATA = [
+  { no:1,  ar:'مُحَرَّم',    en:'Muharram',       id:"Muharram",        meaning:'Yang Diharamkan',        sacred:true,  days:30, note:'Bulan pertama & suci. 10 Muharram = Hari Asyura.' },
+  { no:2,  ar:'صَفَر',       en:'Safar',           id:'Safar',           meaning:'Kosong/Perjalanan',      sacred:false, days:29, note:'Nama dari kebiasaan Arab meninggalkan rumah.' },
+  { no:3,  ar:'رَبِيع ٱلْأَوَّل', en:'Rabi al-awwal', id:"Rabi'ul Awal",   meaning:'Musim Semi Pertama',     sacred:false, days:30, note:'12 Rabi\'ul Awal = Maulid Nabi Muhammad ﷺ.' },
+  { no:4,  ar:'رَبِيع ٱلثَّانِي', en:'Rabi al-thani', id:"Rabi'ul Akhir",  meaning:'Musim Semi Kedua',       sacred:false, days:29, note:'Juga disebut Rabi\' al-Akhir.' },
+  { no:5,  ar:'جُمَادَىٰ ٱلْأُولَىٰ', en:'Jumada al-awwal', id:'Jumadil Awal', meaning:'Musim Kering Pertama', sacred:false, days:30, note:'Nama dari kata Arab untuk tanah membeku.' },
+  { no:6,  ar:'جُمَادَىٰ ٱلثَّانِيَة', en:'Jumada al-thani', id:'Jumadil Akhir', meaning:'Musim Kering Kedua', sacred:false, days:29, note:'Juga disebut Jumada al-Akhirah.' },
+  { no:7,  ar:'رَجَب',       en:'Rajab',           id:'Rajab',           meaning:'Yang Dimuliakan',         sacred:true,  days:30, note:'Bulan suci. 27 Rajab = Isra\' Mi\'raj.' },
+  { no:8,  ar:'شَعْبَان',    en:"Sha'ban",         id:"Sya'ban",         meaning:'Terpencar/Berpencar',     sacred:false, days:29, note:'15 Sya\'ban = Nisfu Sya\'ban (malam pengampunan).' },
+  { no:9,  ar:'رَمَضَان',    en:'Ramadan',         id:'Ramadan',         meaning:'Sangat Panas/Membakar',   sacred:false, days:30, note:'Bulan puasa wajib. Malam Lailatul Qadar di 10 hari terakhir.' },
+  { no:10, ar:'شَوَّال',     en:'Shawwal',         id:'Syawal',          meaning:'Terangkat/Meningkat',     sacred:false, days:29, note:'1 Syawal = Idul Fitri (Lebaran).' },
+  { no:11, ar:'ذُو ٱلْقَعْدَة', en:"Dhu al-Qi'dah",  id:'Dzulqaidah',     meaning:'Bulan Duduk/Istirahat',  sacred:true,  days:30, note:'Bulan suci. Persiapan haji.' },
+  { no:12, ar:'ذُو ٱلْحِجَّة', en:'Dhu al-Hijjah',  id:'Dzulhijjah',     meaning:'Bulan Haji',              sacred:true,  days:29, note:'Bulan suci. 8-13 = Haji. 10 Dzulhijjah = Idul Adha.' },
+];
+
+// Hari dalam seminggu Islam (Sumber: Wikipedia Islamic Calendar)
+// Hari Islam dimulai dari matahari terbenam; nama hari diurutkan dari Ahad (Minggu)
+const HARI_ISLAM = [
+  { no:1, ar:'ٱلْأَحَد',    en:'al-Ahad',    id:'Ahad (Minggu)',  meaning:'Yang Satu (Esa)' },
+  { no:2, ar:'الاِثْنَيْن', en:'al-Ithnayn', id:'Isnain (Senin)', meaning:'Yang Kedua' },
+  { no:3, ar:'ٱلثُّلَاثَاء',en:'ath-Thulatha', id:"Tsulasa' (Selasa)", meaning:'Yang Ketiga' },
+  { no:4, ar:'ٱلْأَرْبِعَاء',en:"al-Arbi'a", id:"Arba'a (Rabu)",  meaning:'Yang Keempat' },
+  { no:5, ar:'ٱلْخَمِيس',  en:'al-Khamis',  id:'Khamis (Kamis)', meaning:'Yang Kelima' },
+  { no:6, ar:'ٱلْجُمْعَة', en:"al-Jum'ah",  id:"Jum'ah (Jumat)", meaning:'Hari Berkumpul' },
+  { no:7, ar:'ٱلسَّبْت',   en:'as-Sabt',    id:'Sabt (Sabtu)',   meaning:'Istirahat/Shabbat' },
+];
+
+// Hari-hari istimewa Islam: [bulanNo, hariNo/range, nama, keterangan, ikon]
+const HARI_ISTIMEWA_ISLAM = [
+  { bulan:1,  hari:1,  nama:'Tahun Baru Islam',        ket:'Awal Muharram 1 AH — Hijrah Nabi ﷺ ke Madinah', ikon:'🌙' },
+  { bulan:1,  hari:10, nama:'Hari Asyura',              ket:"Puasa sunnah. Nabi Musa AS diselamatkan dari Fir'aun.", ikon:'⭐' },
+  { bulan:3,  hari:12, nama:'Maulid Nabi ﷺ',           ket:'Hari lahir Nabi Muhammad ﷺ di Mekkah (570 M).', ikon:'🌟' },
+  { bulan:7,  hari:27, nama:"Isra' Mi'raj",             ket:'Perjalanan malam Nabi ﷺ dari Mekkah ke Baitul Maqdis & Sidratul Muntaha.', ikon:'✨' },
+  { bulan:8,  hari:15, nama:"Nisfu Sya'ban",            ket:"Malam pengampunan dosa. Catatan amal setahun diangkat.", ikon:'🌕' },
+  { bulan:9,  hari:1,  nama:'Awal Ramadan',             ket:'Mulai puasa wajib sebulan penuh (saum/shiyam).', ikon:'🌙' },
+  { bulan:9,  hari:17, nama:'Nuzulul Quran',            ket:'Peringatan turunnya Al-Quran pertama kali di Gua Hira.', ikon:'📖' },
+  { bulan:9,  hari:21, nama:'Malam Lailatul Qadar',     ket:'Malam lebih baik dari 1000 bulan. Kemungkinan di malam ganjil terakhir Ramadan.', ikon:'💫' },
+  { bulan:9,  hari:23, nama:'Malam Lailatul Qadar',     ket:'Malam ganjil akhir Ramadan — kemungkinan Lailatul Qadar.', ikon:'💫' },
+  { bulan:9,  hari:25, nama:'Malam Lailatul Qadar',     ket:'Malam ganjil akhir Ramadan — kemungkinan Lailatul Qadar.', ikon:'💫' },
+  { bulan:9,  hari:27, nama:'Malam Lailatul Qadar',     ket:'Malam paling umum disebut sebagai Lailatul Qadar.', ikon:'💫' },
+  { bulan:9,  hari:29, nama:'Malam Lailatul Qadar',     ket:'Malam ganjil terakhir Ramadan — kemungkinan Lailatul Qadar.', ikon:'💫' },
+  { bulan:10, hari:1,  nama:'Idul Fitri (Lebaran)',     ket:"Hari Raya setelah sebulan puasa. Salat Id, zakat fitrah, silaturahmi.", ikon:'🎉' },
+  { bulan:11, hari:8,  nama:'Tarwiyah (awal Haji)',     ket:'Jemaah haji berangkat dari Mekkah menuju Mina.', ikon:'🕋' },
+  { bulan:12, hari:9,  nama:'Hari Arafah',              ket:'Wukuf di Padang Arafah — puncak ibadah haji. Puasa sunnah bagi non-haji.', ikon:'🌄' },
+  { bulan:12, hari:10, nama:'Idul Adha (Qurban)',       ket:"Hari Raya Kurban. Peringatan kesediaan Nabi Ibrahim AS menyembelih putranya.", ikon:'🐑' },
+  { bulan:12, hari:11, nama:'Hari Tasyrik',             ket:'Hari-hari tasyrik (11-13 Dzulhijjah). Larangan berpuasa.', ikon:'🌙' },
+  { bulan:12, hari:12, nama:'Hari Tasyrik',             ket:'Hari-hari tasyrik (11-13 Dzulhijjah). Larangan berpuasa.', ikon:'🌙' },
+  { bulan:12, hari:13, nama:'Hari Tasyrik (Terakhir)',  ket:'Akhir hari-hari tasyrik. Akhir Nafar Tsani dalam haji.', ikon:'🌙' },
+];
+
+// Deskripsi fase bulan berdasarkan tanggal Hijri
+// Kalender Hijri: bulan baru = tanggal 1 (hilal), purnama = tanggal 14-15
+function getFaseQamar(hDay) {
+  if      (hDay === 1)              return { ikon:'🌑', nama:'Hilal (Bulan Baru)',    ket:'Awal bulan — hilal mulai terlihat setelah matahari terbenam.' };
+  else if (hDay <= 6)               return { ikon:'🌒', nama:'Bulan Sabit Muda',      ket:'Cahaya bulan makin bertambah (hilal berkembang).' };
+  else if (hDay <= 9)               return { ikon:'🌓', nama:'Bulan Separuh Awal',    ket:"Bulan setengah — disebut 'al-Badr al-Awwal' dalam tradisi Islam." };
+  else if (hDay <= 13)              return { ikon:'🌔', nama:'Bulan Cembung Awal',    ket:'Mendekati purnama.' };
+  else if (hDay === 14)             return { ikon:'🌕', nama:'Purnama Sidhi',         ket:"Tanggal 14 — malam purnama pertama, disebut 'Purnama Sidhi' dalam Jawa." };
+  else if (hDay === 15)             return { ikon:'🌕', nama:'Purnama (al-Badr)',     ket:"Bulan purnama penuh (البدر). Dalam tradisi Islam, malam yang sangat mulia." };
+  else if (hDay <= 19)              return { ikon:'🌖', nama:'Bulan Cembung Akhir',   ket:'Cahaya bulan mulai berkurang.' };
+  else if (hDay <= 22)              return { ikon:'🌗', nama:'Bulan Separuh Akhir',   ket:"Disebut 'Panglong' dalam tradisi Jawa." };
+  else if (hDay <= 27)              return { ikon:'🌘', nama:'Bulan Sabit Tua',       ket:'Bulan semakin menipis mendekati akhir bulan.' };
+  else                              return { ikon:'🌑', nama:'Muḥāq (Akhir Bulan)',   ket:'Bulan hampir tidak terlihat — akhir siklus lunar.' };
+}
+
+// Cari hari istimewa dari data
+function getHariIstimewa(hMonth, hDay) {
+  return HARI_ISTIMEWA_ISLAM.filter(h => h.bulan === hMonth && h.hari === hDay);
+}
+
+// Posisi dalam bulan
+function getPosisiBulan(hDay) {
+  if (hDay <= 10) return 'Awal Bulan (العشر الأول)';
+  if (hDay <= 20) return 'Pertengahan Bulan (العشر الأوسط)';
+  return 'Akhir Bulan (العشر الأخير)';
+}
+
+// Helper: bangun info Hijri lengkap dari data API
+function buildHijriLengkap(hijri) {
+  const hDay   = parseInt(hijri.day);
+  const hMonth = parseInt(hijri.month.number);
+  const hYear  = parseInt(hijri.year);
+  const bulanData = BULAN_HIJRI_DATA[hMonth - 1];
+  const fase   = getFaseQamar(hDay);
+  const istimewa = getHariIstimewa(hMonth, hDay);
+  const posisi = getPosisiBulan(hDay);
+  // Hari Islam (API mengembalikan weekday.en)
+  const hariIslamData = HARI_ISLAM.find(h => h.en.toLowerCase().includes(
+    (hijri.weekday.en||'').toLowerCase().replace('al-','').substring(0,4)
+  )) || null;
+  return { hDay, hMonth, hYear, bulanData, fase, istimewa, posisi, hariIslamData };
+}
+const WARSA_JAWA=['Alip','Ehe','Jimawal','Je','Dal','Be','Wawu','Jimakir'];
+const WARSA_MOD_MAP={3:0,4:1,5:2,6:3,7:4,0:5,1:6,2:7};
+const WARSA_MAKNA={Alip:'Purwana — ada-ada (mulai berniat)',Ehe:'Karyana — tumandang (melakukan)',Jimawal:'Anama — gawé (pekerjaan)',Je:'Lalana — lelakon (proses/nasib)',Dal:'Ngawana — urip (hidup)',Be:'Pawaka — bola-bali (selalu kembali)',Wawu:'Wasana — marang (arah)',Jimakir:'Swasana — suwung (kosong)'};
+const WINDU_JAWA=['Adi','Kuntara','Sangara','Sancaya'];
+const KURUP_LIST=[
+  {nama:"Alif Jam'iyah Légi",          mulai:1555,akhir:1674,catatan:'1 Sura Alip = Jumat Légi'},
+  {nama:'Alif Kamsiyah Kliwon',        mulai:1675,akhir:1748,catatan:'1 Sura Alip = Kamis Kliwon'},
+  {nama:"Alif Arba'iyah Wagé (Aboge)", mulai:1749,akhir:1866,catatan:'1 Sura Alip = Rabu Wagé'},
+  {nama:'Alif Selasa Pon (Asapon)',     mulai:1867,akhir:1986,catatan:'1 Sura Alip = Selasa Pon'},
+];
+const WUKU=['Sinta','Landep','Wukir','Kurantil','Tolu','Gumbreg','Warigalit','Warigagung','Julungwangi','Sungsang','Galungan','Kuningan','Langkir','Mandasia','Julungpujut','Pahang','Kuruwelut','Marakeh','Tambir','Medangkungan','Maktal','Wuye','Manahil','Prangbakat','Bala','Wugu','Wayang','Kulawu','Dukut','Watugunung'];
+const WUKU_REF=Date.UTC(2023,8,10);
+const PRANATA_MANGSA=[
+  {no:1, nama:'Kasa (Kartika)',    mulai:[6,22], akhir:[8,1],   hari:41,simbol:'🌱',alam:'Pohon-pohon mulai kering'},
+  {no:2, nama:'Karo (Pusa)',       mulai:[8,2],  akhir:[8,25],  hari:25,simbol:'🌿',alam:'Daun-daun mulai berguguran'},
+  {no:3, nama:'Katelu (Manggala)', mulai:[8,26], akhir:[9,18],  hari:24,simbol:'🌾',alam:'Kemarau puncak'},
+  {no:4, nama:'Kapat (Wrespati)',  mulai:[9,19], akhir:[10,13], hari:25,simbol:'🍂',alam:'Mulai ada angin perubahan'},
+  {no:5, nama:'Kalima (Manggala)',mulai:[10,14],akhir:[11,9],  hari:27,simbol:'🌧',alam:'Mulai turun hujan'},
+  {no:6, nama:'Kanem (Naya)',      mulai:[11,10],akhir:[12,22], hari:43,simbol:'💧',alam:'Puncak musim hujan'},
+  {no:7, nama:'Kapitu (Palguna)',  mulai:[12,23],akhir:[2,3],   hari:43,simbol:'🌊',alam:'Banyak ombak besar'},
+  {no:8, nama:'Kawolu (Begu)',     mulai:[2,4],  akhir:[2,28],  hari:26,simbol:'🌱',alam:'Benih padi mulai tumbuh'},
+  {no:9, nama:'Kasanga (Basanta)', mulai:[3,1],  akhir:[3,25],  hari:25,simbol:'🌸',alam:'Musim semi, padi mekar'},
+  {no:10,nama:'Kasepuluh (Jita)',  mulai:[3,26], akhir:[4,18],  hari:24,simbol:'☀️',alam:'Padi menguning'},
+  {no:11,nama:'Dhesta (Srawana)',  mulai:[4,19], akhir:[5,11],  hari:23,simbol:'🌞',alam:'Panen padi'},
+  {no:12,nama:'Sadha (Bhadra)',    mulai:[5,12], akhir:[6,21],  hari:41,simbol:'🌤',alam:'Persiapan musim tanam baru'},
+];
+
+/* ============================================================
+   DATA — KALENDER CINA
+   Sumber: Wikipedia Chinese calendar + chinesecalendaronline.com
+============================================================ */
+
+// Heavenly Stems 天干 Tiāngān
+// elem: 0=Kayu, 1=Api, 2=Tanah, 3=Logam, 4=Air | yin: 0=Yang, 1=Yin
+const TIAN_GAN=[
+  {hz:'甲',py:'Jiǎ', elem:0,yin:0},{hz:'乙',py:'Yǐ',   elem:0,yin:1},
+  {hz:'丙',py:'Bǐng',elem:1,yin:0},{hz:'丁',py:'Dīng', elem:1,yin:1},
+  {hz:'戊',py:'Wù',  elem:2,yin:0},{hz:'己',py:'Jǐ',   elem:2,yin:1},
+  {hz:'庚',py:'Gēng',elem:3,yin:0},{hz:'辛',py:'Xīn',  elem:3,yin:1},
+  {hz:'壬',py:'Rén', elem:4,yin:0},{hz:'癸',py:'Guǐ',  elem:4,yin:1},
+];
+
+// Earthly Branches 地支 Dìzhī
+// elem: 0=Kayu, 1=Api, 2=Tanah, 3=Logam, 4=Air
+const DI_ZHI=[
+  {hz:'子',py:'Zǐ',   shio:'Tikus 🐀', elem:4},  //  0
+  {hz:'丑',py:'Chǒu', shio:'Kerbau 🐂',elem:2},  //  1
+  {hz:'寅',py:'Yín',  shio:'Macan 🐯', elem:0},  //  2
+  {hz:'卯',py:'Mǎo',  shio:'Kelinci 🐇',elem:0}, //  3
+  {hz:'辰',py:'Chén', shio:'Naga 🐲',  elem:2},  //  4
+  {hz:'巳',py:'Sì',   shio:'Ular 🐍',  elem:1},  //  5
+  {hz:'午',py:'Wǔ',   shio:'Kuda 🐴',  elem:1},  //  6
+  {hz:'未',py:'Wèi',  shio:'Kambing 🐏',elem:2}, //  7
+  {hz:'申',py:'Shēn', shio:'Monyet 🐒',elem:3},  //  8
+  {hz:'酉',py:'Yǒu',  shio:'Ayam 🐓',  elem:3},  //  9
+  {hz:'戌',py:'Xū',   shio:'Anjing 🐕',elem:2},  // 10
+  {hz:'亥',py:'Hài',  shio:'Babi 🐖',  elem:4},  // 11
+];
+
+// Wu Xing 五行 Five Elements
+const WU_XING=[
+  {hz:'木',py:'Mù',  id_:'Kayu', cls:'elem-wood' },
+  {hz:'火',py:'Huǒ', id_:'Api',  cls:'elem-fire' },
+  {hz:'土',py:'Tǔ',  id_:'Tanah',cls:'elem-earth'},
+  {hz:'金',py:'Jīn', id_:'Logam',cls:'elem-metal'},
+  {hz:'水',py:'Shuǐ',id_:'Air',  cls:'elem-water'},
+];
+
+// 12 Shi Chen 時辰 start times (index 0 = 子時 23:00)
+const SC_TIMES=['23:00','01:00','03:00','05:00','07:00','09:00','11:00','13:00','15:00','17:00','19:00','21:00'];
+
+// 24 Solar Terms 二十四節氣
+// [month, day, hanzi, pinyin, Indonesian, type(0=节气,1=中气)]
+const JIEQI=[
+  [1, 6, '小寒','Xiǎo Hán',   'Dingin Ringan',       0],
+  [1,20, '大寒','Dà Hán',     'Dingin Besar',        1],
+  [2, 4, '立春','Lì Chūn',    'Awal Musim Semi',     0],
+  [2,19, '雨水','Yǔ Shuǐ',   'Hujan Air',           1],
+  [3, 6, '惊蛰','Jīng Zhé',   'Serangga Bangkit',    0],
+  [3,21, '春分','Chūn Fēn',   'Ekuinoks Musim Semi', 1],
+  [4, 5, '清明','Qīng Míng',  'Langit Cerah & Terang',0],
+  [4,20, '谷雨','Gǔ Yǔ',     'Hujan Padi',          1],
+  [5, 6, '立夏','Lì Xià',     'Awal Musim Panas',    0],
+  [5,21, '小满','Xiǎo Mǎn',  'Tunas Padi',          1],
+  [6, 6, '芒种','Máng Zhǒng', 'Masa Tanam Padi',     0],
+  [6,21, '夏至','Xià Zhì',    'Titik Balik Panas',   1],
+  [7, 7, '小暑','Xiǎo Shǔ',  'Panas Ringan',        0],
+  [7,23, '大暑','Dà Shǔ',    'Panas Besar',         1],
+  [8, 7, '立秋','Lì Qiū',     'Awal Musim Gugur',    0],
+  [8,23, '处暑','Chǔ Shǔ',   'Akhir Panas',         1],
+  [9, 8, '白露','Bái Lù',     'Embun Putih',         0],
+  [9,23, '秋分','Qiū Fēn',    'Ekuinoks Gugur',      1],
+  [10,8, '寒露','Hán Lù',     'Embun Dingin',        0],
+  [10,23,'霜降','Shuāng Jiàng','Turun Embun Beku',   1],
+  [11,7, '立冬','Lì Dōng',    'Awal Musim Dingin',   0],
+  [11,22,'小雪','Xiǎo Xuě',   'Salju Ringan',        1],
+  [12,7, '大雪','Dà Xuě',     'Salju Besar',         0],
+  [12,22,'冬至','Dōng Zhì',   'Titik Balik Dingin',  1],
+];
+
+// Month pillar transitions: [calMonth, calDay, branchIdx]
+// Each major 节气 (jiéqì) starts a new Bazi month
+const MONTH_TRANS=[
+  [1, 6,1],[2,4,2],[3,6,3],[4,5,4],[5,6,5],[6,6,6],
+  [7,7,7],[8,7,8],[9,8,9],[10,8,10],[11,7,11],[12,7,0]
+];
+
+// Evil/Sha 煞方 direction by day branch index
+// 寅(2)午(6)戌(10)→北, 申(8)子(0)辰(4)→南, 亥(11)卯(3)未(7)→西, 巳(5)酉(9)丑(1)→东
+const SHA_DIR={0:'南 Selatan',1:'东 Timur',2:'北 Utara',3:'西 Barat',4:'南 Selatan',5:'东 Timur',6:'北 Utara',7:'西 Barat',8:'南 Selatan',9:'东 Timur',10:'北 Utara',11:'西 Barat'};
+
+// Day Ganzhi reference — verified against chinesecalendaronline.com:
+// 17 March 2026 = 庚寅 Gēng Yín = index 26 in 60-cycle ✓
+const DAY_GZ_REF = Date.UTC(2026,2,17);
+const DAY_GZ_REF_IDX = 26;
+
+/* ============================================================
+   HELPER — CINA
+============================================================ */
+
+function buildGZ(s,b){
+  const tg=TIAN_GAN[s], dz=DI_ZHI[b];
+  return {hz:tg.hz+dz.hz, py:tg.py+' '+dz.py, tg, dz, wx:WU_XING[tg.elem], stemIdx:s, branchIdx:b};
+}
+
+function getDayGZ(y,m,d){
+  const diff=Math.round((Date.UTC(y,m-1,d)-DAY_GZ_REF)/86400000);
+  const idx=((DAY_GZ_REF_IDX+diff)%60+60)%60;
+  return buildGZ(idx%10, idx%12);
+}
+
+// Month Ganzhi: month changes at major 节气 (not at lunar new month)
+// Verified: 2026 丙年 stem=2, Mǎo month branch=3 → stem=(2%5)*2+2+(3-2)=7=辛 → 辛卯 ✓
+function getMonthGZ(y,m,d){
+  let gy=y;
+  if(m<2||(m===2&&d<4)) gy=y-1; // before Li Chun → previous solar year
+  const yearStem=((gy-4)%10+10)%10;
+  let branch=0;
+  for(const[tm,td,bi] of MONTH_TRANS) if(m>tm||(m===tm&&d>=td)) branch=bi;
+  const yinStem=((yearStem%5)*2+2)%10;
+  const stemIdx=(yinStem+((branch-2+12)%12))%10;
+  return buildGZ(stemIdx,branch);
+}
+
+// Year Ganzhi for Bazi pillar — year changes at Li Chun (~Feb 4)
+// Verified: 2026 after Feb 4 = 丙午 Bǐng Wǔ ✓ (chinesecalendaronline.com Mar 17 2026)
+function getYearGZ(y,m,d){
+  let gy=y;
+  if(m<2||(m===2&&d<4)) gy=y-1;
+  return buildGZ(((gy-4)%10+10)%10, ((gy-4)%12+12)%12);
+}
+
+// Current 节气 / Solar Term
+function getCurrentJieqi(m,d){
+  let cur=JIEQI[JIEQI.length-1];
+  for(const t of JIEQI) if(m>t[0]||(m===t[0]&&d>=t[1])) cur=t;
+  return cur;
+}
+
+// 12 Shi Chen with their ganzhi
+// Zi-hour stem rule: (dayStemIdx%5)*2
+// Verified: 庚(6) day → ziStem=(6%5)*2=2=丙 → 子時=丙子 ✓
+function getShiChen(dayStemIdx){
+  const ziStem=(dayStemIdx%5)*2;
+  return Array.from({length:12},(_,i)=>({
+    stem: TIAN_GAN[(ziStem+i)%10],
+    branch: DI_ZHI[i],
+    time: SC_TIMES[i],
+  }));
+}
+
+// Yellow Emperor year 黃帝紀年 (epoch 2698 BCE = year 1 → 2026 CE = 4724)
+function getHuangdiYear(y,m,d){
+  let gy=y; if(m<2||(m===2&&d<4)) gy=y-1;
+  return gy+2697;
+}
+
+// Clash: day branch +6
+function getClash(b){ return DI_ZHI[(b+6)%12]; }
+
+// Pillar HTML card
+function pillarCard(labelCn,labelId,gz){
+  const yy=gz.tg.yin?'阴 Yīn':'阳 Yáng';
+  return `<div class="pillar-box">
+    <div class="pillar-label">${labelCn}<br>${labelId}</div>
+    <div class="pillar-hz">${gz.hz}</div>
+    <div class="pillar-pinyin">${gz.py}</div>
+    <div class="pillar-elem ${gz.wx.cls}">${gz.wx.hz} ${gz.wx.id_}</div>
+    <div style="font-size:9px;color:#9ca3af;margin-top:2px;font-family:'Noto Sans',sans-serif">${yy}</div>
+  </div>`;
+}
+
+function getKalenderCina(y,m,d){
+  try{
+    const lunar=window.SolarLunar.solar2lunar(y,m,d);
+    const yearGZ  =getYearGZ(y,m,d);
+    const monthGZ =getMonthGZ(y,m,d);
+    const dayGZ   =getDayGZ(y,m,d);
+    const jieqi   =getCurrentJieqi(m,d);
+    const shiChen =getShiChen(dayGZ.stemIdx);
+    const clash   =getClash(dayGZ.branchIdx);
+    const sha     =SHA_DIR[dayGZ.branchIdx];
+    const huangdi =getHuangdiYear(y,m,d);
+    return{
+      lYear:lunar.lYear,lMonth:lunar.lMonth,lDay:lunar.lDay,
+      isLeap:lunar.isLeap,monthName:lunar.monthName,dayName:lunar.dayName,
+      lunarShio:DI_ZHI[lunar.lunarShioIdx].shio,
+      yearGZ,monthGZ,dayGZ,jieqi,shiChen,clash,sha,huangdi
+    };
+  }catch(e){console.warn(e);return null;}
+}
+
+/* ============================================================
+   HELPER — KALENDER JAWA
+============================================================ */
+function getPasaran(y,m,d){const diff=Math.round((new Date(y,m-1,d)-new Date(1972,0,1))/86400000);return PASARAN[((3+diff)%5+5)%5];}
+function getSaptawara(y,m,d){return SAPTAWARA[new Date(y,m-1,d).getDay()];}
+function getWarsa(jy){return WARSA_JAWA[WARSA_MOD_MAP[jy%8]];}
+function getWindu(jy){return WINDU_JAWA[Math.floor(Math.abs(jy-1867)/8)%4];}
+function getKurup(jy){for(const k of KURUP_LIST)if(jy>=k.mulai&&jy<=k.akhir)return k;return{nama:'Kurup baru (setelah Asapon)',mulai:1987,akhir:'?',catatan:''};}
+function getWuku(y,m,d){const pos=((Math.round((Date.UTC(y,m-1,d)-WUKU_REF)/86400000))%210+210)%210;return{nama:WUKU[Math.floor(pos/7)],nomor:Math.floor(pos/7)+1,hariKe:pos%7+1};}
+function getPranataMangsa(m,d){
+  for(const pm of PRANATA_MANGSA){
+    const[sm,sd]=pm.mulai,[em,ed]=pm.akhir;
+    if(sm<=em){if((m>sm||(m===sm&&d>=sd))&&(m<em||(m===em&&d<=ed)))return pm;}
+    else{if((m>sm||(m===sm&&d>=sd))||(m<em||(m===em&&d<=ed)))return pm;}
+  }return null;
+}
+function getKalenderJawa(y,m,d,hijriData){
+  if(!hijriData)return null;
+  const hYear=parseInt(hijriData.year),hMonth=parseInt(hijriData.month.number),hDay=parseInt(hijriData.day);
+  const jy=hYear+512,sw=getSaptawara(y,m,d),pasaran=getPasaran(y,m,d),pasData=PASARAN_DATA[pasaran];
+  return{year:jy,sasi:SASI_JAWA[hMonth-1],day:hDay,sasiMakna:SASI_MAKNA[hMonth-1],sasiWarana:SASI_WARANA[hMonth-1],
+    sw,pasaran,pasData,neptu:NEPTU_HARI[sw.jawa]+NEPTU_PASARAN[pasaran],
+    warsa:getWarsa(jy),warsaMakna:WARSA_MAKNA[getWarsa(jy)],windu:getWindu(jy),kurup:getKurup(jy),
+    wuku:getWuku(y,m,d),pranata:getPranataMangsa(m,d),weton:`${sw.jawa} ${pasaran}`};
+}
+
+/* ============================================================
+   HIJRIAH FETCH
+============================================================ */
+const hijriCache={};
+function fetchHijri(dd,mm,yyyy){
+  const key=`${dd}-${mm}-${yyyy}`;
+  if(hijriCache[key])return Promise.resolve(hijriCache[key]);
+  return $.getJSON(`https://api.aladhan.com/v1/gToH/${String(dd).padStart(2,'0')}-${String(mm).padStart(2,'0')}-${yyyy}`)
+    .then(r=>{if(r.code===200){hijriCache[key]=r.data.hijri;return r.data.hijri;}return null;}).fail(()=>null);
+}
+function fetchHijriForMonthTitle(y,m){
+  fetchHijri(1,m+1,y).then(h=>{
+    if(!h)return;
+    fetchHijri(new Date(y,m+1,0).getDate(),m+1,y).then(hE=>{
+      let txt;
+      if(hE&&hE.month.ar!==h.month.ar){
+        // spans two months
+        const bd1=BULAN_HIJRI_DATA[parseInt(h.month.number)-1];
+        const bd2=BULAN_HIJRI_DATA[parseInt(hE.month.number)-1];
+        const s1=bd1?.sacred?'☪':'', s2=bd2?.sacred?'☪':'';
+        txt=`${s1} ${h.month.en} – ${s2} ${hE.month.en} ${hE.year} H`.trim();
+      }else{
+        const bd=BULAN_HIJRI_DATA[parseInt(h.month.number)-1];
+        const sacMark=bd?.sacred?' ☪':'';
+        txt=`${h.month.en}${sacMark} ${h.year} H`;
+      }
+      $('#display-hijri-month').text(txt);
+    });
+  });
+}
+
+/* ============================================================
+   RENDER KALENDER
+============================================================ */
+const today=new Date();
+let curYear=today.getFullYear(),curMonth=today.getMonth(),selectedDate=null;
+
+function renderCalendar(){
+  const $grid=$('#cal-grid'),$headers=$('#day-headers');
+  $grid.empty();$headers.empty();
+  $('#display-month-year').text(new Date(curYear,curMonth).toLocaleString('id-ID',{month:'long'})+' '+curYear);
+  fetchHijriForMonthTitle(curYear,curMonth);
+  ['Sen','Sel','Rab','Kam','Jum','Sab','Min'].forEach((d,i)=>{
+    $headers.append(`<div class="text-center text-xs font-semibold tracking-widest py-1 ${i===5?'day-header-sat':i===6?'day-header-sun':''}">${d}</div>`);
+  });
+  const firstDay=new Date(curYear,curMonth,1).getDay();
+  const startOffset=firstDay===0?6:firstDay-1;
+  const dim=new Date(curYear,curMonth+1,0).getDate(),dip=new Date(curYear,curMonth,0).getDate();
+  const totalCells=Math.ceil((startOffset+dim)/7)*7;
+  for(let i=0;i<totalCells;i++){
+    let d,m,y,isOther=false;
+    if(i<startOffset){d=dip-startOffset+i+1;m=curMonth===0?11:curMonth-1;y=curMonth===0?curYear-1:curYear;isOther=true;}
+    else if(i>=startOffset+dim){d=i-startOffset-dim+1;m=curMonth===11?0:curMonth+1;y=curMonth===11?curYear+1:curYear;isOther=true;}
+    else{d=i-startOffset+1;m=curMonth;y=curYear;}
+    const isTdy=d===today.getDate()&&m===today.getMonth()&&y===today.getFullYear();
+    const isSel=selectedDate&&d===selectedDate.d&&m===selectedDate.m&&y===selectedDate.y;
+    const pas=getPasaran(y,m+1,d);
+    const col=i%7;
+    let cc='cal-cell py-1.5 px-1 min-h-[52px] flex flex-col items-center justify-start';
+    if(isTdy)cc+=' today';if(isSel)cc+=' selected';if(isOther)cc+=' other-month';
+    let nc='text-sm font-serif font-semibold leading-tight';
+    if(col===6)nc+=' text-red-400';else if(col===5)nc+=' text-blue-400';else if(!isOther)nc+=' text-batik-100';
+    const $c=$(`<div class="${cc}" data-d="${d}" data-m="${m}" data-y="${y}"><span class="${nc}">${d}</span><span class="text-[9px] leading-none mt-0.5 ${PASARAN_DATA[pas]?.cls||''} font-semibold">${pas.slice(0,3)}</span></div>`);
+    $c.on('click',function(){selectedDate={d,m,y};renderCalendar();showDateInfo(d,m,y);});
+    $grid.append($c);
+  }
+}
+
+/* ============================================================
+   SIDEBAR
+============================================================ */
+function showDateInfo(d,m,y){
+  $('#sidebar-placeholder').addClass('hidden');
+  $('#sidebar-content').addClass('hidden');
+  $('#sidebar-loading').removeClass('hidden');
+
+  fetchHijri(d,m+1,y).then(hijri=>{
+    const cina=getKalenderCina(y,m+1,d);
+    const jawa=getKalenderJawa(y,m+1,d,hijri);
+    const dateObj=new Date(y,m,d);
+    const namaHari=NAMA_HARI[dateObj.getDay()];
+
+    let html=`
+      <div class="mb-4">
+        <p class="text-xs text-batik-400 uppercase tracking-widest font-sans mb-1">Tanggal Dipilih</p>
+        <h2 class="font-display text-lg text-kraton-300 leading-tight">
+          ${namaHari}, ${d} ${dateObj.toLocaleString('id-ID',{month:'long'})} ${y}
+        </h2>
+      </div>
+      <div class="header-line mb-4"></div>`;
+
+    /* MASEHI */
+    html+=`<div class="info-card">
+      <div class="card-label">📅 Masehi (Gregorian)</div>
+      <div class="card-main">${d} ${dateObj.toLocaleString('id-ID',{month:'long'})} ${y}</div>
+      <div class="card-sub">${namaHari}</div>
+    </div>`;
+
+    /* ============================================================
+       HIJRIAH LENGKAP
+       Sumber: Wikipedia Islamic Calendar + hijri-calendar.com
+    ============================================================ */
+    if(hijri){
+      const hl = buildHijriLengkap(hijri);
+      const bd = hl.bulanData;
+      const sacredBadge = bd.sacred
+        ? `<span style="display:inline-block;padding:1px 8px;border-radius:999px;font-size:10px;font-weight:600;background:rgba(234,179,8,.15);border:1px solid rgba(234,179,8,.3);color:#fde047">☪ بُحرُمٌ Bulan Haram</span>`
+        : '';
+      const istimewaBadges = hl.istimewa.map(hi =>
+        `<div style="background:rgba(251,191,36,.1);border:1px solid rgba(251,191,36,.28);border-radius:8px;padding:7px 10px;margin-top:5px">
+          <div style="font-size:13px;font-weight:700;color:#fde68a">${hi.ikon} ${hi.nama}</div>
+          <div style="font-size:10px;color:#d97706;margin-top:2px;line-height:1.4">${hi.ket}</div>
+        </div>`
+      ).join('');
+
+      // Hari Islam match dari API weekday.en (format "al-Ahad", "al-Ithnayn", dll.)
+      const wdEn = (hijri.weekday.en||'').toLowerCase();
+      const hariData = HARI_ISLAM.find(h => wdEn.includes(h.en.toLowerCase().replace('al-','').replace('ath-','').replace('as-','').substring(0,4)));
+
+      html+=`<div class="info-card" style="border-color:rgba(234,179,8,.25)">
+        <div class="card-label" style="color:#fbbf24">☪️ Hijriah (التقويم الهجري)</div>
+
+        <!-- Tanggal utama -->
+        <div class="card-main" style="color:#fef9c3">${hl.hDay} ${bd.ar}</div>
+        <div style="font-size:15px;font-weight:600;color:#fde68a;font-family:'Noto Serif',serif;margin-top:1px">
+          ${bd.id} ${hl.hYear} H
+        </div>
+        <div style="font-size:11px;color:#d97706;margin-top:4px;font-family:'Noto Sans',sans-serif">
+          Anno Hegirae ${hl.hYear} AH &nbsp;·&nbsp; Bulan ke-${hl.hMonth}/12
+        </div>
+
+        <!-- Badge sacred + posisi -->
+        <div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:4px;align-items:center">
+          ${sacredBadge}
+          <span style="display:inline-block;padding:1px 8px;border-radius:999px;font-size:10px;font-weight:600;background:rgba(234,179,8,.1);border:1px solid rgba(234,179,8,.2);color:#fbbf24">${hl.posisi}</span>
+        </div>
+
+        <!-- Divider -->
+        <div style="height:1px;background:linear-gradient(90deg,transparent,rgba(234,179,8,.3),transparent);margin:10px 0"></div>
+
+        <!-- Hari Islam + makna -->
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:8px">
+          <div style="background:rgba(0,0,0,.2);border:1px solid rgba(234,179,8,.15);border-radius:8px;padding:8px 10px">
+            <div style="font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:#fbbf24;font-weight:600;margin-bottom:3px">Hari Islam</div>
+            <div style="font-size:16px;font-weight:700;color:#fef9c3;font-family:'Noto Serif',serif">${hijri.weekday.ar}</div>
+            <div style="font-size:10px;color:#d97706;margin-top:1px">${hijri.weekday.en}</div>
+            ${hariData ? `<div style="font-size:10px;color:#92400e;margin-top:2px;font-style:italic">"${hariData.meaning}"</div>` : ''}
+          </div>
+          <div style="background:rgba(0,0,0,.2);border:1px solid rgba(234,179,8,.15);border-radius:8px;padding:8px 10px">
+            <div style="font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:#fbbf24;font-weight:600;margin-bottom:3px">Fase Bulan</div>
+            <div style="font-size:22px;line-height:1">${hl.fase.ikon}</div>
+            <div style="font-size:11px;font-weight:600;color:#fef9c3;margin-top:2px">${hl.fase.nama}</div>
+            <div style="font-size:9px;color:#92400e;margin-top:1px;line-height:1.3">${hl.fase.ket}</div>
+          </div>
+        </div>
+
+        <!-- Info Bulan -->
+        <div style="background:rgba(0,0,0,.2);border:1px solid rgba(234,179,8,.15);border-radius:8px;padding:9px 10px;margin-bottom:6px">
+          <div style="font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:#fbbf24;font-weight:600;margin-bottom:4px">Info Bulan · معلومات الشهر</div>
+          <div style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:4px">
+            <span style="font-size:20px;font-weight:700;color:#fef9c3;font-family:'Noto Serif',serif">${bd.ar}</span>
+            <span>
+              <span style="font-size:12px;font-weight:600;color:#fde68a">${bd.id}</span>
+              <span style="font-size:10px;color:#d97706;margin-left:4px">"${bd.meaning}"</span>
+            </span>
+          </div>
+          <div style="font-size:10px;color:#92400e;line-height:1.5">${bd.note}</div>
+          <div style="font-size:9px;color:#78350f;margin-top:3px">Normalnya ${bd.days} hari · Urutan ke-${bd.no} dari 12 bulan</div>
+        </div>
+
+        <!-- Hari Istimewa -->
+        ${istimewaBadges}
+
+        <!-- Catatan kaki -->
+        <div style="font-size:9px;color:#78350f;margin-top:8px;font-family:'Noto Sans',sans-serif;line-height:1.5">
+          ⓘ Tahun Hijriah = ±354–355 hari lunar · Mundur ±11 hari/tahun Gregorian · Siklus 33 tahun solar = 34 tahun Hijriah
+        </div>
+        <div style="font-size:9px;color:#78350f;margin-top:2px;font-family:'Noto Sans',sans-serif">
+          Bulan Haram (حرام): Muharram, Rajab, Dzulqaidah, Dzulhijjah — 4 bulan dimuliakan (QS. At-Tawbah 9:36)
+        </div>
+      </div>`;
+    }else{
+      html+=`<div class="info-card"><div class="card-label">☪️ Hijriah</div><div class="card-sub text-red-400">Gagal memuat data</div></div>`;
+    }
+
+    /* ============================================================
+       CINA LENGKAP
+    ============================================================ */
+    if(cina){
+      const{lYear,lMonth,lDay,isLeap,monthName,dayName,lunarShio,
+            yearGZ,monthGZ,dayGZ,jieqi,shiChen,clash,sha,huangdi}=cina;
+
+      // Active Shi Chen: index = floor((hour+1)/2) % 12
+      const isToday2=(d===today.getDate()&&m===today.getMonth()&&y===today.getFullYear());
+      const nowH=new Date().getHours();
+      const scActiveIdx=isToday2?Math.floor((nowH+1)/2)%12:-1;
+
+      const leapBadge=isLeap?`<span class="badge-pill bg-yellow-900/50 text-yellow-300 text-[10px] ml-1">閏 Rùn — Kabisat</span>`:'';
+      const jqColor=jieqi[5]===0?'#86efac':'#fde68a';
+      const jqTypeLabel=jieqi[5]===0?'节气 Jiéqì':'中气 Zhōngqì';
+
+      html+=`<div class="info-card" style="border-color:rgba(220,38,38,.3)">
+        <div class="card-label" style="color:#f87171">🐉 Cina (農曆 Nónglì)</div>
+
+        <!-- Tanggal Lunar -->
+        <div class="card-main">${dayName} ${monthName}${leapBadge}</div>
+        <div class="card-sub">Hari ke-${lDay} · Bulan ke-${lMonth} · Tahun Lunar ${lYear}</div>
+        <div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:4px">
+          <span class="badge-pill" style="background:rgba(220,38,38,.2);border:1px solid rgba(220,38,38,.3);color:#fca5a5;font-size:11px">🐾 ${lunarShio}</span>
+          <span class="badge-pill" style="background:rgba(100,116,139,.2);border:1px solid rgba(100,116,139,.3);color:#cbd5e1;font-size:11px">黃帝 ${huangdi}</span>
+        </div>
+
+        <div class="cn-divider"></div>
+
+        <!-- 三柱 Three Pillars -->
+        <div class="cn-section-label">三柱 Sān Zhù — Tiga Pilar Bazi</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px">
+          ${pillarCard('年柱','Tahun',yearGZ)}
+          ${pillarCard('月柱','Bulan',monthGZ)}
+          ${pillarCard('日柱','Hari', dayGZ)}
+        </div>
+        <div style="font-size:9px;color:#6b7280;margin-top:4px;font-family:'Noto Sans',sans-serif;line-height:1.4">
+          年柱: berubah di 立春 Lì Chūn (~4 Feb) &nbsp;·&nbsp; 月柱: berubah di 节气 Jiéqì
+        </div>
+
+        <div class="cn-divider"></div>
+
+        <!-- Clash & Sha -->
+        <div class="cn-section-label">Pengaruh Hari</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:8px">
+          <div class="cn-mini">
+            <div class="cn-mini-label">沖 Chōng — Clash</div>
+            <div class="cn-mini-val">${clash.hz} ${clash.py}</div>
+            <div class="cn-mini-sub">${clash.shio}</div>
+          </div>
+          <div class="cn-mini">
+            <div class="cn-mini-label">煞 Shā — Arah Sial</div>
+            <div class="cn-mini-val">${sha.split(' ')[0]}</div>
+            <div class="cn-mini-sub">${sha.split(' ')[1]||''}</div>
+          </div>
+        </div>
+
+        <!-- 节气 Solar Term -->
+        <div class="solar-term-box">
+          <div style="font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:#fbbf24;font-weight:600;margin-bottom:5px;font-family:'Noto Sans',sans-serif">
+            ☀️ 節氣 Jiéqì — Suku Waktu Solar
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+            <span style="font-size:26px;font-weight:700;color:#fef9c3;letter-spacing:3px;line-height:1">${jieqi[2]}</span>
+            <div>
+              <div style="font-size:14px;font-weight:700;color:#fde68a">${jieqi[3]}</div>
+              <div style="font-size:11px;color:#d97706;margin-top:1px">${jieqi[4]}</div>
+            </div>
+            <span class="badge-pill" style="background:rgba(0,0,0,.3);border:1px solid rgba(251,191,36,.3);color:${jqColor};font-size:9px">${jqTypeLabel}</span>
+          </div>
+          <div style="font-size:9px;color:#92400e;margin-top:4px">Mulai sekitar: ${String(jieqi[0]).padStart(2,'0')} / ${String(jieqi[1]).padStart(2,'0')}</div>
+        </div>
+
+        <div class="cn-divider"></div>
+
+        <!-- 十二時辰 12 Shi Chen -->
+        <div class="cn-section-label">十二時辰 Shí Èr Shí Chén</div>
+        <div class="shichen-grid">
+          ${shiChen.map((sc,i)=>{
+            const active=i===scActiveIdx;
+            return`<div class="shichen-cell${active?' active':''}" title="${sc.branch.py} ${sc.time}">
+              <span class="sc-stem">${sc.stem.hz}</span>
+              <span class="sc-branch">${sc.branch.hz}</span>
+              <span class="sc-time">${sc.time}</span>
+            </div>`;
+          }).join('')}
+        </div>
+        <div style="font-size:9px;color:#6b7280;margin-top:5px;font-family:'Noto Sans',sans-serif">
+          ${isToday2?'⬛ = Shi Chen aktif · ':''}Atas = 天干 Tiāngān · Bawah = 地支 Dìzhī · Tiap slot = 2 jam
+        </div>
+      </div>`;
+    }
+
+    /* ============================================================
+       JAWA LENGKAP
+    ============================================================ */
+    if(jawa){
+      const pc=jawa.pasData?.cls||'';
+      html+=`<div class="info-card">
+        <div class="card-label">🏯 Kalender Jawa</div>
+        <div class="card-main">${jawa.day} ${jawa.sasi} ${jawa.year} AJ</div>
+        <div class="card-sub"><em>${jawa.sasiWarana}</em> — "${jawa.sasiMakna}"</div>
+        <div class="mt-3 p-2.5 rounded-lg bg-black/20 border border-batik-800/50">
+          <div class="text-[10px] uppercase tracking-widest text-batik-400 mb-1.5 font-sans font-semibold">Weton</div>
+          <div class="flex items-baseline gap-2 flex-wrap">
+            <span class="font-serif text-lg font-bold text-kraton-200">${jawa.weton}</span>
+            <span class="badge-pill bg-kraton-900/50 border border-kraton-700/40 text-kraton-200 text-xs">Neptu <strong>${jawa.neptu}</strong></span>
+          </div>
+          <div class="mt-2 jawa-grid">
+            <div class="jawa-mini"><div class="jawa-mini-label">Saptawara</div><div class="jawa-mini-val">${jawa.sw.jawa}</div><div class="jawa-mini-sub">${jawa.sw.skt} · ${jawa.sw.makna}</div></div>
+            <div class="jawa-mini"><div class="jawa-mini-label">Pancawara</div><div class="jawa-mini-val ${pc}">${jawa.pasaran}</div><div class="jawa-mini-sub">${jawa.pasData?.makna} · ${jawa.pasData?.patrap}</div></div>
+          </div>
+        </div>
+        <div class="mt-2 p-2.5 rounded-lg bg-black/20 border border-batik-800/50">
+          <div class="text-[10px] uppercase tracking-widest text-batik-400 mb-1.5 font-sans font-semibold">Warsa & Windu</div>
+          <div class="jawa-grid">
+            <div class="jawa-mini"><div class="jawa-mini-label">Warsa</div><div class="jawa-mini-val text-kraton-200">${jawa.warsa}</div><div class="jawa-mini-sub">${jawa.warsaMakna}</div></div>
+            <div class="jawa-mini"><div class="jawa-mini-label">Windu</div><div class="jawa-mini-val">${jawa.windu}</div><div class="jawa-mini-sub">Siklus 8-tahun</div></div>
+          </div>
+          <div class="mt-1.5 text-[10px] text-batik-400">Kurup: <span class="text-batik-400">${jawa.kurup.nama}</span> · ${jawa.kurup.mulai}–${jawa.kurup.akhir} AJ</div>
+        </div>
+        <div class="mt-2 p-2.5 rounded-lg bg-black/20 border border-batik-800/50">
+          <div class="text-[10px] uppercase tracking-widest text-batik-400 mb-1.5 font-sans font-semibold">Wuku (Pawukon)</div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="badge-pill wuku-badge font-serif font-bold px-3 py-0.5 text-sm">Wuku ${jawa.wuku.nama}</span>
+            <span class="text-[11px] text-batik-400">ke-${jawa.wuku.nomor}/30 · hari ${jawa.wuku.hariKe}</span>
+          </div>
+        </div>
+        ${jawa.pranata?`<div class="mt-2 p-2.5 rounded-lg bg-black/20 border border-batik-800/50">
+          <div class="text-[10px] uppercase tracking-widest text-batik-400 mb-1.5 font-sans font-semibold">Pranata Mangsa</div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="badge-pill pranata-badge font-serif font-bold">${jawa.pranata.simbol} ${jawa.pranata.nama}</span>
+            <span class="text-[11px] text-batik-400">Mangsa ke-${jawa.pranata.no} (${jawa.pranata.hari} hari)</span>
+          </div>
+          <div class="text-[11px] text-batik-400 mt-1 italic">"${jawa.pranata.alam}"</div>
+        </div>`:''}
+        <div class="mt-1.5 text-[10px] text-batik-600">AJ = Anno Javanico · Kalender Sultan Agung (1555 AJ / 1633 M)</div>
+      </div>`;
+    }
+
+    $('#sidebar-loading').addClass('hidden');
+    $('#sidebar-content').removeClass('hidden').html(html);
+
+  }).fail(()=>{
+    $('#sidebar-loading').addClass('hidden');
+    $('#sidebar-content').removeClass('hidden').html(`<div class="text-red-400 text-center py-6 text-sm">⚠️ Gagal mengambil data.<br>Periksa koneksi internet.</div>`);
+  });
+}
+
+/* ============================================================
+   EVENT HANDLERS & INIT
+============================================================ */
+$('#btn-prev').on('click',()=>{if(--curMonth<0){curMonth=11;curYear--;}renderCalendar();});
+$('#btn-next').on('click',()=>{if(++curMonth>11){curMonth=0;curYear++;}renderCalendar();});
+$('#btn-today').on('click',()=>{
+  curYear=today.getFullYear();curMonth=today.getMonth();
+  selectedDate={d:today.getDate(),m:today.getMonth(),y:today.getFullYear()};
+  renderCalendar();showDateInfo(today.getDate(),today.getMonth(),today.getFullYear());
+});
+
+selectedDate={d:today.getDate(),m:today.getMonth(),y:today.getFullYear()};
+renderCalendar();
+showDateInfo(today.getDate(),today.getMonth(),today.getFullYear());
+
+});
+})();
+</script>
+<script>
+/* agecalc */
+(function(){
+$(function () {
+
+    // ======== UTILITY ========
+    const MONTH_ID  = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+    const MONTH_EN  = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+    const HARI_ID   = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+    const pad       = n => String(n).padStart(2,'0');
+
+    function formatDateID(date) {
+      return `${date.getDate()} ${MONTH_ID[date.getMonth()]} ${date.getFullYear()}`;
+    }
+    function formatDateEN(d,m,y) {
+      return `${d} ${MONTH_EN[m-1]} ${y}`;
+    }
+    function numFmt(n) { return n.toLocaleString('id-ID'); }
+
+    // ======== JULIAN DAY NUMBER (from Gregorian) ========
+    function toJDN(y, m, d) {
+      const a = Math.floor((14 - m) / 12);
+      const yr = y + 4800 - a;
+      const mo = m + 12 * a - 3;
+      return d + Math.floor((153 * mo + 2) / 5) + 365 * yr +
+             Math.floor(yr / 4) - Math.floor(yr / 100) + Math.floor(yr / 400) - 32045;
+    }
+
+    // ======== JULIAN CALENDAR from JDN ========
+    function jdnToJulianCal(jdn) {
+      const a = jdn + 32082;
+      const d4 = Math.floor((4 * a + 3) / 1461);
+      const b  = a - Math.floor(1461 * d4 / 4);
+      const m  = Math.floor((5 * b + 2) / 153);
+      return {
+        day:   b - Math.floor((153 * m + 2) / 5) + 1,
+        month: m + 3 - 12 * Math.floor(m / 10),
+        year:  d4 - 4800 + Math.floor(m / 10)
+      };
+    }
+
+    // ======== ISLAMIC (Arithmetical) from JDN ========
+    // Epoch: JDN 1948440 = 1 Muharram 1 AH (verified)
+    function jdnToIslamic(jdn) {
+      const EPOCH = 1948440;
+      const N = jdn - EPOCH;
+      const year = Math.floor((30 * N + 10646) / 10631);
+      const yearStart = 354 * (year - 1) + Math.floor((11 * (year - 1) + 3) / 30);
+      const doy = N - yearStart;
+      const isLeap = ((11 * year + 14) % 30) < 11;
+      const mLen = [30,29,30,29,30,29,30,29,30,29,30, isLeap ? 30 : 29];
+      let mo = 0, d = doy;
+      while (mo < 11 && d >= mLen[mo]) { d -= mLen[mo]; mo++; }
+      return { year, month: mo + 1, day: d + 1 };
+    }
+
+    const HIJRI_MONTHS = ['Muharram','Safar',"Rabi' al-Awwal","Rabi' al-Akhir",
+                          'Jumada al-Awwal','Jumada al-Akhir','Rajab',"Sha'ban",
+                          'Ramadan','Shawwal',"Dhu al-Qi'dah",'Dhu al-Hijjah'];
+    const JAWA_MONTHS  = ['Sura','Sapar','Mulud','Bakdamulud','Jumadilawal',
+                          'Jumadilakir','Rejeb','Ruwah','Pasa','Sawal','Dulkaidah','Besar'];
+
+    // ======== WUKU & PASARAN (verified Sep 27, 1994) ========
+    const WUKU_NAMES = ['Sinta','Landep','Wukir','Kurantil','Tolu','Gumbreg',
+                        'Warigalit','Warigagung','Julungwangi','Sungsang',
+                        'Galungan','Kuningan','Langkir','Mandasiya','Julungpujut',
+                        'Pahang','Kuruwelut','Marakeh','Tambir','Medangkungan',
+                        'Maktal','Wuye','Manail','Prangbakat','Bala',
+                        'Wugu','Wayang','Kelawu','Dukut','Watugunung'];
+    const PASARAN    = ['Legi','Pahing','Pon','Wage','Kliwon'];
+
+    function getWukuPasaran(jdn) {
+      const pos  = ((jdn + 64) % 210 + 210) % 210;
+      const pasIdx = ((jdn % 5) + 5) % 5;
+      return { wuku: WUKU_NAMES[Math.floor(pos / 7)], pasaran: PASARAN[pasIdx] };
+    }
+
+    // ======== COPTIC from JDN (verified Sep 27,1994 = 17 Thout 1711 AM) ========
+    function jdnToCoptic(jdn) {
+      const EPOCH = 1825030; // JDN of 1 Thout 1 AM
+      const n = jdn - EPOCH;
+      const y4   = Math.floor(n / 1461);
+      const rem  = n % 1461;
+      const yInC = Math.min(Math.floor(rem / 365), 3);
+      const year = 4 * y4 + yInC + 1;
+      const yStart = 365 * (year - 1) + Math.floor((year - 1) / 4);
+      const doy  = n - yStart;
+      const MONTHS = ['Thout','Paopi','Hathor','Koiak','Tobi','Mekhir',
+                      'Paremhat','Paremoude','Pakhon','Paoni','Epip','Mesori','Nasie'];
+      const mo = Math.min(12, Math.floor(doy / 30));
+      return { year, monthName: MONTHS[mo], day: doy - mo * 30 + 1 };
+    }
+
+    // ======== ETHIOPIAN from JDN (Coptic + 276 years) ========
+    function jdnToEthiopian(jdn) {
+      const cop = jdnToCoptic(jdn);
+      const ETH_MONTHS = ['Maskaram','Tikimt','Hidar','Tahsas','Tir','Yekatit',
+                          'Megabit','Miyaziya','Ginbot','Sene','Hamle','Nehase','Pagume'];
+      const copIdx = ['Thout','Paopi','Hathor','Koiak','Tobi','Mekhir',
+                      'Paremhat','Paremoude','Pakhon','Paoni','Epip','Mesori','Nasie'].indexOf(cop.monthName);
+      return { year: cop.year + 276, monthName: ETH_MONTHS[copIdx] || 'Pagume', day: cop.day };
+    }
+
+    // ======== MAYAN (GMT correlation 584283) ========
+    function jdnToMayanLC(jdn) {
+      const d = jdn - 584283;
+      return {
+        baktun: Math.floor(d / 144000),
+        katun:  Math.floor((d % 144000) / 7200),
+        tun:    Math.floor((d % 7200) / 360),
+        uinal:  Math.floor((d % 360) / 20),
+        kin:    d % 20
+      };
+    }
+    function jdnToTzolkin(jdn) {
+      const diff = jdn - 584283;
+      const TZ = ['Imix','Ik','Akbal','Kan','Chicchan','Cimi','Manik','Lamat',
+                  'Muluk','Ok','Chuen','Eb','Ben','Ix','Men','Kib','Kaban',
+                  'Etznab','Kawak','Ahau'];
+      const num = ((diff + 3) % 13 + 13) % 13 + 1;
+      const idx = ((diff + 19) % 20 + 20) % 20;
+      return `${num} ${TZ[idx]}`;
+    }
+    function jdnToHaab(jdn) {
+      const diff = jdn - 584283;
+      const HM = ['Pop','Uo','Zip','Zotz','Tzec','Xul','Yaxkin','Mol','Chen',
+                  'Yax','Zac','Ceh','Mac','Kankin','Muan','Pax','Kayab','Cumku','Uayeb'];
+      const REF = 17 * 20 + 8;
+      const pos = ((REF + diff) % 365 + 365) % 365;
+      const mi  = Math.floor(pos / 20);
+      return `${pos % 20} ${HM[Math.min(mi, 18)]}`;
+    }
+
+    // ======== BENGALI (verified: Sep 27, 1994 = Ashwin 12, 1401 BS) ========
+    function toBengali(jdn, gy, gm) {
+      const BENG_M = ['Boishakh','Jaistha','Ashar','Srabon','Bhadro','Ashwin',
+                       'Kartik','Ogrohayon','Poush','Magh','Falgun','Chaitra'];
+      // Bengali year starts ~Apr 14
+      const refYear = (gm > 4 || (gm === 4)) ? gy : gy - 1;
+      const boiJDN  = toJDN(refYear, 4, 14);
+      let diff = jdn - boiJDN;
+      let bengYear;
+      if (diff < 0) {
+        bengYear = refYear - 1 - 593;
+        diff += 365;
+      } else {
+        bengYear = refYear - 593;
+      }
+      const mLen = [31,31,31,31,31,30,30,30,30,30,30,30];
+      let mo = 0, d = diff;
+      while (mo < 11 && d >= mLen[mo]) { d -= mLen[mo]; mo++; }
+      return { year: bengYear, monthName: BENG_M[mo], day: d + 1 };
+    }
+
+    // ======== CHINESE YEAR ========
+    function getChineseYear(year) {
+      const STEMS   = ['Jiǎ','Yǐ','Bǐng','Dīng','Wù','Jǐ','Gēng','Xīn','Rén','Guǐ'];
+      const BRANCH  = ['Zǐ','Chǒu','Yín','Mǎo','Chén','Sì','Wǔ','Wèi','Shēn','Yǒu','Xū','Hài'];
+      const sIdx    = (year + 2636) % 10;
+      const bIdx    = (year + 2636) % 12;
+      const yInCyc  = (year + 2636) % 60 + 1;
+      const cycle   = Math.ceil((year + 2637) / 60);
+      return { stem: STEMS[sIdx], branch: BRANCH[bIdx], yearInCycle: yInCyc, cycle };
+    }
+
+    // ======== ISO WEEK ========
+    function getISOWeek(date) {
+      const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+      const day = d.getUTCDay() || 7;
+      d.setUTCDate(d.getUTCDate() + 4 - day);
+      const y1 = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+      return {
+        week: Math.ceil((((d - y1) / 86400000) + 1) / 7),
+        year: d.getUTCFullYear()
+      };
+    }
+
+    // ======== ZODIAK ========
+    function getZodiak(d, m) {
+      if((m===3&&d>=21)||(m===4&&d<=19)) return 'Aries ♈';
+      if((m===4&&d>=20)||(m===5&&d<=20)) return 'Taurus ♉';
+      if((m===5&&d>=21)||(m===6&&d<=20)) return 'Gemini ♊';
+      if((m===6&&d>=21)||(m===7&&d<=22)) return 'Cancer ♋';
+      if((m===7&&d>=23)||(m===8&&d<=22)) return 'Leo ♌';
+      if((m===8&&d>=23)||(m===9&&d<=22)) return 'Virgo ♍';
+      if((m===9&&d>=23)||(m===10&&d<=22)) return 'Libra ♎';
+      if((m===10&&d>=23)||(m===11&&d<=21)) return 'Scorpio ♏';
+      if((m===11&&d>=22)||(m===12&&d<=21)) return 'Sagitarius ♐';
+      if((m===12&&d>=22)||(m===1&&d<=19)) return 'Capricorn ♑';
+      if((m===1&&d>=20)||(m===2&&d<=18)) return 'Aquarius ♒';
+      return 'Pisces ♓';
+    }
+
+    // ======== SHIO ========
+    function getShio(year) {
+      const LIST = ['🐀 Tikus','🐂 Kerbau','🐯 Macan','🐇 Kelinci',
+                    '🐉 Naga','🐍 Ular','🐴 Kuda','🐑 Kambing',
+                    '🐒 Monyet','🐓 Ayam','🐕 Anjing','🐖 Babi'];
+      return LIST[((year - 1900) % 12 + 12) % 12];
+    }
+
+    // ======== THAI BIRTHDAY COLOR ========
+    function getThaiColor(dow) {
+      const COLORS = [
+        { name:'Merah',        hex:'#e03030' },
+        { name:'Kuning',       hex:'#f0c020' },
+        { name:'Merah Muda',   hex:'#e87090' },
+        { name:'Hijau',        hex:'#2e8b57' },
+        { name:'Oranye',       hex:'#e07820' },
+        { name:'Biru Muda',    hex:'#4080c8' },
+        { name:'Ungu',         hex:'#7040a0' },
+      ];
+      return COLORS[dow];
+    }
+
+    // ======== FORMAT JDN DAY OF WEEK ========
+    function jdnDayName(jdn) {
+      return HARI_ID[(jdn + 1) % 7];
+    }
+
+    // ==========================================
+    //  INIT
+    // ==========================================
+    const today = new Date();
+    const todayStr = `${today.getFullYear()}-${pad(today.getMonth()+1)}-${pad(today.getDate())}`;
+    $('#birthdate').attr('max', todayStr);
+    $('#today-display').text(formatDateID(today));
+
+    $('#calcBtn').on('click', calculate);
+    $('#birthdate').on('keydown', e => { if(e.key==='Enter') calculate(); });
+
+    function addDays(date, days) {
+      const d = new Date(date.getTime());
+      d.setDate(d.getDate() + days);
+      return d;
+    }
+
+    function calculate() {
+      const val = $('#birthdate').val();
+      if (!val) {
+        $('#birthdate').css('border-color','var(--rust)');
+        setTimeout(() => $('#birthdate').css('border-color',''), 800);
+        return;
+      }
+
+      const birth = new Date(val + 'T00:00:00');
+      const now = new Date();
+      now.setHours(0,0,0,0);
+
+      if (birth > now) { alert('Tanggal lahir tidak boleh di masa depan!'); return; }
+
+      // ── Basic diff ──
+      let yrs = now.getFullYear() - birth.getFullYear();
+      let mos = now.getMonth() - birth.getMonth();
+      let dys = now.getDate() - birth.getDate();
+      if (dys < 0) { mos--; const pm = new Date(now.getFullYear(), now.getMonth(), 0); dys += pm.getDate(); }
+      if (mos < 0) { yrs--; mos += 12; }
+
+      const totalDays   = Math.floor((now - birth) / 86400000);
+      const totalMonths = yrs * 12 + mos;
+
+      // ── Decimals ──
+      const DPY = 365.25;
+      const decYears  = totalDays / DPY;
+      const decAbad   = totalDays / (100 * DPY);
+      const decDekade = totalDays / (10  * DPY);
+      const decWindu  = totalDays / (8   * DPY);
+
+      const abadInt   = Math.floor(decAbad);
+      const dekadeInt = Math.floor(decDekade);
+      const winduInt  = Math.floor(decWindu);
+
+      // ── Birth info ──
+      const bd = birth.getDate(), bm = birth.getMonth()+1, by = birth.getFullYear();
+      const birthJDN  = toJDN(by, bm, bd);
+      const birthDOW  = birth.getDay();   // 0=Sun
+      const zodiak    = getZodiak(bd, bm);
+      const shio      = getShio(by);
+      const thaiColor = getThaiColor(birthDOW);
+      const hariLahir = HARI_ID[birthDOW];
+
+      // ── Next birthday ──
+      let nextBday = new Date(now.getFullYear(), birth.getMonth(), birth.getDate());
+      if (nextBday <= now) nextBday = new Date(now.getFullYear()+1, birth.getMonth(), birth.getDate());
+      const nextAge     = nextBday.getFullYear() - by;
+      const nextBdayDay = HARI_ID[nextBday.getDay()];
+
+      // ── Next 5000-day milestone ──
+      const nextMile = Math.ceil(totalDays / 5000) * 5000;
+      const mileDate = addDays(now, nextMile - totalDays);
+
+      // ── Chinese year ──
+      const chinese = getChineseYear(by);
+      const chineseAge = now.getFullYear() - by + 1;
+
+      // ── ISO Week ──
+      const iso = getISOWeek(birth);
+
+      // ── Calendar conversions ──
+      const hijri = jdnToIslamic(birthJDN);
+      const jawa  = { year: hijri.year + 512, month: hijri.month, day: hijri.day };
+      const wp    = getWukuPasaran(birthJDN);
+      const julianCal = jdnToJulianCal(birthJDN);
+      const coptic  = jdnToCoptic(birthJDN);
+      const ethiop  = jdnToEthiopian(birthJDN);
+      const mayanLC = jdnToMayanLC(birthJDN);
+      const mayanTz = jdnToTzolkin(birthJDN);
+      const mayanHb = jdnToHaab(birthJDN);
+      const bengali = toBengali(birthJDN, by, bm);
+
+      // ==================== RENDER ====================
+
+      // This Is Your Life block
+      $('#tiyldob').text(formatDateID(birth));
+      $('#li-hari').html(`Kamu lahir pada hari <b>${hariLahir}</b>.`);
+      $('#li-warna').html(`Warna hari ulang tahun Thai kamu adalah <b><span class="color-dot" style="background:${thaiColor.hex}"></span>${thaiColor.name}</b>.`);
+      $('#li-hidup').html(`Kamu telah hidup selama <b>${yrs} tahun ${mos} bulan ${dys} hari</b>.`);
+      $('#li-hari-total').html(`Kamu telah hidup selama <b>${numFmt(totalDays)} hari</b>.`);
+      $('#li-milestone').html(`Kamu akan mencapai <b class="hl">${numFmt(nextMile)} hari</b> pada <b>${formatDateID(mileDate)}</b>.`);
+      $('#li-ultah').html(`Ulang tahunmu berikutnya jatuh pada hari <b>${nextBdayDay}</b>. Kamu akan berusia <b>${nextAge} tahun</b>.`);
+      $('#li-shio').html(`Kamu lahir pada <b>${shio}</b> dalam penanggalan Tionghoa.`);
+      $('#li-zodiak').html(`Kamu lahir di bawah tanda Zodiak <b>${zodiak}</b>.`);
+      $('#li-china').html(`Tahun Tionghoa: <b>${chinese.stem}-${chinese.branch}</b> (tahun ke-${chinese.yearInCycle}, siklus ke-${chinese.cycle}). Usia Tionghoa: <b>${chineseAge}</b>.`);
+
+      // Stat cards
+      $('#val-abad').text(decAbad.toFixed(4));
+      $('#sisa-abad-txt').text(`${abadInt} abad + ${yrs - abadInt*100} thn`);
+      $('#val-dekade').text(decDekade.toFixed(3));
+      $('#sisa-dekade-txt').text(`${dekadeInt} dekade + ${yrs - dekadeInt*10} thn`);
+      $('#val-windu').text(decWindu.toFixed(3));
+      $('#sisa-windu-txt').text(`${winduInt} windu + ${yrs - winduInt*8} thn`);
+      $('#val-tahun').text(decYears.toFixed(2));
+      $('#sisa-tahun-txt').text(`${yrs} thn ${mos} bln ${dys} hr`);
+      $('#val-bulan').text(numFmt(totalMonths));
+      $('#val-hari').text(numFmt(totalDays));
+      $('#val-total-hari').text(numFmt(totalDays) + ' hari');
+      $('#exact-age-text').text(`${yrs} tahun, ${mos} bulan, ${dys} hari`);
+
+      // Fun row
+      $('#val-zodiak').text(zodiak);
+      $('#val-shio').text(shio);
+      $('#val-hari-lahir').text(hariLahir);
+
+      // ── CALENDAR TABLE ──
+      const julDow = jdnDayName(birthJDN);
+      $('#c-gregorian').html(`${hariLahir}, ${formatDateEN(bd,bm,by)}`);
+      $('#c-julian').html(`${julDow}, ${formatDateEN(julianCal.day, julianCal.month, julianCal.year)} C.E.`);
+      $('#c-iso').html(`${hariLahir}, Minggu ke-<span class="em">${iso.week}</span>, ${iso.year}`);
+      $('#c-thai').html(`${hariLahir}, ${formatDateEN(bd,bm,by + 543)} B.E.`);
+
+      // Hijri
+      $('#c-hijri').html(`${julDow}, ${hijri.day} ${HIJRI_MONTHS[hijri.month-1]} ${hijri.year} H`);
+
+      // Jawa
+      $('#c-jawa').html(`${hijri.day} ${JAWA_MONTHS[jawa.month-1]} <span class="em">${jawa.year} AJ</span>`);
+      $('#c-wuku').html(`Wuku <span class="em">${wp.wuku}</span>`);
+      $('#c-pasaran').html(`<span class="em">${hariLahir} ${wp.pasaran}</span>`);
+
+      // Chinese
+      $('#c-china').html(`Tahun ke-${chinese.yearInCycle} <span class="em">(${chinese.stem}-${chinese.branch})</span>, Siklus ke-${chinese.cycle}`);
+      $('#c-shio').html(`<span class="em">${shio}</span>`);
+      $('#c-china-age').html(`<span class="em">${chineseAge}</span> tahun`);
+
+      // Bengali
+      $('#c-bengali').html(`${bengali.day} <span class="em">${bengali.monthName}</span> ${bengali.year} B.S.`);
+
+      // Mayan
+      $('#c-mayan-lc').html(`<span class="em">${mayanLC.baktun}.${mayanLC.katun}.${mayanLC.tun}.${mayanLC.uinal}.${mayanLC.kin}</span>`);
+      $('#c-mayan-tz').html(`<span class="em">${mayanTz}</span>`);
+      $('#c-mayan-hb').html(`<span class="em">${mayanHb}</span>`);
+
+      // Coptic & Ethiopian
+      $('#c-coptic').html(`${julDow}, ${coptic.day} <span class="em">${coptic.monthName}</span> ${coptic.year} A.M.`);
+      $('#c-ethiopia').html(`${ethiop.day} <span class="em">${ethiop.monthName}</span> ${ethiop.year} E.E.`);
+
+      // Show results
+      $('#result-section').hide().css('display','block');
+      $('html,body').animate({ scrollTop: $('#result-section').offset().top - 20 }, 500);
+    }
+
   });
 })();
 </script>

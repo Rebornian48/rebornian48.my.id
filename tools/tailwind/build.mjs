@@ -27,8 +27,6 @@ writeFileSync(INPUT, '@tailwind base;\n@tailwind components;\n@tailwind utilitie
 
 // page content files (repo-relative) -> output css (repo-relative) + theme/config extras
 const PAGES = [
-  ['music-instruments/index.php', 'music-instruments/tw.css',
-    `theme:{extend:{fontFamily:{display:['Playfair Display','serif'],mono:['JetBrains Mono','monospace'],body:['Outfit','sans-serif']}}}`],
   ['randomizer/index.php', 'randomizer/tw.css', `theme:{extend:{}}`],
   ['notepad/index.php', 'notepad/tw.css', `theme:{extend:{}}`],
   ['calc/index.php', 'calc/tw.css', `theme:{extend:{}}`],
@@ -40,10 +38,6 @@ const PAGES = [
     `corePlugins:{preflight:false},theme:{extend:{fontFamily:{display:['"Plus Jakarta Sans"','system-ui','sans-serif'],mono:['"JetBrains Mono"','monospace']}}}`],
   ['islamic/index.php', 'islamic/tw-index.css',
     `theme:{extend:{colors:{bg:'#07111e',bg2:'#0d1a2a',bg3:'#132135',card:'#0f1e30',gold:'#c8993e',gold2:'#e2b96a',gold3:'#f5d9a0',emerald:'#1b5e42',emerald2:'#237a57',muted:'#8fa1b5',dim:'#6b7f99'},fontFamily:{cinzel:['Cinzel','serif'],amiri:['Amiri','serif'],lora:['Lora','Georgia','serif']}}}`],
-  ['islamic/waktu-shalat.php', 'islamic/tw-waktu-shalat.css', `theme:{extend:{}}`],
-  ['islamic/imsakiyah.php', 'islamic/tw-imsakiyah.css', `theme:{extend:{}}`],
-  ['calendar/index.php', 'calendar/tw-index.css',
-    `theme:{extend:{colors:{batik:{50:'#f0faf5',100:'#d6f2e4',200:'#aae3c8',300:'#72ccab',400:'#3fb08b',500:'#1e9470',600:'#127558',700:'#0e5d46',800:'#0d4a38',900:'#0b3d2e'},kraton:{50:'#fdf8ee',100:'#f9efd3',200:'#f2dba5',300:'#e9c06e',400:'#dfa040',500:'#d4852a',600:'#ba6720',700:'#994e1e',800:'#7c3f1e',900:'#66341c'},parang:{dark:'#0a2818',mid:'#0f3d26',light:'#164d30'}},fontFamily:{display:['"Cinzel Decorative"','serif'],serif:['"Noto Serif"','serif'],sans:['"Noto Sans"','sans-serif']}}}`],
 ];
 
 if (!existsSync(BIN)) {
