@@ -19,6 +19,9 @@ Format ikut [Keep a Changelog](https://keepachangelog.com/id/1.1.0/). Versi tanp
   - **`waktu` baru (Waktu & Kalender)**: shell bertab menyatukan `waktukita` (dashboard jam/cuaca/adzan) · `calendar` (kalender Nusantara) · `calendar/agecalc.php` (kalkulator usia), tiap alat via lazy iframe.
   - App asli (`paint`, `music-instruments`, `codevault`, `waktukita`, `calendar`) tetap bisa diakses langsung; katalog root dirapikan.
 
+### Fixed
+- **calc (Programmer)**: tombol digit `0` tidak berfungsi. Click handler membaca `data-action` via jQuery `.data()` yang meng-coerce string `"0"` jadi angka `0`, lalu guard `if (!action) return;` menganggapnya falsy dan langsung keluar — jadi `0` serta angka seperti `10`, `100`, `200` tak bisa diketik. Guard diganti cek absen eksplisit (`undefined` / `null` / `''`), selaras dengan `handleStdAction` dan handler base-update. ([#23](https://github.com/Rebornian48/rebornian48.my.id/pull/23))
+
 ### Added
 - **`sejarah-indonesia` baru (Peta linimasa sejarah Indonesia)** — mini-app peta interaktif berbasis D3 (prasejarah → Desember 2026): geser/putar timeline, filter per zaman/tema/kota/kata kunci, ikuti kronologi satu kerajaan. Diangkat dari artifact Claude jadi halaman repo; di-wire ke brand-bar (`/assets/brand.js` `data-app="sejarah-indonesia"`) + theme `rebornian.theme` (via `light-dark()` + `[data-theme]`), layout `body{display:flex;flex-direction:column}` + `#app{flex:1}` agar pas di bawah brand-bar. D3 dari cdnjs diberi SRI. Data statik: `peta.js` (geometri Natural Earth) · `peristiwa.js` · `tambahan.js` · `wikipedia-id.js`. Ditambahkan sebagai kartu **Sejarah** di katalog root.
 - **Kartu "Data & Tools JKT48" di katalog root** — menautkan keluar ke subdomain `https://jkt48.rebornian48.my.id` (tools fan JKT48 ada di repo terpisah; lihat `idea-jkt48-fantools.md`).

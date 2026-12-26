@@ -52,6 +52,7 @@ Monorepo static site untuk `rebornian48.my.id` di Hostinger shared hosting.
 ├── habit/                   # habit tracker (LocalStorage)  → tab di /wellness/
 ├── meme/                    # meme generator (canvas)  → tab di /studio/
 ├── ascii/                   # gambar → ASCII art  → tab di /studio/
+├── tools/tailwind/          # build Tailwind kecil (tw.css) untuk halaman PHP — committed, tidak di-serve
 ├── DEPLOY.md                # panduan deploy Hostinger
 ├── CHANGELOG.md             # riwayat rilis
 └── .gitignore
