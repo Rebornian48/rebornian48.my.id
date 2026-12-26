@@ -195,10 +195,10 @@
       <div>
         <p class="text-xs font-semibold uppercase tracking-widest text-brand-600 mb-1">Total Net Worth</p>
         <h1 id="total-net-worth" class="font-display text-4xl sm:text-5xl text-white">Rp 0</h1>
-        <p class="text-sm text-brand-700 mt-2" id="asset-count-label">0 aset tercatat</p>
+        <p class="text-sm text-brand-500 mt-2" id="asset-count-label">0 aset tercatat</p>
       </div>
       <div class="text-right hidden sm:block">
-        <p class="text-xs text-brand-700">Terakhir diperbarui</p>
+        <p class="text-xs text-brand-500">Terakhir diperbarui</p>
         <p id="last-updated" class="text-sm text-brand-400 font-medium">—</p>
       </div>
     </div>
@@ -227,7 +227,7 @@
         <h2 class="text-sm font-semibold uppercase tracking-widest text-brand-600 mb-4">Distribusi Aset</h2>
         <div class="relative h-64 flex items-center justify-center">
           <canvas id="pie-chart"></canvas>
-          <div id="pie-empty" class="absolute text-center text-brand-700 text-sm hidden">
+          <div id="pie-empty" class="absolute text-center text-brand-500 text-sm hidden">
             <svg class="w-12 h-12 mx-auto mb-2 opacity-30" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z"/></svg>
             Belum ada data aset
           </div>
@@ -239,7 +239,7 @@
         <h2 class="text-sm font-semibold uppercase tracking-widest text-brand-600 mb-4">Nilai per Kategori</h2>
         <div class="relative h-64">
           <canvas id="bar-chart"></canvas>
-          <div id="bar-empty" class="absolute inset-0 flex items-center justify-center text-brand-700 text-sm hidden">
+          <div id="bar-empty" class="absolute inset-0 flex items-center justify-center text-brand-500 text-sm hidden">
             <div class="text-center">
               <svg class="w-12 h-12 mx-auto mb-2 opacity-30" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
               Belum ada data aset
@@ -258,16 +258,16 @@
         <table class="w-full text-sm">
           <thead>
             <tr class="border-b border-brand-900/30">
-              <th class="text-left px-6 py-3 text-xs font-semibold uppercase tracking-wider text-brand-700">Kategori</th>
-              <th class="text-right px-6 py-3 text-xs font-semibold uppercase tracking-wider text-brand-700">Jumlah Aset</th>
-              <th class="text-right px-6 py-3 text-xs font-semibold uppercase tracking-wider text-brand-700">Total Nilai</th>
-              <th class="text-right px-6 py-3 text-xs font-semibold uppercase tracking-wider text-brand-700">% Portofolio</th>
+              <th class="text-left px-6 py-3 text-xs font-semibold uppercase tracking-wider text-brand-500">Kategori</th>
+              <th class="text-right px-6 py-3 text-xs font-semibold uppercase tracking-wider text-brand-500">Jumlah Aset</th>
+              <th class="text-right px-6 py-3 text-xs font-semibold uppercase tracking-wider text-brand-500">Total Nilai</th>
+              <th class="text-right px-6 py-3 text-xs font-semibold uppercase tracking-wider text-brand-500">% Portofolio</th>
               <th class="px-6 py-3"></th>
             </tr>
           </thead>
           <tbody id="category-summary-body">
             <tr>
-              <td colspan="5" class="px-6 py-8 text-center text-brand-700 text-sm">
+              <td colspan="5" class="px-6 py-8 text-center text-brand-500 text-sm">
                 <svg class="w-10 h-10 mx-auto mb-2 opacity-30" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"/></svg>
                 Tambahkan aset pertama Anda
               </td>
@@ -298,17 +298,17 @@
         <table class="w-full text-sm">
           <thead>
             <tr class="border-b border-brand-900/30">
-              <th class="text-left px-4 py-3 text-xs font-semibold uppercase tracking-wider text-brand-700">Nama Aset</th>
-              <th class="text-left px-4 py-3 text-xs font-semibold uppercase tracking-wider text-brand-700">Kategori</th>
-              <th class="text-right px-4 py-3 text-xs font-semibold uppercase tracking-wider text-brand-700">Nilai</th>
-              <th class="text-center px-4 py-3 text-xs font-semibold uppercase tracking-wider text-brand-700">Tanggal</th>
-              <th class="text-left px-4 py-3 text-xs font-semibold uppercase tracking-wider text-brand-700">Catatan</th>
-              <th class="text-center px-4 py-3 text-xs font-semibold uppercase tracking-wider text-brand-700">Aksi</th>
+              <th class="text-left px-4 py-3 text-xs font-semibold uppercase tracking-wider text-brand-500">Nama Aset</th>
+              <th class="text-left px-4 py-3 text-xs font-semibold uppercase tracking-wider text-brand-500">Kategori</th>
+              <th class="text-right px-4 py-3 text-xs font-semibold uppercase tracking-wider text-brand-500">Nilai</th>
+              <th class="text-center px-4 py-3 text-xs font-semibold uppercase tracking-wider text-brand-500">Tanggal</th>
+              <th class="text-left px-4 py-3 text-xs font-semibold uppercase tracking-wider text-brand-500">Catatan</th>
+              <th class="text-center px-4 py-3 text-xs font-semibold uppercase tracking-wider text-brand-500">Aksi</th>
             </tr>
           </thead>
           <tbody id="assets-table-body">
             <tr>
-              <td colspan="6" class="px-6 py-8 text-center text-brand-700 text-sm">
+              <td colspan="6" class="px-6 py-8 text-center text-brand-500 text-sm">
                 <svg class="w-10 h-10 mx-auto mb-2 opacity-30" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
                 Belum ada aset. Klik "Tambah Aset" untuk memulai.
               </td>
@@ -335,7 +335,7 @@
   <div class="glass rounded-2xl w-full max-w-md mx-4 p-6 sm:p-8 border border-brand-800/50 shadow-2xl shadow-black/50 fade-up" style="animation-duration:0.3s">
     <div class="flex items-center justify-between mb-6">
       <h2 class="font-display text-xl text-white" id="modal-title">Tambah Aset</h2>
-      <button id="btn-close-modal" class="text-brand-700 hover:text-brand-300 transition-colors" aria-label="Tutup">
+      <button id="btn-close-modal" class="text-brand-500 hover:text-brand-300 transition-colors" aria-label="Tutup">
         <svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
       </button>
     </div>
@@ -530,7 +530,7 @@ $(function () {
           </div>
           <p class="text-xs font-semibold text-brand-600 leading-tight">${cat}</p>
           <p class="text-base font-bold text-white">${shortRp(data.total)}</p>
-          <p class="text-xs text-brand-700">${data.count} aset</p>
+          <p class="text-xs text-brand-500">${data.count} aset</p>
         </div>`;
     });
 
@@ -546,7 +546,7 @@ $(function () {
     let html = '';
 
     if (assets.length === 0) {
-      html = `<tr><td colspan="5" class="px-6 py-8 text-center text-brand-700 text-sm">
+      html = `<tr><td colspan="5" class="px-6 py-8 text-center text-brand-500 text-sm">
         <svg class="w-10 h-10 mx-auto mb-2 opacity-30" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"/></svg>
         Tambahkan aset pertama Anda
       </td></tr>`;
@@ -602,7 +602,7 @@ $(function () {
       const msg = assets.length === 0
         ? 'Belum ada aset. Klik "Tambah Aset" untuk memulai.'
         : 'Tidak ada aset di kategori ini.';
-      $('#assets-table-body').html(`<tr><td colspan="6" class="px-6 py-8 text-center text-brand-700 text-sm">${msg}</td></tr>`);
+      $('#assets-table-body').html(`<tr><td colspan="6" class="px-6 py-8 text-center text-brand-500 text-sm">${msg}</td></tr>`);
       $('#assets-table-footer').addClass('hidden');
       return;
     }

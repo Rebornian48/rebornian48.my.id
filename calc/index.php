@@ -37,7 +37,7 @@
     --accent-hover: #1084d8;
     --text-primary: #ffffff;
     --text-secondary: #adadad;
-    --text-dim: #757575;
+    --text-dim: #8c8c8c;
     --border: #3a3a3a;
     --btn-eq: #0078d4;
     --btn-eq-hover: #1890ff;
@@ -241,7 +241,7 @@
   @media (hover:hover) and (pointer:fine){.btn.eq:hover{ background: var(--btn-eq-hover); }}
   .btn.fn { background: var(--bg-secondary); font-size: 13px; }
   @media (hover:hover) and (pointer:fine){.btn.fn:hover{ background: var(--bg-btn-hover); }}
-  .btn.clear { background: var(--bg-op); color: #ff6b6b; }
+  .btn.clear { background: var(--bg-op); color: #ffa3a3; }
   @media (hover:hover) and (pointer:fine){.btn.clear:hover{ background: #5a3535; }}
   .btn.neg-btn { color: var(--text-secondary); font-size: 13px; }
   .btn.span2 { grid-column: span 2; }

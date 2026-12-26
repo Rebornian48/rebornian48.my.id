@@ -254,7 +254,7 @@
       <h1 class="font-display text-5xl font-bold mb-3 bg-gradient-to-r from-indigo-300 via-purple-300 to-pink-300 bg-clip-text text-transparent">
         Music Studio
       </h1>
-      <p class="text-white/40 font-mono text-sm tracking-widest uppercase mb-8">Virtual Instrument Suite</p>
+      <p class="text-white/55 font-mono text-sm tracking-widest uppercase mb-8">Virtual Instrument Suite</p>
       <div class="inline-flex items-center gap-2 text-white/50 text-sm border border-white/10 rounded-full px-6 py-3 hover:border-white/20 transition-colors">
         <i class="fa-solid fa-hand-pointer"></i>
         <span>Klik untuk Mulai</span>
@@ -274,11 +274,11 @@
         <span class="font-display text-lg font-bold tracking-wide">Music Studio</span>
       </div>
       <div class="flex items-center gap-4">
-        <div class="flex items-center gap-2 text-white/40 text-xs">
+        <div class="flex items-center gap-2 text-white/55 text-xs">
           <i class="fa-solid fa-volume-high text-[10px]"></i>
           <input type="range" id="masterVolume" min="0" max="100" value="75" class="w-20">
         </div>
-        <div id="noteDisplay" class="font-mono text-xs text-white/30 w-16 text-right">—</div>
+        <div id="noteDisplay" class="font-mono text-xs text-white/55 w-16 text-right">—</div>
       </div>
     </header>
 
@@ -313,12 +313,12 @@
       <div id="panel-piano" class="instrument-panel active w-full max-w-4xl">
         <div class="text-center mb-6">
           <h2 class="font-display text-2xl font-bold text-indigo-300 glow-text mb-1">Grand Piano</h2>
-          <p class="text-white/30 text-xs font-mono tracking-wider">GUNAKAN KEYBOARD ATAU KLIK TUTS</p>
+          <p class="text-white/55 text-xs font-mono tracking-wider">GUNAKAN KEYBOARD ATAU KLIK TUTS</p>
         </div>
         <div class="piano-container overflow-x-auto pb-4">
           <div class="piano-keys" id="pianoKeys"></div>
         </div>
-        <div class="flex justify-center mt-4 gap-4 text-white/20 text-xs font-mono">
+        <div class="flex justify-center mt-4 gap-4 text-white/55 text-xs font-mono">
           <span>A-L = Tuts Putih</span>
           <span>W,E,T,Y,U = Tuts Hitam</span>
         </div>
@@ -328,7 +328,7 @@
       <div id="panel-violin" class="instrument-panel w-full max-w-3xl">
         <div class="text-center mb-8">
           <h2 class="font-display text-2xl font-bold text-amber-300 glow-text mb-1">Violin</h2>
-          <p class="text-white/30 text-xs font-mono tracking-wider">KLIK SENAR ATAU GUNAKAN TOMBOL 1-8</p>
+          <p class="text-white/55 text-xs font-mono tracking-wider">KLIK SENAR ATAU GUNAKAN TOMBOL 1-8</p>
         </div>
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-4" id="violinStrings"></div>
         <div class="mt-6">
@@ -345,7 +345,7 @@
       <div id="panel-trumpet" class="instrument-panel w-full max-w-3xl">
         <div class="text-center mb-8">
           <h2 class="font-display text-2xl font-bold text-red-300 glow-text mb-1">Trumpet</h2>
-          <p class="text-white/30 text-xs font-mono tracking-wider">KLIK PAD ATAU GUNAKAN TOMBOL 1-8</p>
+          <p class="text-white/55 text-xs font-mono tracking-wider">KLIK PAD ATAU GUNAKAN TOMBOL 1-8</p>
         </div>
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-4" id="trumpetPads"></div>
       </div>
@@ -354,7 +354,7 @@
       <div id="panel-guitar" class="instrument-panel w-full max-w-3xl">
         <div class="text-center mb-8">
           <h2 class="font-display text-2xl font-bold text-emerald-300 glow-text mb-1">Acoustic Guitar</h2>
-          <p class="text-white/30 text-xs font-mono tracking-wider">KLIK SENAR ATAU GUNAKAN TOMBOL 1-6</p>
+          <p class="text-white/55 text-xs font-mono tracking-wider">KLIK SENAR ATAU GUNAKAN TOMBOL 1-6</p>
         </div>
         <div id="guitarStrings" class="space-y-3"></div>
         <div class="grid grid-cols-3 sm:grid-cols-6 gap-3 mt-6" id="guitarChords"></div>
@@ -364,7 +364,7 @@
       <div id="panel-drum" class="instrument-panel w-full max-w-3xl">
         <div class="text-center mb-8">
           <h2 class="font-display text-2xl font-bold text-pink-300 glow-text mb-1">Drum Kit</h2>
-          <p class="text-white/30 text-xs font-mono tracking-wider">KLIK PAD ATAU GUNAKAN KEYBOARD</p>
+          <p class="text-white/55 text-xs font-mono tracking-wider">KLIK PAD ATAU GUNAKAN KEYBOARD</p>
         </div>
         <div class="grid grid-cols-2 sm:grid-cols-3 gap-4" id="drumPads"></div>
       </div>
@@ -372,7 +372,7 @@
     </main>
 
     <!-- Footer Info -->
-    <footer class="px-6 py-3 text-center text-white/15 text-xs font-mono border-t border-white/5">
+    <footer class="px-6 py-3 text-center text-white/55 text-xs font-mono border-t border-white/5">
       Tekan tombol keyboard yang tertera untuk bermain lebih cepat
     </footer>
   </div>
