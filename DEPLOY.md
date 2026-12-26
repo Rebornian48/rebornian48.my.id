@@ -11,7 +11,7 @@ rebornian48/
 │   ├── miniapp-restyle.css    # shim untuk 11 miniapps PHP
 │   ├── waktukita.css, waktukita.js
 │   └── choropleth.js
-├── waktukita/, choropleth/, geocalc/, basajawatools/, codevault/  # HTML apps
+├── waktukita/, choropleth/, geocalc/, basajawatools/, codevault/, sejarah-indonesia/  # HTML apps
 ├── studio/, wellness/, waktu/  # suite shell (tab + iframe ke mini-app lain)
 ├── support/, devkit/, calc/, asetku/, notepad/, paint/            # PHP apps
 ├── music-instruments/, randomizer/, tuang-sadayana/               # PHP apps
