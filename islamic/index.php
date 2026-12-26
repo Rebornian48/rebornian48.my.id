@@ -21,8 +21,6 @@
 
 <!-- Tailwind CSS CDN -->
 <link rel="stylesheet" href="/islamic/tw-index.css">
-<link rel="stylesheet" href="/islamic/tw-imsakiyah.css">
-<link rel="stylesheet" href="/islamic/tw-waktu-shalat.css">
 
 <!-- Google Fonts -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -2782,7 +2780,7 @@ window.__islInit['zakat']=function(){
 };
 </script>
 <script>
-$(function(){var _o=window.switchTab,done={};window.switchTab=function(t){_o(t);if(!done[t]&&window.__islInit[t]){done[t]=true;try{window.__islInit[t]();}catch(e){console.error('init '+t,e);}}};});
+$(function(){var _o=window.switchTab,done={};window.switchTab=function(t){_o(t);if(!done[t]&&window.__islInit[t]){done[t]=true;try{window.__islInit[t]();}catch(e){console.error('init '+t,e);}}};var h=(location.hash||'').replace(/^#/,'');if(h&&document.getElementById('tab-'+h))window.switchTab(h);});
 </script>
 </body>
 </html>
