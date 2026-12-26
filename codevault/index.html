@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CodeVault — Snippet Manager</title>
 <link rel="stylesheet" href="/codevault/tw.css">
-  <script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha384-1H217gwSVyLSIfaLxHbE7dRb3v4mYCKbpQvzx0cegeju1MVsGrX5xXxAvs/HgeFs" crossorigin="anonymous"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -580,9 +579,12 @@
   </div>
 
   <script>
-  $(function () {
+  document.addEventListener('DOMContentLoaded', function () {
+    const $ = s => document.querySelector(s);
+    const $$ = s => document.querySelectorAll(s);
     const API = 'api.php';
     let snippetCache = [];
+    let viewKode = '';
 
     /* ── Write auth (token kept only in this browser) ── */
     const TOKEN_KEY = 'codevault.token';
@@ -597,24 +599,34 @@
       return t;
     }
     // wrapper for write calls: attaches X-Auth-Token + centralised error toasts
-    function apiWrite(opts, genericErr) {
+    async function apiWrite(opts, genericErr) {
       const headers = Object.assign({ 'X-Auth-Token': ensureToken() }, opts.headers || {});
-      return $.ajax(Object.assign({}, opts, { headers })).fail(function (xhr) {
-        if (xhr.status === 401)      { setToken(''); toast('Token salah atau kosong — coba simpan lagi.', 'error'); }
-        else if (xhr.status === 503) { toast('Penyimpanan belum diaktifkan di server.', 'error'); }
-        else if (xhr.status === 429) { toast('Terlalu banyak permintaan. Coba lagi nanti.', 'error'); }
+      if (opts.contentType) headers['Content-Type'] = opts.contentType;
+      let res;
+      try {
+        res = await fetch(opts.url, { method: opts.method || 'GET', headers, body: opts.data });
+      } catch (err) {
+        toast(genericErr || 'Operasi gagal.', 'error');
+        throw err;
+      }
+      if (!res.ok) {
+        if (res.status === 401)      { setToken(''); toast('Token salah atau kosong — coba simpan lagi.', 'error'); }
+        else if (res.status === 503) { toast('Penyimpanan belum diaktifkan di server.', 'error'); }
+        else if (res.status === 429) { toast('Terlalu banyak permintaan. Coba lagi nanti.', 'error'); }
         else                         { toast(genericErr || 'Operasi gagal.', 'error'); }
-      });
+        throw new Error('HTTP ' + res.status);
+      }
+      return res;
     }
 
     /* ── API Calls ── */
     function loadAndRender() {
-      $('#snippet-grid').html('<div style="grid-column:1/-1;text-align:center;padding:60px 0;color:var(--muted);font-family:\'JetBrains Mono\',monospace;font-size:13px" class="animate-pulse">Memuat snippet...</div>');
-      $.getJSON(API).done(function(data) {
+      $('#snippet-grid').innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:60px 0;color:var(--muted);font-family:\'JetBrains Mono\',monospace;font-size:13px" class="animate-pulse">Memuat snippet...</div>';
+      fetch(API).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(data => {
         snippetCache = data;
-        renderSnippets($('#search-input').val());
-      }).fail(function() {
-        $('#snippet-grid').html('<div style="grid-column:1/-1;text-align:center;padding:60px 0;color:var(--crit);font-family:\'JetBrains Mono\',monospace;font-size:13px">Gagal memuat data dari server. Pastikan <code style="color:var(--accent)">api.php</code> ada di folder yang sama.</div>');
+        renderSnippets($('#search-input').value);
+      }).catch(function() {
+        $('#snippet-grid').innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:60px 0;color:var(--crit);font-family:\'JetBrains Mono\',monospace;font-size:13px">Gagal memuat data dari server. Pastikan <code style="color:var(--accent)">api.php</code> ada di folder yang sama.</div>';
         toast('Gagal menghubungi server.', 'error');
       });
     }
@@ -622,14 +634,14 @@
     /* ── Toast ── */
     let toastTimer;
     function toast(msg, type = 'success') {
-      const $t = $('#toast');
+      const t = $('#toast');
       const icons = { success: '✓', error: '✕', info: '→' };
-      $t.removeClass('success error info').addClass(type);
-      $('#toast-icon').text(icons[type]);
-      $('#toast-msg').text(msg);
-      $t.addClass('visible');
+      t.classList.remove('success', 'error', 'info'); t.classList.add(type);
+      $('#toast-icon').textContent = icons[type];
+      $('#toast-msg').textContent = msg;
+      t.classList.add('visible');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => $t.removeClass('visible'), 2500);
+      toastTimer = setTimeout(() => t.classList.remove('visible'), 2500);
     }
 
     /* ── Render Grid ── */
@@ -639,7 +651,7 @@
       SQL: '#c47a10', Bash: '#4b7a3a', JSON: '#8a7a10', Lainnya: '#6b6a5e'
     };
 
-    function esc(s) { return $('<span>').text(s || '').html(); }
+    function esc(s) { const d = document.createElement('span'); d.textContent = s || ''; return d.innerHTML; }
 
     function renderSnippets(filter = '') {
       const data = snippetCache;
@@ -651,17 +663,17 @@
         (s.lang || '').toLowerCase().includes(q)
       ) : data;
 
-      const $grid = $('#snippet-grid').empty();
-      const $empty = $('#empty-state');
+      const grid = $('#snippet-grid'); grid.innerHTML = '';
+      const empty = $('#empty-state');
 
-      $('#stat-count').text(data.length);
+      $('#stat-count').textContent = data.length;
       const bytes = new Blob([JSON.stringify(data)]).size;
-      $('#stat-storage').text(bytes < 1024 ? bytes + ' B' : (bytes / 1024).toFixed(1) + ' KB');
+      $('#stat-storage').textContent = bytes < 1024 ? bytes + ' B' : (bytes / 1024).toFixed(1) + ' KB';
 
-      if (!data.length) { $empty.removeClass('hidden').css('display', 'block'); return; }
-      $empty.addClass('hidden').css('display', 'none');
+      if (!data.length) { empty.classList.remove('hidden'); empty.style.display = 'block'; return; }
+      empty.classList.add('hidden'); empty.style.display = 'none';
       if (!filtered.length) {
-        $grid.html('<div style="grid-column:1/-1;text-align:center;padding:60px 0;color:var(--muted);font-family:\'JetBrains Mono\',monospace;font-size:13px">Tidak ada snippet yang cocok dengan "<span style="color:var(--accent);font-weight:700">' + esc(filter) + '</span>"</div>');
+        grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:60px 0;color:var(--muted);font-family:\'JetBrains Mono\',monospace;font-size:13px">Tidak ada snippet yang cocok dengan "<span style="color:var(--accent);font-weight:700">' + esc(filter) + '</span>"</div>';
         return;
       }
 
@@ -672,7 +684,7 @@
         const tags = (s.tag || '').split(',').map(t => t.trim()).filter(Boolean);
         const tagHtml = tags.map(t => `<span class="tag" style="background:var(--surface-2);color:var(--muted);border-color:var(--border)">${esc(t)}</span>`).join(' ');
 
-        $grid.append(`
+        grid.insertAdjacentHTML('beforeend', `
           <div class="snippet animate-fade-in" data-id="${s.id}">
             <div class="snippet-head">
               <div style="flex:1;min-width:0">
@@ -705,120 +717,112 @@
     function openModal(snippet = null) {
       resetForm();
       if (snippet) {
-        $('#modal-title').text('Edit Snippet');
-        $('#edit-id').val(snippet.id);
-        $('#inp-nama').val(snippet.nama);
-        $('#inp-detail').val(snippet.detail);
-        $('#inp-lang').val(snippet.lang || '');
-        $('#inp-tag').val(snippet.tag || '');
-        $('#code-input').val(snippet.kode || '');
+        $('#modal-title').textContent = 'Edit Snippet';
+        $('#edit-id').value = snippet.id;
+        $('#inp-nama').value = snippet.nama;
+        $('#inp-detail').value = snippet.detail;
+        $('#inp-lang').value = snippet.lang || '';
+        $('#inp-tag').value = snippet.tag || '';
+        $('#code-input').value = snippet.kode || '';
       } else {
-        $('#modal-title').text('Tambah Snippet');
-        $('#edit-id').val('');
+        $('#modal-title').textContent = 'Tambah Snippet';
+        $('#edit-id').value = '';
       }
-      $('#modal').removeClass('hidden');
+      $('#modal').classList.remove('hidden');
     }
 
-    function closeModal() { $('#modal').addClass('hidden'); }
+    function closeModal() { $('#modal').classList.add('hidden'); }
     function resetForm() {
-      $('#edit-id,#inp-nama,#inp-detail,#inp-tag,#code-input').val('');
-      $('#inp-lang').val('');
+      $$('#edit-id,#inp-nama,#inp-detail,#inp-tag,#code-input').forEach(el => el.value = '');
+      $('#inp-lang').value = '';
     }
 
     /* ── Save ── */
-    $('#btn-save').on('click', function () {
-      const nama   = $('#inp-nama').val().trim();
-      const detail = $('#inp-detail').val().trim();
-      const kode   = $('#code-input').val();
+    $('#btn-save').addEventListener('click', function () {
+      const nama   = $('#inp-nama').value.trim();
+      const detail = $('#inp-detail').value.trim();
+      const kode   = $('#code-input').value;
       if (!nama || !detail || !kode) { toast('Nama, Detail, dan Isi Kode wajib diisi!', 'error'); return; }
 
-      const id      = $('#edit-id').val();
-      const payload = { nama, detail, kode, lang: $('#inp-lang').val(), tag: $('#inp-tag').val().trim() };
-      const $btn    = $('#btn-save').prop('disabled', true).text('Menyimpan...');
+      const id      = $('#edit-id').value;
+      const payload = { nama, detail, kode, lang: $('#inp-lang').value, tag: $('#inp-tag').value.trim() };
+      const btn     = $('#btn-save'); btn.disabled = true; btn.textContent = 'Menyimpan...';
 
       const req = id
         ? apiWrite({ url: API + '?id=' + id, method: 'PUT',  contentType: 'application/json', data: JSON.stringify(payload) }, 'Gagal menyimpan. Cek koneksi ke server.')
         : apiWrite({ url: API,               method: 'POST', contentType: 'application/json', data: JSON.stringify(payload) }, 'Gagal menyimpan. Cek koneksi ke server.');
 
-      req.done(function() {
+      req.then(function() {
         toast(id ? 'Snippet diperbarui!' : 'Snippet ditambahkan!');
         closeModal();
         loadAndRender();
-      }).always(function() {
-        $btn.prop('disabled', false).text('Simpan');
+      }).catch(function() {}).finally(function() {
+        btn.disabled = false; btn.textContent = 'Simpan';
       });
     });
 
     /* ── View Modal ── */
     function openView(s) {
-      $('#view-nama').text(s.nama);
-      $('#view-detail').text(s.detail);
+      $('#view-nama').textContent = s.nama;
+      $('#view-detail').textContent = s.detail;
       const lines = (s.kode || '').split('\n');
       const lineNos = lines.map((_, i) => i + 1).join('\n');
-      $('#view-lineno').text(lineNos);
-      $('#view-code').text(s.kode || '');
+      $('#view-lineno').textContent = lineNos;
+      $('#view-code').textContent = s.kode || '';
       const color = LANG_COLORS[s.lang] || '#888';
-      const $badge = $('#view-lang-badge');
-      if (s.lang) { $badge.text(s.lang).css({ color, background: color + '18', borderColor: color + '40' }).show(); }
-      else { $badge.hide(); }
+      const badge = $('#view-lang-badge');
+      if (s.lang) { badge.textContent = s.lang; badge.style.color = color; badge.style.background = color + '18'; badge.style.borderColor = color + '40'; badge.style.display = ''; }
+      else { badge.style.display = 'none'; }
       const tags = (s.tag || '').split(',').map(t => t.trim()).filter(Boolean);
-      $('#view-tags').text(tags.map(t => '#' + t).join(' '));
-      $('#view-date').text(s.updatedAt ? new Date(s.updatedAt).toLocaleDateString('id-ID', { day:'numeric', month:'long', year:'numeric' }) : '');
-      $('#view-modal').removeClass('hidden');
-      $('#view-modal').data('kode', s.kode || '');
+      $('#view-tags').textContent = tags.map(t => '#' + t).join(' ');
+      $('#view-date').textContent = s.updatedAt ? new Date(s.updatedAt).toLocaleDateString('id-ID', { day:'numeric', month:'long', year:'numeric' }) : '';
+      $('#view-modal').classList.remove('hidden');
+      viewKode = s.kode || '';
     }
 
     /* ── Delete ── */
     let deleteTarget = null;
-    function confirmDelete(id) { deleteTarget = id; $('#delete-modal').removeClass('hidden'); }
+    function confirmDelete(id) { deleteTarget = id; $('#delete-modal').classList.remove('hidden'); }
 
-    $('#del-confirm').on('click', function () {
-      const $btn = $(this).prop('disabled', true).text('Menghapus...');
+    $('#del-confirm').addEventListener('click', function () {
+      const btn = this; btn.disabled = true; btn.textContent = 'Menghapus...';
       apiWrite({ url: API + '?id=' + deleteTarget, method: 'DELETE' }, 'Gagal menghapus.')
-        .done(function() {
+        .then(function() {
           deleteTarget = null;
-          $('#delete-modal').addClass('hidden');
+          $('#delete-modal').classList.add('hidden');
           loadAndRender();
           toast('Snippet dihapus.', 'info');
-        }).always(function() {
-          $btn.prop('disabled', false).text('Hapus');
+        }).catch(function() {}).finally(function() {
+          btn.disabled = false; btn.textContent = 'Hapus';
         });
     });
-    $('#del-cancel').on('click', () => { deleteTarget = null; $('#delete-modal').addClass('hidden'); });
+    $('#del-cancel').addEventListener('click', () => { deleteTarget = null; $('#delete-modal').classList.add('hidden'); });
 
     /* ── Event Delegation ── */
-    $('#snippet-grid').on('click', '.btn-edit', function (e) {
-      e.stopPropagation();
-      const id = $(this).data('id');
-      const s  = snippetCache.find(x => x.id === id);
-      if (s) openModal(s);
-    });
-    $('#snippet-grid').on('click', '.btn-del', function (e) {
-      e.stopPropagation();
-      confirmDelete($(this).data('id'));
-    });
-    $('#snippet-grid').on('click', '[data-id]', function () {
-      const id = $(this).data('id');
-      const s  = snippetCache.find(x => x.id === id);
-      if (s) openView(s);
+    $('#snippet-grid').addEventListener('click', function (e) {
+      const editBtn = e.target.closest('.btn-edit');
+      if (editBtn) { e.stopPropagation(); const s = snippetCache.find(x => String(x.id) === editBtn.dataset.id); if (s) openModal(s); return; }
+      const delBtn = e.target.closest('.btn-del');
+      if (delBtn) { e.stopPropagation(); confirmDelete(delBtn.dataset.id); return; }
+      const card = e.target.closest('[data-id]');
+      if (card) { const s = snippetCache.find(x => String(x.id) === card.dataset.id); if (s) openView(s); }
     });
 
     /* ── Copy ── */
-    $('#view-copy').on('click', function () {
-      const code = $('#view-modal').data('kode');
-      navigator.clipboard.writeText(code).then(() => toast('Kode disalin!', 'info')).catch(() => toast('Gagal menyalin.', 'error'));
+    $('#view-copy').addEventListener('click', function () {
+      navigator.clipboard.writeText(viewKode).then(() => toast('Kode disalin!', 'info')).catch(() => toast('Gagal menyalin.', 'error'));
     });
 
     /* ── UI Bindings ── */
-    $('#btn-add').on('click', () => openModal());
-    $('#modal-close, #btn-cancel').on('click', closeModal);
-    $('#modal-backdrop').on('click', closeModal);
-    $('#view-close, #view-backdrop').on('click', () => $('#view-modal').addClass('hidden'));
-    $('#btn-clear').on('click', resetForm);
-    $('#search-input').on('input', function () { renderSnippets($(this).val()); });
+    $('#btn-add').addEventListener('click', () => openModal());
+    $$('#modal-close, #btn-cancel').forEach(el => el.addEventListener('click', closeModal));
+    $('#modal-backdrop').addEventListener('click', closeModal);
+    $$('#view-close, #view-backdrop').forEach(el => el.addEventListener('click', () => $('#view-modal').classList.add('hidden')));
+    $('#btn-clear').addEventListener('click', resetForm);
+    $('#search-input').addEventListener('input', function () { renderSnippets(this.value); });
 
     /* ── Tab key in textarea ── */
-    $('#code-input').on('keydown', function (e) {
+    $('#code-input').addEventListener('keydown', function (e) {
       if (e.key === 'Tab') {
         e.preventDefault();
         const s = this.selectionStart, end = this.selectionEnd;
@@ -828,8 +832,8 @@
     });
 
     /* ── Keyboard shortcuts ── */
-    $(document).on('keydown', function (e) {
-      if (e.key === 'Escape') { closeModal(); $('#view-modal, #delete-modal').addClass('hidden'); }
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { closeModal(); $('#view-modal').classList.add('hidden'); $('#delete-modal').classList.add('hidden'); }
     });
 
     /* ── Init ── */
