@@ -4,6 +4,18 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Waktu Shalat & Progres Tahun</title>
+  <meta name="description" content="Jadwal waktu shalat untuk 500+ kota di seluruh dunia, lengkap dengan progres tahun Hijriah dan hitung mundur waktu shalat berikutnya.">
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="rebornian48">
+  <meta property="og:title" content="Waktu Shalat &amp; Progres Tahun">
+  <meta property="og:description" content="Jadwal waktu shalat untuk 500+ kota di seluruh dunia, lengkap dengan progres tahun Hijriah dan hitung mundur waktu shalat berikutnya.">
+  <meta property="og:url" content="https://rebornian48.my.id/islamic/waktu-shalat.php">
+  <meta property="og:image" content="https://rebornian48.my.id/assets/og-default.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Waktu Shalat &amp; Progres Tahun">
+  <meta name="twitter:description" content="Jadwal waktu shalat untuk 500+ kota di seluruh dunia, lengkap dengan progres tahun Hijriah dan hitung mundur waktu shalat berikutnya.">
+  <meta name="twitter:image" content="https://rebornian48.my.id/assets/og-default.png">
 <link rel="stylesheet" href="/assets/brand.css">
 <script src="/assets/brand.js" data-app="islamic·shalat" data-theme-lock="dark" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js" integrity="sha384-1H217gwSVyLSIfaLxHbE7dRb3v4mYCKbpQvzx0cegeju1MVsGrX5xXxAvs/HgeFs" crossorigin="anonymous"></script>

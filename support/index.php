@@ -4,6 +4,18 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Dukung Rebornian48</title>
+<meta name="description" content="Dukung rebornian48 lewat Saweria, Trakteer, Karyakarsa, Sociabuzz, dan lainnya agar tools gratis ini terus berkembang.">
+<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="rebornian48">
+<meta property="og:title" content="Dukung Rebornian48">
+<meta property="og:description" content="Dukung rebornian48 lewat Saweria, Trakteer, Karyakarsa, Sociabuzz, dan lainnya agar tools gratis ini terus berkembang.">
+<meta property="og:url" content="https://rebornian48.my.id/support/">
+<meta property="og:image" content="https://rebornian48.my.id/assets/og-default.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Dukung Rebornian48">
+<meta name="twitter:description" content="Dukung rebornian48 lewat Saweria, Trakteer, Karyakarsa, Sociabuzz, dan lainnya agar tools gratis ini terus berkembang.">
+<meta name="twitter:image" content="https://rebornian48.my.id/assets/og-default.png">
 <link rel="stylesheet" href="/support/tw.css">
 <script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha384-1H217gwSVyLSIfaLxHbE7dRb3v4mYCKbpQvzx0cegeju1MVsGrX5xXxAvs/HgeFs" crossorigin="anonymous"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">

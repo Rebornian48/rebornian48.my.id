@@ -7,6 +7,7 @@ rebornian48/
 ├── index.html                 → https://rebornian48.my.id/
 ├── assets/
 │   ├── theme.css              # tokens shared (light + dark)
+│   ├── favicon.svg, og-default.png  # favicon + gambar share OG (dipakai semua halaman)
 │   ├── brand.css, brand.js    # brand-nav auto-inject + theme sync
 │   ├── miniapp-restyle.css    # shim untuk 11 miniapps PHP
 │   ├── waktukita.css, waktukita.js

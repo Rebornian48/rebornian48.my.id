@@ -4,6 +4,18 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <title>Rebornian48 — Game Suite</title>
+<meta name="description" content="Game dan tools acak 10-in-1: dadu, koin, roda putar, pemilih nama, dan banyak lagi untuk undian atau sekadar hiburan.">
+<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="rebornian48">
+<meta property="og:title" content="Rebornian48 — Game Suite">
+<meta property="og:description" content="Game dan tools acak 10-in-1: dadu, koin, roda putar, pemilih nama, dan banyak lagi untuk undian atau sekadar hiburan.">
+<meta property="og:url" content="https://rebornian48.my.id/randomizer/">
+<meta property="og:image" content="https://rebornian48.my.id/assets/og-default.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Rebornian48 — Game Suite">
+<meta name="twitter:description" content="Game dan tools acak 10-in-1: dadu, koin, roda putar, pemilih nama, dan banyak lagi untuk undian atau sekadar hiburan.">
+<meta name="twitter:image" content="https://rebornian48.my.id/assets/og-default.png">
 <link rel="stylesheet" href="/assets/brand.css">
 <script src="/assets/brand.js" data-app="randomizer" defer></script>
 <link rel="stylesheet" href="/randomizer/tw.css">

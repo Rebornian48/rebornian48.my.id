@@ -4,6 +4,18 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>DevKit ID — Tools & Utilities</title>
+<meta name="description" content="Tools kependudukan Indonesia: parsing dan cek NIK 16 digit (wilayah, tanggal lahir, gender) plus deteksi gender dari nama.">
+<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="rebornian48">
+<meta property="og:title" content="DevKit ID — Tools &amp; Utilities">
+<meta property="og:description" content="Tools kependudukan Indonesia: parsing dan cek NIK 16 digit (wilayah, tanggal lahir, gender) plus deteksi gender dari nama.">
+<meta property="og:url" content="https://rebornian48.my.id/devkit/">
+<meta property="og:image" content="https://rebornian48.my.id/assets/og-default.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="DevKit ID — Tools &amp; Utilities">
+<meta name="twitter:description" content="Tools kependudukan Indonesia: parsing dan cek NIK 16 digit (wilayah, tanggal lahir, gender) plus deteksi gender dari nama.">
+<meta name="twitter:image" content="https://rebornian48.my.id/assets/og-default.png">
 <link rel="stylesheet" href="/assets/brand.css">
 <script src="/assets/brand.js" data-app="devkit" defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">

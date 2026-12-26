@@ -4,6 +4,18 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Rehat Sejenak</title>
+    <meta name="description" content="Rehat sejenak — widget secangkir teh untuk mengingatkanmu beristirahat sebentar di tengah kesibukan.">
+    <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="rebornian48">
+    <meta property="og:title" content="Rehat Sejenak">
+    <meta property="og:description" content="Rehat sejenak — widget secangkir teh untuk mengingatkanmu beristirahat sebentar di tengah kesibukan.">
+    <meta property="og:url" content="https://rebornian48.my.id/tuang-sadayana/">
+    <meta property="og:image" content="https://rebornian48.my.id/assets/og-default.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Rehat Sejenak">
+    <meta name="twitter:description" content="Rehat sejenak — widget secangkir teh untuk mengingatkanmu beristirahat sebentar di tengah kesibukan.">
+    <meta name="twitter:image" content="https://rebornian48.my.id/assets/og-default.png">
 <link rel="stylesheet" href="/assets/brand.css">
 <script src="/assets/brand.js" data-app="rehat" data-theme-lock="dark" defer></script>
     <style>

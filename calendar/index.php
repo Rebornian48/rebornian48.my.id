@@ -4,6 +4,18 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Kalender Nusantara — Jawa · Cina · Hijriah</title>
+  <meta name="description" content="Kalender Nusantara yang menyandingkan penanggalan Masehi, Jawa, Cina, dan Hijriah beserta hari pasaran dan peristiwa penting.">
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="rebornian48">
+  <meta property="og:title" content="Kalender Nusantara — Jawa · Cina · Hijriah">
+  <meta property="og:description" content="Kalender Nusantara yang menyandingkan penanggalan Masehi, Jawa, Cina, dan Hijriah beserta hari pasaran dan peristiwa penting.">
+  <meta property="og:url" content="https://rebornian48.my.id/calendar/">
+  <meta property="og:image" content="https://rebornian48.my.id/assets/og-default.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Kalender Nusantara — Jawa · Cina · Hijriah">
+  <meta name="twitter:description" content="Kalender Nusantara yang menyandingkan penanggalan Masehi, Jawa, Cina, dan Hijriah beserta hari pasaran dan peristiwa penting.">
+  <meta name="twitter:image" content="https://rebornian48.my.id/assets/og-default.png">
 <link rel="stylesheet" href="/assets/brand.css">
 <script src="/assets/brand.js" data-app="calendar" data-theme-lock="dark" defer></script>
 

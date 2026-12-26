@@ -4,6 +4,18 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Kalkulator Zakat — Islamic · rebornian48</title>
+<meta name="description" content="Kalkulator zakat lengkap: zakat mal, penghasilan, emas/perak, perdagangan, dan fitrah. Nisab dihitung otomatis dari 85 gram emas.">
+<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="rebornian48">
+<meta property="og:title" content="Kalkulator Zakat — Islamic · rebornian48">
+<meta property="og:description" content="Kalkulator zakat lengkap: zakat mal, penghasilan, emas/perak, perdagangan, dan fitrah. Nisab dihitung otomatis dari 85 gram emas.">
+<meta property="og:url" content="https://rebornian48.my.id/islamic/zakat.php">
+<meta property="og:image" content="https://rebornian48.my.id/assets/og-default.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Kalkulator Zakat — Islamic · rebornian48">
+<meta name="twitter:description" content="Kalkulator zakat lengkap: zakat mal, penghasilan, emas/perak, perdagangan, dan fitrah. Nisab dihitung otomatis dari 85 gram emas.">
+<meta name="twitter:image" content="https://rebornian48.my.id/assets/og-default.png">
 <link rel="stylesheet" href="/assets/brand.css">
 <script src="/assets/brand.js" data-app="islamic" data-theme-lock="dark" defer></script>
 

@@ -6,6 +6,8 @@ Monorepo static site untuk `rebornian48.my.id` di Hostinger shared hosting.
 ├── index.html               # landing rebornian48.my.id/
 ├── assets/
 │   ├── theme.css            # DESIGN TOKENS SHARED (light + dark + view transition)
+│   ├── favicon.svg          # favicon situs (mark petir brand) — dipakai semua halaman
+│   ├── og-default.png       # gambar share Open Graph/Twitter 1200×630 (default se-situs)
 │   ├── brand.css            # brand-nav (rebornian48 / app · Live · toggle · Semua Tools)
 │   ├── brand.js             # auto-inject brand-nav + sync theme lintas app
 │   ├── miniapp-restyle.css  # shim: font unify + legacy token aliases (untuk 11 miniapps PHP)
