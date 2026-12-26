@@ -1,0 +1,61 @@
+# rebornian48.my.id — root server config.
+# Every block is wrapped in <IfModule> so a module the host lacks is a no-op,
+# never a 500. If the site ever returns 500 after a deploy, the most likely
+# line is `Options -Indexes` (remove it first), then try removing blocks
+# top-down. Nothing here rewrites URLs or forces HTTPS.
+
+# ---- Custom error page ----
+ErrorDocument 404 /404.html
+
+# ---- Don't expose directory listings ----
+Options -Indexes
+
+# ---- Security headers (the safe, non-breaking trio) ----
+# No CSP / HSTS / Permissions-Policy on purpose: the apps rely on inline
+# scripts, CDN assets, geolocation (waktukita, islamic) and same-origin
+# iframes (studio/wellness/waktu shells), which those would break.
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set X-XSS-Protection "0"
+</IfModule>
+
+# ---- Compression ----
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css text/plain text/xml \
+    application/javascript text/javascript application/json \
+    image/svg+xml application/xml application/rss+xml
+</IfModule>
+
+# ---- Caching ----
+# Media & fonts rarely change -> long. CSS/JS have NO cache-busting query in
+# this project, so keep them short so deploys reach users quickly. HTML is
+# always revalidated so pushes show immediately (Hostinger auto-pulls on push).
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType image/png        "access plus 30 days"
+  ExpiresByType image/jpeg       "access plus 30 days"
+  ExpiresByType image/gif        "access plus 30 days"
+  ExpiresByType image/webp       "access plus 30 days"
+  ExpiresByType image/x-icon     "access plus 30 days"
+  ExpiresByType image/svg+xml    "access plus 7 days"
+  ExpiresByType font/woff2       "access plus 30 days"
+  ExpiresByType font/woff        "access plus 30 days"
+  ExpiresByType text/css         "access plus 1 hour"
+  ExpiresByType application/javascript "access plus 1 hour"
+  ExpiresByType text/javascript  "access plus 1 hour"
+  ExpiresByType text/html        "access plus 0 seconds"
+</IfModule>
+
+<IfModule mod_headers.c>
+  <FilesMatch "\.(?:html|php)$">
+    Header set Cache-Control "no-cache, must-revalidate"
+  </FilesMatch>
+  <FilesMatch "\.(?:css|js)$">
+    Header set Cache-Control "public, max-age=3600, must-revalidate"
+  </FilesMatch>
+  <FilesMatch "\.(?:png|jpe?g|gif|webp|ico|svg|woff2?)$">
+    Header set Cache-Control "public, max-age=2592000"
+  </FilesMatch>
+</IfModule>
