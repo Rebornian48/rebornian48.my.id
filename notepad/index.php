@@ -3,7 +3,22 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://code.jquery.com" crossorigin>
 <title>NOTEPAD — Local Storage Edition</title>
+<meta name="description" content="Notepad berbasis LocalStorage — tulis catatan cepat yang otomatis tersimpan di browser, tanpa login dan tanpa server.">
+<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="rebornian48">
+<meta property="og:title" content="NOTEPAD — Local Storage Edition">
+<meta property="og:description" content="Notepad berbasis LocalStorage — tulis catatan cepat yang otomatis tersimpan di browser, tanpa login dan tanpa server.">
+<meta property="og:url" content="https://rebornian48.my.id/notepad/">
+<meta property="og:image" content="https://rebornian48.my.id/assets/og-default.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="NOTEPAD — Local Storage Edition">
+<meta name="twitter:description" content="Notepad berbasis LocalStorage — tulis catatan cepat yang otomatis tersimpan di browser, tanpa login dan tanpa server.">
+<meta name="twitter:image" content="https://rebornian48.my.id/assets/og-default.png">
 <link rel="stylesheet" href="/assets/brand.css">
 <script src="/assets/brand.js" data-app="notepad" defer></script>
 <link rel="stylesheet" href="/notepad/tw.css">
@@ -17,7 +32,8 @@
     --cream: #ede8dc;
     --accent: #e8400c;
     --accent2: #2563eb;
-    --gold: #c9a84c;
+    --gold: #806410;
+    --ok: #166534;
     --muted: #8a8070;
     --line: #d4cfc5;
     --shadow: rgba(15,14,13,0.6);
@@ -33,6 +49,7 @@
     --accent: #ff6b35;
     --accent2: #5b9cf6;
     --gold: #d4a843;
+    --ok: #3fb950;
     --muted: #7a7468;
     --line: #2e2c32;
     --shadow: rgba(0,0,0,0.8);
@@ -317,7 +334,7 @@
     transition: all 0.2s;
     min-height: 14px;
   }
-  .status-ok { color: #16a34a; }
+  .status-ok { color: var(--ok); }
   .status-err { color: var(--accent); }
   .status-info { color: var(--accent2); }
 
@@ -495,6 +512,22 @@
 <link rel="stylesheet" href="/assets/theme.css">
 <link rel="stylesheet" href="/assets/miniapp-restyle.css">
 <script>(function(){var s=localStorage.getItem("rebornian.theme");var d=matchMedia("(prefers-color-scheme: dark)").matches;document.documentElement.setAttribute("data-theme",s||(d?"dark":"light"));})();</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "NOTEPAD — Local Storage Edition",
+  "url": "https://rebornian48.my.id/notepad/",
+  "applicationCategory": "UtilitiesApplication",
+  "operatingSystem": "Any",
+  "browserRequirements": "Requires JavaScript",
+  "inLanguage": "id-ID",
+  "isPartOf": { "@type": "WebSite", "@id": "https://rebornian48.my.id/#website" },
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "IDR" },
+  "publisher": { "@type": "Organization", "name": "rebornian48", "url": "https://rebornian48.my.id/" },
+  "description": "Notepad berbasis LocalStorage — tulis catatan cepat yang otomatis tersimpan di browser, tanpa login dan tanpa server."
+}
+</script>
 </head>
 <body>
 <div class="app-wrap">
@@ -866,7 +899,7 @@ $(function(){
   // ─── AutoSave ───
   $('#autoSaveToggle').click(function(){
     autoSave = !autoSave;
-    $('#autosave-status').text(autoSave?'ON':'OFF').css('color', autoSave?'#16a34a':'var(--accent)');
+    $('#autosave-status').text(autoSave?'ON':'OFF').css('color', autoSave?'var(--ok)':'var(--accent)');
     if(autoSave){
       autoSaveInterval = setInterval(doSave, 30000);
       status('AutoSave ON — every 30s','ok');

@@ -7,6 +7,18 @@
   <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f5f2ec">
   <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0d1220">
   <title>rebornian48 — Tools</title>
+  <meta name="description" content="Kumpulan tools &amp; mini-app gratis buatan rebornian48 — kalkulator, dev tools, Islami, kesehatan, kreatif, dan kependudukan ID. Tanpa login, jalan di browser.">
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="rebornian48">
+  <meta property="og:title" content="rebornian48 — Tools">
+  <meta property="og:description" content="Kumpulan tools &amp; mini-app gratis buatan rebornian48 — kalkulator, dev tools, Islami, kesehatan, kreatif, dan kependudukan ID. Tanpa login, jalan di browser.">
+  <meta property="og:url" content="https://rebornian48.my.id/">
+  <meta property="og:image" content="https://rebornian48.my.id/assets/og-default.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="rebornian48 — Tools">
+  <meta name="twitter:description" content="Kumpulan tools &amp; mini-app gratis buatan rebornian48 — kalkulator, dev tools, Islami, kesehatan, kreatif, dan kependudukan ID. Tanpa login, jalan di browser.">
+  <meta name="twitter:image" content="https://rebornian48.my.id/assets/og-default.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
@@ -255,9 +267,176 @@
       .tool, .footer-social a { transition: none; }
       .tool:hover, .tool:active, .footer-social a:hover { transform: none; }
     }
+
+    /* Keyboard focus visibility (WCAG 2.4.7 AA / 1.4.11 non-text contrast).
+       #d6336c clears 3:1 on both themes; keyboard/AT only, never mouse click. */
+    :focus-visible { outline: 2px solid #d6336c !important; outline-offset: 2px !important; }
+    /* Skip to content (WCAG 2.4.1 A) — off-screen until focused. */
+    .skip-link {
+      position: fixed; top: 10px; left: 10px; z-index: 10000;
+      padding: 10px 16px; background: #c2185b; color: #fff;
+      font-weight: 700; text-decoration: none; border-radius: 8px;
+      box-shadow: 0 6px 24px rgba(0,0,0,.3);
+      transform: translateY(-160%); transition: transform .18s ease;
+    }
+    .skip-link:focus { transform: translateY(0); }
+    .skip-link:focus-visible { outline: 2px solid #fff !important; outline-offset: 2px !important; }
+    @media (prefers-reduced-motion: reduce) { .skip-link { transition: none; } }
   </style>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://rebornian48.my.id/#website",
+      "name": "rebornian48",
+      "alternateName": "rebornian48.my.id",
+      "url": "https://rebornian48.my.id/",
+      "inLanguage": "id-ID",
+      "description": "Kumpulan tools & mini-app gratis buatan rebornian48 — kalkulator, dev tools, Islami, kesehatan, kreatif, dan kependudukan ID. Tanpa login, jalan di browser.",
+      "publisher": {
+        "@id": "https://rebornian48.my.id/#org"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://rebornian48.my.id/#org",
+      "name": "rebornian48",
+      "url": "https://rebornian48.my.id/",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://rebornian48.my.id/assets/favicon.svg"
+      }
+    },
+    {
+      "@type": "ItemList",
+      "@id": "https://rebornian48.my.id/#tools",
+      "name": "Daftar tools rebornian48",
+      "numberOfItems": 16,
+      "itemListOrder": "https://schema.org/ItemListUnordered",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Creative Studio",
+          "description": "Creative Studio — kompres/konversi gambar · meme · gambar → ASCII · palet & gradient warna · lukis pixel · alat musik, dalam satu tempat.",
+          "url": "https://rebornian48.my.id/studio/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Wellness Suite",
+          "description": "Wellness suite — BMI/kalori/air (sehat) · habit tracker · timer Pomodoro, dalam satu tempat.",
+          "url": "https://rebornian48.my.id/wellness/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Asetku — Personal Finance",
+          "description": "Personal finance tracker — net worth, distribusi aset, catatan per aset, import/export data.",
+          "url": "https://rebornian48.my.id/asetku/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "name": "Basa Jawa Tools",
+          "description": "Konverter Ngoko ↔ Krama · Boso Walikan Malang & Dagadu Jogja · transliterasi aksara Jawa.",
+          "url": "https://rebornian48.my.id/basajawatools/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 5,
+          "name": "Calculator Suite",
+          "description": "Suite kalkulator — standard · scientific · graphing · programmer (DEC/BIN/HEX/OCT) · tanggal · geometri 2D/3D · konverter satuan & mata uang.",
+          "url": "https://rebornian48.my.id/calc/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 6,
+          "name": "Waktu & Kalender",
+          "description": "Waktu & Kalender — dashboard jam/cuaca/adzan (waktukita) · kalender Nusantara (Masehi × Hijriah × Cina × Jawa) · kalkulator usia, dalam satu tempat.",
+          "url": "https://rebornian48.my.id/waktu/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 7,
+          "name": "Choropleth Indonesia",
+          "description": "Peta 38 provinsi Indonesia · upload CSV/Excel · neraca produksi · ekspor SVG/PNG.",
+          "url": "https://rebornian48.my.id/choropleth/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 8,
+          "name": "Sejarah Indonesia",
+          "description": "Peta linimasa sejarah Indonesia — dari prasejarah sampai kini. Geser/putar linimasa, saring per zaman, tema, atau kota, dan ikuti kronologi satu kerajaan.",
+          "url": "https://rebornian48.my.id/sejarah-indonesia/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 9,
+          "name": "DevFormat",
+          "description": "Dev tools — JSON · Base64 & URL · bedah JWT · diff teks · snippet vault (codevault) — satu kit buat ngoding.",
+          "url": "https://rebornian48.my.id/devformat/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 10,
+          "name": "DevKit ID",
+          "description": "Hub tools ID — Cek NIK (parsing 16 digit) + GenderSense (deteksi gender dari nama).",
+          "url": "https://rebornian48.my.id/devkit/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 11,
+          "name": "Islamic",
+          "description": "Al-Quran (EQuran.id) · Doa & Dzikir · Jadwal Shalat · Imsakiyah worldwide · cari kota (multi-metode kiblat).",
+          "url": "https://rebornian48.my.id/islamic/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 12,
+          "name": "Notepad",
+          "description": "LocalStorage editor — undo/redo · find/replace · autosave · export .TXT / .MD / .HTML.",
+          "url": "https://rebornian48.my.id/notepad/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 13,
+          "name": "QR Studio",
+          "description": "QR Studio — buat QR dari teks/URL/WiFi/kontak (warna, PNG/SVG) & baca balik dari gambar/kamera.",
+          "url": "https://rebornian48.my.id/qr/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 14,
+          "name": "Randomizer",
+          "description": "10-in-1 suite — Coin Flip · Dice · Random Number · Password · Cards · Seat Picker · Quote · Pigment.",
+          "url": "https://rebornian48.my.id/randomizer/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 15,
+          "name": "Rehat",
+          "description": "Widget rehat sejenak — animasi cangkir teh + quote inspiratif, buat break singkat.",
+          "url": "https://rebornian48.my.id/tuang-sadayana/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 16,
+          "name": "Support",
+          "description": "Halaman donasi — Saweria, Trakteer, Karyakarsa, Sociabuzz, Tako, Nih Buat Jajan.",
+          "url": "https://rebornian48.my.id/support/"
+        }
+      ]
+    }
+  ]
+}
+  </script>
 </head>
 <body>
+
+  <a class="skip-link" href="#main">Lewati ke konten</a>
 
   <nav class="nav">
     <div class="nav-inner">
@@ -282,7 +461,7 @@
     </div>
   </nav>
 
-  <section class="hero">
+  <section class="hero" id="main" tabindex="-1">
     <span class="pill"><span class="pulse-dot"></span> Realtime · Tanpa Login</span>
     <h1>Kumpulan tools <span class="mark">gratis</span> buat <span class="accent">harian</span>.</h1>
     <p class="lead">

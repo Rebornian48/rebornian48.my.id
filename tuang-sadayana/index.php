@@ -4,6 +4,18 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Rehat Sejenak</title>
+    <meta name="description" content="Rehat sejenak — widget secangkir teh untuk mengingatkanmu beristirahat sebentar di tengah kesibukan.">
+    <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="rebornian48">
+    <meta property="og:title" content="Rehat Sejenak">
+    <meta property="og:description" content="Rehat sejenak — widget secangkir teh untuk mengingatkanmu beristirahat sebentar di tengah kesibukan.">
+    <meta property="og:url" content="https://rebornian48.my.id/tuang-sadayana/">
+    <meta property="og:image" content="https://rebornian48.my.id/assets/og-default.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Rehat Sejenak">
+    <meta name="twitter:description" content="Rehat sejenak — widget secangkir teh untuk mengingatkanmu beristirahat sebentar di tengah kesibukan.">
+    <meta name="twitter:image" content="https://rebornian48.my.id/assets/og-default.png">
 <link rel="stylesheet" href="/assets/brand.css">
 <script src="/assets/brand.js" data-app="rehat" data-theme-lock="dark" defer></script>
     <style>
@@ -178,6 +190,33 @@
 <link rel="stylesheet" href="/assets/theme.css">
 <link rel="stylesheet" href="/assets/miniapp-restyle.css">
 <script>(function(){var s=localStorage.getItem("rebornian.theme");var d=matchMedia("(prefers-color-scheme: dark)").matches;document.documentElement.setAttribute("data-theme",s||(d?"dark":"light"));})();</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Rehat Sejenak",
+  "url": "https://rebornian48.my.id/tuang-sadayana/",
+  "applicationCategory": "LifestyleApplication",
+  "operatingSystem": "Any",
+  "browserRequirements": "Requires JavaScript",
+  "inLanguage": "id-ID",
+  "isPartOf": {
+    "@type": "WebSite",
+    "@id": "https://rebornian48.my.id/#website"
+  },
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "IDR"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "rebornian48",
+    "url": "https://rebornian48.my.id/"
+  },
+  "description": "Rehat sejenak — widget secangkir teh untuk mengingatkanmu beristirahat sebentar di tengah kesibukan."
+}
+</script>
 </head>
 <body>
 

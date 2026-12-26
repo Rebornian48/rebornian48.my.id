@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>404 — Halaman tak ditemukan · rebornian48.my.id</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f5f2ec">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0d1220">
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f5f2ec; --surface: #ffffff; --text: #14213d; --muted: #5a6472;
+      --border: rgba(20,33,61,.1); --accent: #c2185b;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0d1220; --surface: #141a2b; --text: #eef2fb; --muted: #929eb9;
+        --border: rgba(255,255,255,.1); --accent: #ff6b90;
+      }
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+      background: var(--bg); color: var(--text);
+      min-height: 100vh; min-height: 100dvh;
+      display: grid; place-items: center; padding: 24px;
+      -webkit-text-size-adjust: 100%; text-size-adjust: 100%;
+    }
+    .wrap { max-width: 480px; width: 100%; text-align: center; }
+    .logo {
+      width: 56px; height: 56px; margin: 0 auto 22px;
+      display: grid; place-items: center; border-radius: 16px;
+      background: linear-gradient(135deg, #a77bff, #c2185b); color: #fff;
+    }
+    .logo svg { width: 30px; height: 30px; }
+    .code {
+      font-size: clamp(72px, 20vw, 120px); font-weight: 800; line-height: 1;
+      letter-spacing: -.04em;
+      background: linear-gradient(135deg, var(--accent), #a77bff);
+      -webkit-background-clip: text; background-clip: text;
+      -webkit-text-fill-color: transparent; color: var(--accent);
+    }
+    h1 { font-size: 22px; font-weight: 800; margin: 14px 0 8px; letter-spacing: -.02em; }
+    p { color: var(--muted); font-size: 15px; line-height: 1.6; font-weight: 500; }
+    .actions { margin-top: 28px; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 12px 22px; border-radius: 12px; font-size: 14px; font-weight: 700;
+      text-decoration: none; transition: transform .15s ease, box-shadow .15s ease;
+    }
+    .btn-primary { background: var(--accent); color: #fff; box-shadow: 0 6px 20px rgba(194,24,91,.3); }
+    .btn-ghost { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
+    @media (hover: hover) and (pointer: fine) {
+      .btn:hover { transform: translateY(-2px); }
+    }
+    .btn:focus-visible { outline: 2px solid #d6336c !important; outline-offset: 2px !important; }
+    .tools {
+      margin-top: 34px; padding-top: 24px; border-top: 1px solid var(--border);
+    }
+    .tools-label { font-size: 11px; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); margin-bottom: 14px; font-weight: 700; }
+    .tools-grid { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+    .chip {
+      padding: 8px 14px; border-radius: 999px; font-size: 13px; font-weight: 700;
+      text-decoration: none; color: var(--text);
+      background: var(--surface); border: 1px solid var(--border);
+      transition: border-color .15s ease;
+    }
+    .chip:focus-visible { outline: 2px solid #d6336c !important; outline-offset: 2px !important; }
+    @media (hover: hover) and (pointer: fine) {
+      .chip:hover { border-color: var(--accent); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; }
+      .btn:hover { transform: none; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <div class="logo" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+    </div>
+    <div class="code">404</div>
+    <h1>Halaman tak ditemukan</h1>
+    <p>Mungkin tautannya salah, atau tool-nya sudah dipindah ke tempat baru. Yuk kembali dan pilih dari daftar.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="/">← Kembali ke beranda</a>
+    </div>
+    <div class="tools">
+      <div class="tools-label">Tool populer</div>
+      <nav class="tools-grid" aria-label="Tool populer">
+        <a class="chip" href="/calc/">Calculator</a>
+        <a class="chip" href="/islamic/">Islamic</a>
+        <a class="chip" href="/waktukita/">WaktuKita</a>
+        <a class="chip" href="/studio/">Studio</a>
+        <a class="chip" href="/randomizer/">Randomizer</a>
+      </nav>
+    </div>
+  </main>
+</body>
+</html>

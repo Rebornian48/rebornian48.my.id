@@ -3,7 +3,22 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
   <title>Waktu Shalat & Progres Tahun</title>
+  <meta name="description" content="Jadwal waktu shalat untuk 500+ kota di seluruh dunia, lengkap dengan progres tahun Hijriah dan hitung mundur waktu shalat berikutnya.">
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="rebornian48">
+  <meta property="og:title" content="Waktu Shalat &amp; Progres Tahun">
+  <meta property="og:description" content="Jadwal waktu shalat untuk 500+ kota di seluruh dunia, lengkap dengan progres tahun Hijriah dan hitung mundur waktu shalat berikutnya.">
+  <meta property="og:url" content="https://rebornian48.my.id/islamic/waktu-shalat.php">
+  <meta property="og:image" content="https://rebornian48.my.id/assets/og-default.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Waktu Shalat &amp; Progres Tahun">
+  <meta name="twitter:description" content="Jadwal waktu shalat untuk 500+ kota di seluruh dunia, lengkap dengan progres tahun Hijriah dan hitung mundur waktu shalat berikutnya.">
+  <meta name="twitter:image" content="https://rebornian48.my.id/assets/og-default.png">
 <link rel="stylesheet" href="/assets/brand.css">
 <script src="/assets/brand.js" data-app="islamic·shalat" data-theme-lock="dark" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js" integrity="sha384-1H217gwSVyLSIfaLxHbE7dRb3v4mYCKbpQvzx0cegeju1MVsGrX5xXxAvs/HgeFs" crossorigin="anonymous"></script>
@@ -78,8 +93,8 @@
     .search-wrap { position:relative; }
     .search-input { background:rgba(26,34,54,.95); border:1px solid rgba(201,168,76,.3); color:var(--cream); font-family:'Lora',serif; transition:all .3s ease; width:100%; }
     .search-input:focus { outline:none; border-color:var(--gold); box-shadow:0 0 0 3px rgba(201,168,76,.1); }
-    .search-input::placeholder { color:rgba(245,230,184,.35); }
-    .search-hint { font-size:.68rem; color:rgba(245,230,184,.35); font-family:'DM Mono',monospace; margin-top:5px; letter-spacing:.03em; }
+    .search-input::placeholder { color:rgba(245,230,184,.55); }
+    .search-hint { font-size:.68rem; color:rgba(245,230,184,.55); font-family:'DM Mono',monospace; margin-top:5px; letter-spacing:.03em; }
 
     #city-dropdown {
       position:absolute; left:0; right:0; top:100%; margin-top:4px; z-index:50;
@@ -92,9 +107,9 @@
     .dropdown-item:last-child { border-bottom:none; }
     .dropdown-item:hover, .dropdown-item.kbd-focus { background:rgba(201,168,76,.1); }
     .d-city { color:var(--gold-pale); font-size:.85rem; font-weight:500; }
-    .d-meta { color:rgba(245,230,184,.42); font-size:.7rem; font-family:'DM Mono',monospace; margin-top:2px; }
+    .d-meta { color:rgba(245,230,184,.55); font-size:.7rem; font-family:'DM Mono',monospace; margin-top:2px; }
     .d-tz { color:var(--teal); }
-    .d-count { color:rgba(245,230,184,.28); font-size:.62rem; font-family:'DM Mono',monospace; text-align:right; padding:6px 16px 8px; border-top:1px solid rgba(201,168,76,.08); }
+    .d-count { color:rgba(245,230,184,.55); font-size:.62rem; font-family:'DM Mono',monospace; text-align:right; padding:6px 16px 8px; border-top:1px solid rgba(201,168,76,.08); }
 
     /* ── PRAYER ── */
     .prayer-card { transition:all .3s ease; border:1px solid rgba(201,168,76,.15); background:linear-gradient(135deg,rgba(26,34,54,.8) 0%,rgba(17,24,39,.9) 100%); position:relative; overflow:hidden; }
@@ -118,7 +133,7 @@
     .nav-tab {
       font-family:'Cinzel',serif; font-size:.72rem; font-weight:700; letter-spacing:.1em;
       padding:.65rem 1.5rem; border-radius:10px; cursor:pointer; transition:all .25s ease;
-      border:1px solid rgba(201,168,76,.2); color:rgba(245,230,184,.45); background:transparent;
+      border:1px solid rgba(201,168,76,.2); color:rgba(245,230,184,.55); background:transparent;
       text-transform:uppercase;
     }
     .nav-tab.active {
@@ -141,7 +156,7 @@
     .stat-card { background:linear-gradient(135deg,rgba(26,34,54,.8),rgba(17,24,39,.9)); border:1px solid rgba(201,168,76,.15); border-radius:16px; padding:1.4rem 1.2rem; text-align:center; transition:all .2s ease; }
     @media (hover:hover) and (pointer:fine){.stat-card:hover{ border-color:rgba(201,168,76,.4); transform:translateY(-3px); box-shadow:0 8px 32px rgba(201,168,76,.1); }}
     .stat-card:active{ border-color:rgba(201,168,76,.4); transform:translateY(-3px); box-shadow:0 8px 32px rgba(201,168,76,.1); }
-    .stat-card dt { font-size:.7rem; text-transform:uppercase; letter-spacing:.1em; color:rgba(245,230,184,.4); margin-bottom:.6rem; font-family:'DM Mono',monospace; }
+    .stat-card dt { font-size:.7rem; text-transform:uppercase; letter-spacing:.1em; color:rgba(245,230,184,.55); margin-bottom:.6rem; font-family:'DM Mono',monospace; }
     .stat-card dd { font-family:'Space Mono',monospace; font-size:1.9rem; font-weight:700; line-height:1; }
     .stat-card dd .unit { font-size:.78rem; opacity:.6; margin-left:2px; font-family:'Lora',serif; }
     .stat-gold dd { color:var(--gold-light); }
@@ -215,7 +230,7 @@
     <h1 style="font-family:'Cinzel',serif;font-size:clamp(1.6rem,5vw,2.6rem);font-weight:900;letter-spacing:.04em;line-height:1.1;background:linear-gradient(180deg,#F5E6B8 0%,#C9A84C 50%,#A07830 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">
       Waktu Shalat & Progres Tahun
     </h1>
-    <p style="font-size:.75rem;color:rgba(245,230,184,.35);font-family:'DM Mono',monospace;letter-spacing:.08em;margin-top:.4rem;">
+    <p style="font-size:.75rem;color:rgba(245,230,184,.55);font-family:'DM Mono',monospace;letter-spacing:.08em;margin-top:.4rem;">
       JADWAL IMSAKIYAH · JAM DUNIA · PROGRES TAHUN
     </p>
   </header>
@@ -238,7 +253,7 @@
       <div class="flex flex-col lg:flex-row items-center gap-6">
         <!-- Analog -->
         <div class="flex flex-col items-center gap-3 flex-shrink-0">
-          <p style="font-size:.62rem;letter-spacing:.18em;text-transform:uppercase;color:rgba(245,230,184,.35);">JAM ANALOG</p>
+          <p style="font-size:.62rem;letter-spacing:.18em;text-transform:uppercase;color:rgba(245,230,184,.55);">JAM ANALOG</p>
           <div class="analog-wrap">
             <div class="clock-face" id="clock-face">
               <div class="hand hour-hand"   id="hour-hand"></div>
@@ -255,7 +270,7 @@
         <div class="flex-1 w-full">
           <div class="digital-display mb-3">
             <div id="clock-display" style="font-size:3.8rem;">00:00:00</div>
-            <div id="digital-ampm" style="font-family:'DM Mono',monospace;font-size:.76rem;color:rgba(245,230,184,.45);letter-spacing:.15em;margin-top:3px;">AM</div>
+            <div id="digital-ampm" style="font-family:'DM Mono',monospace;font-size:.76rem;color:rgba(245,230,184,.55);letter-spacing:.15em;margin-top:3px;">AM</div>
           </div>
           <div class="flex flex-wrap items-center justify-center gap-3 mb-3">
             <div id="gregorian-date" style="color:rgba(245,230,184,.65);font-size:.82rem;font-family:'DM Mono',monospace;text-align:center;"></div>
@@ -265,7 +280,7 @@
           </div>
           <div class="flex flex-wrap items-center justify-center gap-2">
             <div class="pulse-dot"></div>
-            <span id="current-location-label" style="color:rgba(245,230,184,.5);font-size:.76rem;font-family:'DM Mono',monospace;letter-spacing:.04em;">Mendeteksi lokasi...</span>
+            <span id="current-location-label" style="color:rgba(245,230,184,.55);font-size:.76rem;font-family:'DM Mono',monospace;letter-spacing:.04em;">Mendeteksi lokasi...</span>
             <div class="tz-badge">
               <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
               <span id="tz-label">UTC+00:00</span>
@@ -277,7 +292,7 @@
 
     <!-- SEARCH + METHOD -->
     <div class="glass-card rounded-2xl p-5 mb-5 fi fi-2">
-      <p style="font-size:.62rem;letter-spacing:.18em;text-transform:uppercase;color:rgba(245,230,184,.35);margin-bottom:10px;">🔍 CARI KOTA DI SELURUH DUNIA — 500+ Kota Tersedia</p>
+      <p style="font-size:.62rem;letter-spacing:.18em;text-transform:uppercase;color:rgba(245,230,184,.55);margin-bottom:10px;">🔍 CARI KOTA DI SELURUH DUNIA — 500+ Kota Tersedia</p>
       <div class="flex flex-col sm:flex-row gap-3">
         <div class="flex-1 search-wrap">
           <div class="absolute left-3 top-3.5 z-10" style="color:var(--gold);pointer-events:none;">
@@ -285,7 +300,7 @@
           </div>
           <input id="city-search" type="text" placeholder="Ketik nama kota... Jakarta, Dubai, London, Tokyo, Cairo"
             class="search-input pl-10 pr-10 py-3 rounded-xl text-sm" autocomplete="off" spellcheck="false">
-          <button id="clear-btn" class="absolute right-3 top-3.5 z-10 hidden" style="color:rgba(245,230,184,.35);background:none;border:none;cursor:pointer;font-size:.9rem;">✕</button>
+          <button id="clear-btn" class="absolute right-3 top-3.5 z-10 hidden" style="color:rgba(245,230,184,.55);background:none;border:none;cursor:pointer;font-size:.9rem;">✕</button>
           <div id="city-dropdown" class="hidden"></div>
         </div>
         <div class="sm:w-52">
@@ -313,18 +328,18 @@
       <div id="loading-state" class="flex items-center justify-center py-14">
         <div class="text-center">
           <div class="spinner mx-auto mb-3"></div>
-          <p style="color:rgba(245,230,184,.4);font-size:.82rem;">Memuat waktu shalat...</p>
+          <p style="color:rgba(245,230,184,.55);font-size:.82rem;">Memuat waktu shalat...</p>
         </div>
       </div>
       <div id="prayer-content" class="hidden">
         <div class="glass-card rounded-2xl p-4 mb-4">
           <div class="flex items-center justify-between mb-3">
             <div>
-              <p style="color:rgba(245,230,184,.4);font-size:.65rem;letter-spacing:.15em;text-transform:uppercase;" class="mb-1">Shalat Berikutnya</p>
+              <p style="color:rgba(245,230,184,.55);font-size:.65rem;letter-spacing:.15em;text-transform:uppercase;" class="mb-1">Shalat Berikutnya</p>
               <p id="next-prayer-name" style="font-family:'Cinzel',serif;color:var(--gold-light);font-size:1.05rem;font-weight:600;"></p>
             </div>
             <div class="text-right">
-              <p style="color:rgba(245,230,184,.4);font-size:.65rem;letter-spacing:.15em;text-transform:uppercase;" class="mb-1">Tersisa</p>
+              <p style="color:rgba(245,230,184,.55);font-size:.65rem;letter-spacing:.15em;text-transform:uppercase;" class="mb-1">Tersisa</p>
               <p id="next-prayer-countdown" style="font-family:'Cinzel',serif;color:var(--teal);font-size:1.25rem;font-weight:700;letter-spacing:.05em;"></p>
             </div>
           </div>
@@ -358,13 +373,13 @@
       <div class="bar-track mb-2">
         <div class="bar-fill" id="yp-bar"></div>
       </div>
-      <div class="flex justify-between mb-5" style="font-size:.72rem;font-family:'Space Mono',monospace;color:rgba(245,230,184,.35);">
+      <div class="flex justify-between mb-5" style="font-size:.72rem;font-family:'Space Mono',monospace;color:rgba(245,230,184,.55);">
         <span>1 Jan</span>
         <span id="yp-bar-right">31 Des</span>
       </div>
 
       <!-- Next year note -->
-      <p class="text-center mb-5" style="font-size:.92rem;color:rgba(245,230,184,.5);">
+      <p class="text-center mb-5" style="font-size:.92rem;color:rgba(245,230,184,.55);">
         Menuju Tahun Baru &nbsp;<strong id="yp-next-year" style="font-family:'Space Mono',monospace;color:var(--teal);font-size:1.05rem;">—</strong>
       </p>
 
@@ -391,7 +406,7 @@
 
     <!-- Detailed breakdown -->
     <div class="glass-card rounded-2xl p-5 fi fi-2">
-      <p style="font-size:.62rem;letter-spacing:.18em;text-transform:uppercase;color:rgba(245,230,184,.35);margin-bottom:12px;">⏱ Rincian Waktu Berlalu</p>
+      <p style="font-size:.62rem;letter-spacing:.18em;text-transform:uppercase;color:rgba(245,230,184,.55);margin-bottom:12px;">⏱ Rincian Waktu Berlalu</p>
       <div class="grid grid-cols-2 sm:grid-cols-3 gap-3" id="yp-detail-grid">
         <!-- filled by JS -->
       </div>
@@ -820,7 +835,7 @@ function renderPrayerTimes(data){
     if(!T[p])return; const mt=PRAYER_META[p]; const isA=p===active;
     cards+=`<div class="prayer-card rounded-xl p-4 ${isA?'active-prayer':''}">
       <div class="text-2xl mb-1">${mt.icon}</div>
-      <div class="arabic-text" style="font-size:.66rem;color:rgba(245,230,184,.32);direction:rtl;margin-bottom:4px;">${mt.arabic}</div>
+      <div class="arabic-text" style="font-size:.66rem;color:rgba(245,230,184,.55);direction:rtl;margin-bottom:4px;">${mt.arabic}</div>
       <div style="font-family:'Lora',serif;font-weight:600;color:var(--gold-pale);font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;">${mt.label}</div>
       <div style="font-family:'Cinzel',serif;font-weight:700;font-size:1.2rem;color:${isA?'var(--gold-light)':'rgba(245,230,184,.9)'};">${fmt(T[p])}</div>
       ${isA?'<div style="margin-top:6px;"><span style="font-size:.62rem;padding:2px 8px;border-radius:999px;background:rgba(201,168,76,.18);color:var(--gold-light);">▸ Sekarang</span></div>':''}
@@ -931,7 +946,7 @@ $('.nav-tab').on('click',function(){
 //  TOAST
 // ────────────────────────────────────────────────────────────────
 function showToast(msg,type='success'){
-  const s=type==='error'?'background:rgba(224,92,92,.92);color:#fff':'background:rgba(201,168,76,.95);color:#0A0E1A';
+  const s=type==='error'?'background:rgba(190,45,45,.97);color:#fff':'background:rgba(201,168,76,.95);color:#0A0E1A';
   $('#toast').attr('style',s+';min-width:160px;text-align:center;position:fixed;bottom:24px;left:50%;transform:translateX(-50%);padding:9px 20px;border-radius:12px;font-family:Lora,serif;font-weight:600;font-size:.82rem;z-index:9999;box-shadow:0 8px 24px rgba(0,0,0,.5);').text(msg).addClass('show');
   setTimeout(()=>$('#toast').removeClass('show'),3000);
 }

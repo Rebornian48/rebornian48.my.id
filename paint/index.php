@@ -3,7 +3,22 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
 <title>Pixel Studio — Web Paint</title>
+<meta name="description" content="Pixel Studio — menggambar pixel art di browser dengan palet warna, layer, dan ekspor PNG. Gratis dan tanpa instalasi.">
+<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="rebornian48">
+<meta property="og:title" content="Pixel Studio — Web Paint">
+<meta property="og:description" content="Pixel Studio — menggambar pixel art di browser dengan palet warna, layer, dan ekspor PNG. Gratis dan tanpa instalasi.">
+<meta property="og:url" content="https://rebornian48.my.id/paint/">
+<meta property="og:image" content="https://rebornian48.my.id/assets/og-default.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Pixel Studio — Web Paint">
+<meta name="twitter:description" content="Pixel Studio — menggambar pixel art di browser dengan palet warna, layer, dan ekspor PNG. Gratis dan tanpa instalasi.">
+<meta name="twitter:image" content="https://rebornian48.my.id/assets/og-default.png">
 <link rel="stylesheet" href="/assets/brand.css">
 <script src="/assets/brand.js" data-app="paint" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js" integrity="sha384-1H217gwSVyLSIfaLxHbE7dRb3v4mYCKbpQvzx0cegeju1MVsGrX5xXxAvs/HgeFs" crossorigin="anonymous"></script>

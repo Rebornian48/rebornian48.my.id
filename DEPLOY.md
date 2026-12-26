@@ -5,13 +5,17 @@ Repo ini adalah **monorepo statis** — root = landing site, tiap subfolder = mi
 ```
 rebornian48/
 ├── index.html                 → https://rebornian48.my.id/
+├── sitemap.xml, robots.txt     # SEO: 32 URL kanonik + pointer sitemap
 ├── assets/
 │   ├── theme.css              # tokens shared (light + dark)
+│   ├── favicon.svg, og-default.png  # favicon + gambar share OG (dipakai semua halaman)
 │   ├── brand.css, brand.js    # brand-nav auto-inject + theme sync
 │   ├── miniapp-restyle.css    # shim untuk 11 miniapps PHP
 │   ├── waktukita.css, waktukita.js
 │   └── choropleth.js
-├── waktukita/, choropleth/, geocalc/, basajawatools/, codevault/, sejarah-indonesia/  # HTML apps
+├── waktukita/, choropleth/, basajawatools/, sejarah-indonesia/  # HTML apps
+├── codevault/                 # backend only: api.php + snippets_data.json + .htaccess (frontend native di /devformat/, index.html = redirect)
+├── geocalc/, konverter/, diff/, zakat/  # redirect stub (meta refresh) ke app pengganti
 ├── studio/, wellness/, waktu/  # suite shell (tab + iframe ke mini-app lain)
 ├── support/, devkit/, calc/, asetku/, notepad/, paint/            # PHP apps
 ├── music-instruments/, randomizer/, tuang-sadayana/               # PHP apps
@@ -33,7 +37,7 @@ php -r "echo bin2hex(random_bytes(24));"   # salin hasilnya ke dalam config.php
 
 Atau **Opsi B** — set environment variable `CODEVAULT_TOKEN` di panel Hostinger (prioritas di atas file).
 
-Lalu buka `/codevault/`, coba simpan snippet: browser akan minta token sekali, lalu disimpan di `localStorage`. `config.php` sudah masuk `.gitignore` dan diblokir dari akses web via `codevault/.htaccess` (bareng `snippets_data.json`).
+Lalu buka `/devformat/?tab=vault` (tab **Vault**), coba simpan snippet: browser akan minta token sekali, lalu disimpan di `localStorage`. (`/codevault/` sendiri kini redirect ke sana; backend `api.php` tetap dilayani dari folder `codevault/`.) `config.php` sudah masuk `.gitignore` dan diblokir dari akses web via `codevault/.htaccess` (bareng `snippets_data.json`).
 
 ### Tailwind — tidak lagi pakai Play CDN
 

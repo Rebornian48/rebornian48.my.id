@@ -4,6 +4,18 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>DevKit ID — Tools & Utilities</title>
+<meta name="description" content="Tools kependudukan Indonesia: parsing dan cek NIK 16 digit (wilayah, tanggal lahir, gender) plus deteksi gender dari nama.">
+<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="rebornian48">
+<meta property="og:title" content="DevKit ID — Tools &amp; Utilities">
+<meta property="og:description" content="Tools kependudukan Indonesia: parsing dan cek NIK 16 digit (wilayah, tanggal lahir, gender) plus deteksi gender dari nama.">
+<meta property="og:url" content="https://rebornian48.my.id/devkit/">
+<meta property="og:image" content="https://rebornian48.my.id/assets/og-default.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="DevKit ID — Tools &amp; Utilities">
+<meta name="twitter:description" content="Tools kependudukan Indonesia: parsing dan cek NIK 16 digit (wilayah, tanggal lahir, gender) plus deteksi gender dari nama.">
+<meta name="twitter:image" content="https://rebornian48.my.id/assets/og-default.png">
 <link rel="stylesheet" href="/assets/brand.css">
 <script src="/assets/brand.js" data-app="devkit" defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -11,7 +23,9 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H" crossorigin="anonymous"/>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH" crossorigin="anonymous"></script>
 <style>
-:root {
+/* devkit is a dark-only design; assert its palette even when the shared
+   theme toggle injects light tokens (higher specificity than :root) */
+:root, :root[data-theme] {
   --bg: #070710;
   --sidebar: #0d0d1f;
   --card: #12122a;
@@ -19,7 +33,7 @@
   --border: rgba(255,255,255,0.07);
   --border2: rgba(255,255,255,0.12);
   --text: #e8e8f8;
-  --muted: #6b6b9a;
+  --muted: #8686b5;
   --accent: #4f8dff;
   --accent2: #a78bfa;
   --pink: #ff3d8e;
@@ -356,6 +370,33 @@ body{font-family:'Manrope',sans-serif;background:var(--bg);color:var(--text);dis
 <link rel="stylesheet" href="/assets/theme.css">
 <link rel="stylesheet" href="/assets/miniapp-restyle.css">
 <script>(function(){var s=localStorage.getItem("rebornian.theme");var d=matchMedia("(prefers-color-scheme: dark)").matches;document.documentElement.setAttribute("data-theme",s||(d?"dark":"light"));})();</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "DevKit ID — Tools & Utilities",
+  "url": "https://rebornian48.my.id/devkit/",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Any",
+  "browserRequirements": "Requires JavaScript",
+  "inLanguage": "id-ID",
+  "isPartOf": {
+    "@type": "WebSite",
+    "@id": "https://rebornian48.my.id/#website"
+  },
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "IDR"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "rebornian48",
+    "url": "https://rebornian48.my.id/"
+  },
+  "description": "Tools kependudukan Indonesia: parsing dan cek NIK 16 digit (wilayah, tanggal lahir, gender) plus deteksi gender dari nama."
+}
+</script>
 </head>
 <body>
 

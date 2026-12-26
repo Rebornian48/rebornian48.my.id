@@ -4,6 +4,18 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Kalkulator Zakat — Islamic · rebornian48</title>
+<meta name="description" content="Kalkulator zakat lengkap: zakat mal, penghasilan, emas/perak, perdagangan, dan fitrah. Nisab dihitung otomatis dari 85 gram emas.">
+<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="rebornian48">
+<meta property="og:title" content="Kalkulator Zakat — Islamic · rebornian48">
+<meta property="og:description" content="Kalkulator zakat lengkap: zakat mal, penghasilan, emas/perak, perdagangan, dan fitrah. Nisab dihitung otomatis dari 85 gram emas.">
+<meta property="og:url" content="https://rebornian48.my.id/islamic/zakat.php">
+<meta property="og:image" content="https://rebornian48.my.id/assets/og-default.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Kalkulator Zakat — Islamic · rebornian48">
+<meta name="twitter:description" content="Kalkulator zakat lengkap: zakat mal, penghasilan, emas/perak, perdagangan, dan fitrah. Nisab dihitung otomatis dari 85 gram emas.">
+<meta name="twitter:image" content="https://rebornian48.my.id/assets/og-default.png">
 <link rel="stylesheet" href="/assets/brand.css">
 <script src="/assets/brand.js" data-app="islamic" data-theme-lock="dark" defer></script>
 
@@ -50,7 +62,7 @@
   .z-result .amt{font-family:'Cinzel',serif;font-size:clamp(22px,5vw,32px);font-weight:700;color:#e2b96a}
   .z-result .note{font-size:13px;color:rgb(143 161 181);margin-top:6px}
   .wajib{color:#6ee7a8;font-weight:700}.belum{color:#f3c969;font-weight:700}
-  .z-hint{font-size:12px;color:rgb(77 96 117);margin-top:16px;line-height:1.6;font-style:italic}
+  .z-hint{font-size:12px;color:rgb(125 144 170);margin-top:16px;line-height:1.6;font-style:italic}
 </style>
 </head>
 <body class="min-h-screen text-gray-100 relative">

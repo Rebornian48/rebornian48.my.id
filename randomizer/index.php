@@ -3,7 +3,23 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://code.jquery.com" crossorigin>
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
 <title>Rebornian48 — Game Suite</title>
+<meta name="description" content="Game dan tools acak 10-in-1: dadu, koin, roda putar, pemilih nama, dan banyak lagi untuk undian atau sekadar hiburan.">
+<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="rebornian48">
+<meta property="og:title" content="Rebornian48 — Game Suite">
+<meta property="og:description" content="Game dan tools acak 10-in-1: dadu, koin, roda putar, pemilih nama, dan banyak lagi untuk undian atau sekadar hiburan.">
+<meta property="og:url" content="https://rebornian48.my.id/randomizer/">
+<meta property="og:image" content="https://rebornian48.my.id/assets/og-default.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Rebornian48 — Game Suite">
+<meta name="twitter:description" content="Game dan tools acak 10-in-1: dadu, koin, roda putar, pemilih nama, dan banyak lagi untuk undian atau sekadar hiburan.">
+<meta name="twitter:image" content="https://rebornian48.my.id/assets/og-default.png">
 <link rel="stylesheet" href="/assets/brand.css">
 <script src="/assets/brand.js" data-app="randomizer" defer></script>
 <link rel="stylesheet" href="/randomizer/tw.css">
@@ -11,16 +27,18 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" integrity="sha384-3zSEDfvllQohrq0PHL1fOXJuC/jSOO34H46t6UQfobFOmxE5BpjjaIJY5F2/bMnU" crossorigin="anonymous"></script>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cinzel:wght@400;600;900&family=DM+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,700;0,900;1,400&family=Orbitron:wght@400;700;900&family=Syne:wght@400;600;700;800&family=Space+Mono:wght@400;700&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,400&family=EB+Garamond:ital,wght@0,400;1,400&display=swap" rel="stylesheet"/>
 <style>
-:root {
+/* randomizer is a neon-on-dark design; assert its palette even when the
+   shared theme toggle injects light tokens (higher specificity than :root) */
+:root, :root[data-theme] {
   --bg: #07080f;
   --surface: #0d0f1c;
   --surface2: #131627;
   --border: rgba(255,255,255,0.07);
   --accent: #c9a84c;
   --accent2: #00f5ff;
-  --accent3: #ff2d78;
+  --accent3: #ff4d8e;
   --text: #e8e8f0;
-  --muted: #5a5a7a;
+  --muted: #8484a8;
   --sidebar-w: 220px;
 }
 *{box-sizing:border-box;margin:0;padding:0;}
@@ -592,6 +610,33 @@ body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(
 <link rel="stylesheet" href="/assets/theme.css">
 <link rel="stylesheet" href="/assets/miniapp-restyle.css">
 <script>(function(){var s=localStorage.getItem("rebornian.theme");var d=matchMedia("(prefers-color-scheme: dark)").matches;document.documentElement.setAttribute("data-theme",s||(d?"dark":"light"));})();</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Rebornian48 — Game Suite",
+  "url": "https://rebornian48.my.id/randomizer/",
+  "applicationCategory": "UtilitiesApplication",
+  "operatingSystem": "Any",
+  "browserRequirements": "Requires JavaScript",
+  "inLanguage": "id-ID",
+  "isPartOf": {
+    "@type": "WebSite",
+    "@id": "https://rebornian48.my.id/#website"
+  },
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "IDR"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "rebornian48",
+    "url": "https://rebornian48.my.id/"
+  },
+  "description": "Game dan tools acak 10-in-1: dadu, koin, roda putar, pemilih nama, dan banyak lagi untuk undian atau sekadar hiburan."
+}
+</script>
 </head>
 <body>
 
@@ -2034,7 +2079,7 @@ function renderQrHistory() {
       qrGenerate();
     });
     const thumbHtml = item.thumb
-      ? `<img src="${item.thumb}" alt="qr thumbnail">`
+      ? `<img src="${item.thumb}" alt="qr thumbnail" loading="lazy" decoding="async">`
       : '<div style="width:44px;height:44px;background:#1a1a2e;border-radius:4px;"></div>';
     $item.html(`
       <div class="qr-hist-thumb">${thumbHtml}</div>

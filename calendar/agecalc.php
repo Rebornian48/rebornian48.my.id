@@ -3,7 +3,22 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
   <title>This Is Your Life — Kalkulator Usia</title>
+  <meta name="description" content="Kalkulator usia lengkap: umur dalam tahun/bulan/hari, shio, windu, weton Jawa, hingga Maya Long Count. Cukup masukkan tanggal lahir.">
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="rebornian48">
+  <meta property="og:title" content="This Is Your Life — Kalkulator Usia">
+  <meta property="og:description" content="Kalkulator usia lengkap: umur dalam tahun/bulan/hari, shio, windu, weton Jawa, hingga Maya Long Count. Cukup masukkan tanggal lahir.">
+  <meta property="og:url" content="https://rebornian48.my.id/calendar/agecalc.php">
+  <meta property="og:image" content="https://rebornian48.my.id/assets/og-default.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="This Is Your Life — Kalkulator Usia">
+  <meta name="twitter:description" content="Kalkulator usia lengkap: umur dalam tahun/bulan/hari, shio, windu, weton Jawa, hingga Maya Long Count. Cukup masukkan tanggal lahir.">
+  <meta name="twitter:image" content="https://rebornian48.my.id/assets/og-default.png">
 <link rel="stylesheet" href="/assets/brand.css">
 <script src="/assets/brand.js" data-app="agecalc" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js" integrity="sha384-1H217gwSVyLSIfaLxHbE7dRb3v4mYCKbpQvzx0cegeju1MVsGrX5xXxAvs/HgeFs" crossorigin="anonymous"></script>
@@ -14,7 +29,7 @@
       --ink: #0d0d0d;
       --paper: #f5f0e8;
       --cream: #ede8dc;
-      --gold: #c8973a;
+      --gold: #8a6214;
       --gold-light: #e8b95a;
       --rust: #9b3d2b;
       --olive: #4a5c3a;

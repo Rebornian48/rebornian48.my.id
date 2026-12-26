@@ -4,6 +4,18 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Kalender Nusantara — Jawa · Cina · Hijriah</title>
+  <meta name="description" content="Kalender Nusantara yang menyandingkan penanggalan Masehi, Jawa, Cina, dan Hijriah beserta hari pasaran dan peristiwa penting.">
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="rebornian48">
+  <meta property="og:title" content="Kalender Nusantara — Jawa · Cina · Hijriah">
+  <meta property="og:description" content="Kalender Nusantara yang menyandingkan penanggalan Masehi, Jawa, Cina, dan Hijriah beserta hari pasaran dan peristiwa penting.">
+  <meta property="og:url" content="https://rebornian48.my.id/calendar/">
+  <meta property="og:image" content="https://rebornian48.my.id/assets/og-default.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Kalender Nusantara — Jawa · Cina · Hijriah">
+  <meta name="twitter:description" content="Kalender Nusantara yang menyandingkan penanggalan Masehi, Jawa, Cina, dan Hijriah beserta hari pasaran dan peristiwa penting.">
+  <meta name="twitter:image" content="https://rebornian48.my.id/assets/og-default.png">
 <link rel="stylesheet" href="/assets/brand.css">
 <script src="/assets/brand.js" data-app="calendar" data-theme-lock="dark" defer></script>
 
@@ -188,10 +200,10 @@
 
 </main>
 
-<footer class="max-w-7xl mx-auto mt-6 text-center text-xs text-batik-700 font-sans">
-  Hijriah via <span class="text-batik-500">Aladhan API</span> &nbsp;·&nbsp;
-  Cina via <span class="text-batik-500">solarlunar + Ganzhi / Jié Qì engine</span> &nbsp;·&nbsp;
-  Jawa via <span class="text-batik-500">Sultan Agung (Kurup Asapon)</span>
+<footer class="max-w-7xl mx-auto mt-6 text-center text-xs text-batik-400 font-sans">
+  Hijriah via <span class="text-batik-400">Aladhan API</span> &nbsp;·&nbsp;
+  Cina via <span class="text-batik-400">solarlunar + Ganzhi / Jié Qì engine</span> &nbsp;·&nbsp;
+  Jawa via <span class="text-batik-400">Sultan Agung (Kurup Asapon)</span>
 </footer>
 
 <script>
@@ -868,7 +880,7 @@ function showDateInfo(d,m,y){
             <div class="jawa-mini"><div class="jawa-mini-label">Warsa</div><div class="jawa-mini-val text-kraton-200">${jawa.warsa}</div><div class="jawa-mini-sub">${jawa.warsaMakna}</div></div>
             <div class="jawa-mini"><div class="jawa-mini-label">Windu</div><div class="jawa-mini-val">${jawa.windu}</div><div class="jawa-mini-sub">Siklus 8-tahun</div></div>
           </div>
-          <div class="mt-1.5 text-[10px] text-batik-500">Kurup: <span class="text-batik-400">${jawa.kurup.nama}</span> · ${jawa.kurup.mulai}–${jawa.kurup.akhir} AJ</div>
+          <div class="mt-1.5 text-[10px] text-batik-400">Kurup: <span class="text-batik-400">${jawa.kurup.nama}</span> · ${jawa.kurup.mulai}–${jawa.kurup.akhir} AJ</div>
         </div>
         <div class="mt-2 p-2.5 rounded-lg bg-black/20 border border-batik-800/50">
           <div class="text-[10px] uppercase tracking-widest text-batik-400 mb-1.5 font-sans font-semibold">Wuku (Pawukon)</div>

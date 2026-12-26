@@ -4,8 +4,12 @@ Monorepo static site untuk `rebornian48.my.id` di Hostinger shared hosting.
 
 ```
 ├── index.html               # landing rebornian48.my.id/
+├── sitemap.xml              # 32 URL kanonik (regen: node tools/sitemap/generate.mjs)
+├── robots.txt               # allow all + pointer ke sitemap.xml
 ├── assets/
 │   ├── theme.css            # DESIGN TOKENS SHARED (light + dark + view transition)
+│   ├── favicon.svg          # favicon situs (mark petir brand) — dipakai semua halaman
+│   ├── og-default.png       # gambar share Open Graph/Twitter 1200×630 (default se-situs)
 │   ├── brand.css            # brand-nav (rebornian48 / app · Live · toggle · Semua Tools)
 │   ├── brand.js             # auto-inject brand-nav + sync theme lintas app
 │   ├── miniapp-restyle.css  # shim: font unify + legacy token aliases (untuk 11 miniapps PHP)
@@ -21,9 +25,9 @@ Monorepo static site untuk `rebornian48.my.id` di Hostinger shared hosting.
 │   ├── index.html
 │   └── styles.css
 ├── sejarah-indonesia/       # peta linimasa sejarah Indonesia (D3) — index.html + peta/peristiwa/tambahan/wikipedia-id .js
-├── geocalc/                 # kalkulator geometri 2D & 3D (di-embed sbg mode "Geometri" di /calc/)
+├── geocalc/                 # redirect → /calc/?mode=geometri (geometri 2D & 3D kini native di calc)
 ├── basajawatools/           # Ngalam · Dagadu · Aksara Jawa
-├── codevault/               # snippet manager + api.php  → tab "Vault" di /devformat/
+├── codevault/               # backend api.php + data snippet (frontend kini native tab "Vault" di /devformat/; index.html = redirect)
 ├── support/index.php        # donation hub (Saweria, Trakteer, dll)
 ├── devkit/index.php         # hub tools ID — Cek NIK + GenderSense
 ├── islamic/                 # Al-Quran · Doa · Jadwal Shalat
@@ -42,8 +46,8 @@ Monorepo static site untuk `rebornian48.my.id` di Hostinger shared hosting.
 ├── tuang-sadayana/index.php # widget rehat sejenak (cangkir teh)
 ├── qr/                      # QR generator + reader (teks/URL/WiFi/vCard)
 ├── konverter/               # redirect → /calc/ (konverter satuan kini mode Unit Converter di calc)
-├── zakat/                   # kalkulator zakat (standalone; juga di /islamic/ sbg tab Zakat → islamic/zakat.php)
-├── devformat/               # Dev tools — JSON · Base64 · URL · JWT decoder · Diff
+├── zakat/                   # redirect → /islamic/zakat.php (kalkulator zakat kini tab Zakat di islamic)
+├── devformat/               # Dev tools — JSON · Base64 · URL · JWT decoder · Diff · Vault (codevault native)
 ├── palette/                 # color palette + gradient builder  → tab di /studio/
 ├── pomodoro/                # focus timer Pomodoro  → tab di /wellness/
 ├── imgtool/                 # kompres/resize/konversi gambar  → tab di /studio/
@@ -112,13 +116,13 @@ Isi `theme.css`: variabel CSS `--bg`, `--bg-2`, `--surface`, `--surface-2`, `--t
 | sejarah-indonesia | `/sejarah-indonesia/` | Sejarah | Peta linimasa sejarah Indonesia (prasejarah → kini) — D3, geser/putar timeline, filter per zaman/tema/kota, kronologi kerajaan |
 | Data & Tools JKT48 | `https://jkt48.rebornian48.my.id` ↗ | JKT48 | Kartu katalog di root menautkan ke subdomain fan JKT48 (tools di repo terpisah) |
 | basajawatools | `/basajawatools/` | Bahasa | Walikan Ngalam · Dagadu Jogja · transliterasi Aksara Jawa |
-| codevault | `/codevault/` | Dev | Snippet manager — filter per bahasa/tag, backend PHP API — **tab "Vault" di `/devformat/`** |
-| geocalc | `/geocalc/` | Kalkulator | Kalkulator geometri 2D & 3D — luas, keliling, volume + preview SVG (juga tampil sbg mode **Geometri** di `/calc/`) |
+| codevault | `/codevault/` | Dev | **Redirect → `/devformat/?tab=vault`** — frontend snippet manager kini native tab **Vault** di devformat; folder tetap menyimpan backend `api.php` + `snippets_data.json` |
+| geocalc | `/geocalc/` | Kalkulator | **Redirect → `/calc/?mode=geometri`** — geometri 2D & 3D (luas, keliling, volume + preview SVG) kini native sebagai mode **Geometri** di `/calc/` |
 | support | `/support/` | Dukungan | Donation hub — Saweria, Trakteer, Karyakarsa, Sociabuzz, Tako, Nih Buat Jajan |
 | devkit | `/devkit/` | Utility | Hub tools ID — Cek NIK (parsing 16 digit) + GenderSense (deteksi gender dari nama) |
 | islamic | `/islamic/` | Islami | Al-Quran (EQuran.id) + Doa & Dzikir + Jadwal Shalat + Imsakiyah worldwide + Cari Kota multi-metode |
 | calendar | `/calendar/` | Kalender | Kalender Nusantara (Masehi × Hijriah × Cina × Jawa, neptu, pranata mangsa) + Kalkulator Usia via `/calendar/agecalc.php` — **tab di `/waktu/`** |
-| calc | `/calc/` | Kalkulator | **Calculator Suite** — standard · scientific · graphing · programmer (DEC/BIN/HEX/OCT) · date · geometri 2D/3D (embed GeoCalc) · unit converter (termasuk Data digital) · currency |
+| calc | `/calc/` | Kalkulator | **Calculator Suite** — standard · scientific · graphing · programmer (DEC/BIN/HEX/OCT) · date · geometri 2D/3D (native, eks-GeoCalc) · unit converter (termasuk Data digital) · currency |
 | studio | `/studio/` | Kreatif | **Creative Studio** — shell bertab: kompres/konversi (imgtool) · meme · ASCII · palet/gradient (palette) · pixel paint · alat musik, tiap alat via iframe |
 | wellness | `/wellness/` | Kesehatan | **Wellness** — shell bertab: BMI/kalori/air (sehat) · habit tracker · Pomodoro, tiap alat via iframe |
 | asetku | `/asetku/` | Finansial | Personal finance tracker — net worth, distribusi aset, import/export |
@@ -129,8 +133,8 @@ Isi `theme.css`: variabel CSS `--bg`, `--bg-2`, `--surface`, `--surface-2`, `--t
 | tuang-sadayana | `/tuang-sadayana/` | Rehat | Widget rehat sejenak — cangkir teh + quote |
 | qr | `/qr/` | Utility | QR Studio — generate QR (teks/URL/WiFi/vCard, PNG/SVG) + reader dari gambar/kamera |
 | konverter | `/konverter/` | Konverter | **Redirect → `/calc/`** (mode Unit Converter + Currency) |
-| zakat | `/zakat/` | Islami | Kalkulator zakat mal, penghasilan, emas/perak, perdagangan, fitrah (nisab 85g emas) — **juga di `/islamic/` → `islamic/zakat.php`** |
-| devformat | `/devformat/` | Dev | **Dev tools** — JSON · Base64 · URL · JWT decoder · Diff teks (LCS) · **Vault** (codevault snippet manager, iframe) |
+| zakat | `/zakat/` | Islami | **Redirect → `/islamic/zakat.php`** — kalkulator zakat mal, penghasilan, emas/perak, perdagangan, fitrah (nisab 85g emas) kini tab **Zakat** di `/islamic/` |
+| devformat | `/devformat/` | Dev | **Dev tools** — JSON · Base64 · URL · JWT decoder · Diff teks (LCS) · **Vault** (codevault snippet manager, native; backend `/codevault/api.php`). Deep-link `?tab=<json\|b64\|url\|jwt\|diff\|vault>` |
 | palette | `/palette/` | Kreatif | Color builder — shade/tint, harmoni, generator gradient CSS — **tab di `/studio/`** |
 | pomodoro | `/pomodoro/` | Fokus | Timer Pomodoro — ring countdown, siklus fokus/istirahat, bunyi + notifikasi — **tab di `/wellness/`** |
 | imgtool | `/imgtool/` | Gambar | Kompres/resize/konversi gambar JPG/WEBP/PNG — tanpa upload — **tab di `/studio/`** |
@@ -153,9 +157,9 @@ Buka:
 - `http://localhost:8765/waktukita/`
 - `http://localhost:8765/choropleth/`
 - `http://localhost:8765/sejarah-indonesia/`
-- `http://localhost:8765/geocalc/`
+- `http://localhost:8765/calc/?mode=geometri` — mode Geometri (native, eks-geocalc); `/geocalc/` kini redirect ke sini
 - `http://localhost:8765/basajawatools/`
-- `http://localhost:8765/codevault/` — butuh PHP backend (api.php) untuk load data
+- `http://localhost:8765/devformat/?tab=vault` — tab Vault (snippet manager); butuh PHP backend `codevault/api.php` untuk load/simpan data (`/codevault/` sendiri kini redirect ke sini)
 - `http://localhost:8765/support/` — butuh PHP untuk render `<?php date('Y') ?>`, layout static tetap render
 
 ## Deploy

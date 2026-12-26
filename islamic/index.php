@@ -4,6 +4,18 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Al-Quran Digital — EQuran.id</title>
+<meta name="description" content="Al-Quran digital: baca 30 juz lengkap dengan terjemahan, doa harian, dan jadwal shalat. Sumber data EQuran.id.">
+<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="rebornian48">
+<meta property="og:title" content="Al-Quran Digital — EQuran.id">
+<meta property="og:description" content="Al-Quran digital: baca 30 juz lengkap dengan terjemahan, doa harian, dan jadwal shalat. Sumber data EQuran.id.">
+<meta property="og:url" content="https://rebornian48.my.id/islamic/">
+<meta property="og:image" content="https://rebornian48.my.id/assets/og-default.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Al-Quran Digital — EQuran.id">
+<meta name="twitter:description" content="Al-Quran digital: baca 30 juz lengkap dengan terjemahan, doa harian, dan jadwal shalat. Sumber data EQuran.id.">
+<meta name="twitter:image" content="https://rebornian48.my.id/assets/og-default.png">
 <link rel="stylesheet" href="/assets/brand.css">
 <script src="/assets/brand.js" data-app="islamic" data-theme-lock="dark" defer></script>
 
@@ -73,6 +85,33 @@
 <link rel="stylesheet" href="/assets/theme.css">
 <link rel="stylesheet" href="/assets/miniapp-restyle.css">
 <script>(function(){var s=localStorage.getItem("rebornian.theme");var d=matchMedia("(prefers-color-scheme: dark)").matches;document.documentElement.setAttribute("data-theme",s||(d?"dark":"light"));})();</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Al-Quran Digital — EQuran.id",
+  "url": "https://rebornian48.my.id/islamic/",
+  "applicationCategory": "LifestyleApplication",
+  "operatingSystem": "Any",
+  "browserRequirements": "Requires JavaScript",
+  "inLanguage": "id-ID",
+  "isPartOf": {
+    "@type": "WebSite",
+    "@id": "https://rebornian48.my.id/#website"
+  },
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "IDR"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "rebornian48",
+    "url": "https://rebornian48.my.id/"
+  },
+  "description": "Al-Quran digital: baca 30 juz lengkap dengan terjemahan, doa harian, dan jadwal shalat. Sumber data EQuran.id."
+}
+</script>
 </head>
 <body class="min-h-screen text-gray-100 relative">
 
@@ -662,7 +701,7 @@ function renderDoa(list) {
           ${grup ? `<span class="flex items-center gap-1.5 font-cinzel text-xs" style="color:#8fa1b5">
             <svg width="11" height="11" viewBox="0 0 16 16" fill="none"><path d="M2 4h3l2 2h7v8H2V4z" stroke="currentColor" stroke-width="1.2"/></svg>
             ${esc(grup)}</span>` : ''}
-          ${tags.length ? `<div class="flex flex-wrap gap-1">${tags.map(function(t){return `<span class="font-cinzel text-xs px-2 py-0.5 rounded-full" style="background:rgba(255,255,255,.04);color:#4d6075;border:1px solid rgba(255,255,255,.07)">#${esc(t)}</span>`;}).join('')}</div>` : ''}
+          ${tags.length ? `<div class="flex flex-wrap gap-1">${tags.map(function(t){return `<span class="font-cinzel text-xs px-2 py-0.5 rounded-full" style="background:rgba(255,255,255,.04);color:#6b7f99;border:1px solid rgba(255,255,255,.07)">#${esc(t)}</span>`;}).join('')}</div>` : ''}
         </div>` : ''}
       </div>
     </div>`;

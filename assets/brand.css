@@ -26,7 +26,7 @@
   width: 26px; height: 26px;
   display: grid; place-items: center;
   border-radius: 8px;
-  background: linear-gradient(135deg, #a77bff, #ff3b6b);
+  background: linear-gradient(135deg, #a77bff, #c2185b);
   color: #fff; flex-shrink: 0;
 }
 .r48-bar .r48-logo svg { width: 14px; height: 14px; }
@@ -113,4 +113,57 @@ button, [role="button"], .r48-bar .r48-toggle button {
 }
 @media (pointer: coarse) {
   input, textarea, select { font-size: 16px; }
+}
+
+/* ============================================================
+   Keyboard accessibility baseline (loaded on every page via brand.css)
+   ============================================================ */
+
+/* Visible keyboard focus — WCAG 2.4.7 (AA) + 1.4.11 (non-text contrast).
+   Shown ONLY for keyboard / assistive-tech users (:focus-visible), never on a
+   mouse click. The !important is deliberate: ~40 per-input `outline:none`
+   resets live across the apps, and without it the keyboard ring loses on
+   source-order ties and vanishes. #d6336c clears 3:1 against every app
+   background, light and dark (white 4.62, dark 4.35, navy card 3.64).
+   An app can retune the hue via --r48-focus. */
+:focus-visible {
+  outline: 2px solid var(--r48-focus, #d6336c) !important;
+  outline-offset: 2px !important;
+}
+
+/* Skip to content — WCAG 2.4.1 (A). The <a> is injected by brand.js as the
+   first focusable element; it stays off-screen until focused by Tab. */
+.r48-skip {
+  position: fixed; top: 10px; left: 10px; z-index: 10000;
+  padding: 10px 16px;
+  background: #c2185b; color: #fff;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  font-size: 13px; font-weight: 700; text-decoration: none;
+  border-radius: 8px;
+  box-shadow: 0 6px 24px rgba(0,0,0,.3);
+  transform: translateY(-160%);
+  transition: transform .18s ease;
+}
+.r48-skip:focus { transform: translateY(0); }
+/* white ring on the pink chip (the brand-pink ring would be too low-contrast) */
+.r48-skip:focus-visible { outline: 2px solid #fff !important; outline-offset: 2px !important; }
+@media (prefers-reduced-motion: reduce) { .r48-skip { transition: none; } }
+
+/* ============================================================
+   Reduced-motion baseline — WCAG 2.3.3 (loaded on every page via brand.css)
+   Users who ask their OS for less motion get non-essential animation and
+   transition cut to near-zero (they still resolve to their end state, just
+   without the movement), looping animations stopped after one cycle, and
+   smooth-scroll turned off. Scoped entirely to the media query, so nothing
+   changes for anyone who has not opted in. brand.js already guards the theme
+   view-transition the same way. An app can re-enable a specific essential
+   motion by overriding these on its own selector inside the same query.
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

@@ -3,7 +3,22 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
   <title>Jadwal Imsakiyah Digital</title>
+  <meta name="description" content="Jadwal imsakiyah dan buka puasa Ramadan digital dengan berbagai metode perhitungan serta arah kiblat untuk kotamu.">
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="rebornian48">
+  <meta property="og:title" content="Jadwal Imsakiyah Digital">
+  <meta property="og:description" content="Jadwal imsakiyah dan buka puasa Ramadan digital dengan berbagai metode perhitungan serta arah kiblat untuk kotamu.">
+  <meta property="og:url" content="https://rebornian48.my.id/islamic/imsakiyah.php">
+  <meta property="og:image" content="https://rebornian48.my.id/assets/og-default.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Jadwal Imsakiyah Digital">
+  <meta name="twitter:description" content="Jadwal imsakiyah dan buka puasa Ramadan digital dengan berbagai metode perhitungan serta arah kiblat untuk kotamu.">
+  <meta name="twitter:image" content="https://rebornian48.my.id/assets/og-default.png">
 <link rel="stylesheet" href="/assets/brand.css">
 <script src="/assets/brand.js" data-app="islamic·imsak" data-theme-lock="dark" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js" integrity="sha384-1H217gwSVyLSIfaLxHbE7dRb3v4mYCKbpQvzx0cegeju1MVsGrX5xXxAvs/HgeFs" crossorigin="anonymous"></script>
@@ -291,7 +306,7 @@
       <p style="font-family:'Amiri',serif;font-size:1.3rem;letter-spacing:0.1em;" class="mb-1" style="color:rgba(245,230,184,0.7)">
         <span style="color:rgba(245,230,184,0.7)">مَوَاقِيتُ الصَّلَاةِ</span>
       </p>
-      <p style="color:rgba(245,230,184,0.45);font-size:0.8rem;letter-spacing:0.15em;" class="uppercase tracking-widest">Waktu Shalat & Jadwal Puasa Seluruh Dunia</p>
+      <p style="color:rgba(245,230,184,.55);font-size:0.8rem;letter-spacing:0.15em;" class="uppercase tracking-widest">Waktu Shalat & Jadwal Puasa Seluruh Dunia</p>
       <div class="ornament-line mt-4"></div>
     </header>
 
@@ -364,7 +379,7 @@
       <div id="loading-state" class="flex items-center justify-center py-16">
         <div class="text-center">
           <div class="spinner mx-auto mb-4"></div>
-          <p style="color:rgba(245,230,184,0.5);font-size:0.85rem;">Memuat waktu shalat...</p>
+          <p style="color:rgba(245,230,184,.55);font-size:0.85rem;">Memuat waktu shalat...</p>
         </div>
       </div>
 
@@ -374,11 +389,11 @@
         <div class="glass-card rounded-2xl p-4 mb-5 relative overflow-hidden">
           <div class="flex items-center justify-between mb-3">
             <div>
-              <p style="color:rgba(245,230,184,0.5);font-size:0.7rem;" class="uppercase tracking-widest mb-1">Shalat Berikutnya</p>
+              <p style="color:rgba(245,230,184,.55);font-size:0.7rem;" class="uppercase tracking-widest mb-1">Shalat Berikutnya</p>
               <p id="next-prayer-name" style="font-family:'Cinzel',serif;color:var(--gold-light);font-size:1.1rem;font-weight:600;"></p>
             </div>
             <div class="text-right">
-              <p style="color:rgba(245,230,184,0.5);font-size:0.7rem;" class="uppercase tracking-widest mb-1">Tersisa</p>
+              <p style="color:rgba(245,230,184,.55);font-size:0.7rem;" class="uppercase tracking-widest mb-1">Tersisa</p>
               <p id="next-prayer-countdown" style="font-family:'Cinzel',serif;color:var(--teal);font-size:1.3rem;font-weight:700;"></p>
             </div>
           </div>
@@ -409,10 +424,10 @@
     <!-- ===== FOOTER ===== -->
     <footer class="text-center mt-8 fade-in fade-in-delay-4">
       <div class="ornament-line-thin mb-4"></div>
-      <p style="color:rgba(245,230,184,0.3);font-size:0.75rem;letter-spacing:0.1em;" class="uppercase">
+      <p style="color:rgba(245,230,184,.55);font-size:0.75rem;letter-spacing:0.1em;" class="uppercase">
         Data oleh <a href="https://aladhan.com" target="_blank" rel="noopener noreferrer" style="color:var(--gold);text-decoration:none;">AlAdhan API</a> &nbsp;·&nbsp; Dibuat dengan ♥ untuk Umat Islam Dunia
       </p>
-      <p class="arabic-text mt-2" style="color:rgba(201,168,76,0.4);font-size:1rem;">بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيم</p>
+      <p class="arabic-text mt-2" style="color:rgba(201,168,76,0.7);font-size:1rem;">بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيم</p>
     </footer>
 
   </div>
@@ -634,7 +649,7 @@ function renderPrayerTimes(data) {
     cardsHtml += `
       <div class="prayer-card rounded-xl p-4 ${isActive ? 'active-prayer' : ''}" data-prayer="${p}">
         <div class="text-2xl mb-2">${meta.icon}</div>
-        <div class="arabic-text text-xs mb-1" style="color:rgba(245,230,184,0.45);direction:rtl;">${meta.arabic}</div>
+        <div class="arabic-text text-xs mb-1" style="color:rgba(245,230,184,.55);direction:rtl;">${meta.arabic}</div>
         <div style="font-family:'Lora',serif;font-weight:600;color:var(--gold-pale);font-size:0.8rem;" class="uppercase tracking-wide mb-2">${meta.label}</div>
         <div style="font-family:'Cinzel',serif;font-weight:700;font-size:1.3rem;color:${isActive ? 'var(--gold-light)' : 'rgba(245,230,184,0.9)'};">${formatTime(time)}</div>
         ${isActive ? '<div class="mt-2"><span class="text-xs px-2 py-0.5 rounded-full" style="background:rgba(201,168,76,0.2);color:var(--gold-light);">▸ Sekarang</span></div>' : ''}
@@ -655,7 +670,7 @@ function renderPrayerTimes(data) {
           <span class="text-lg">${meta.icon}</span>
           <div>
             <div style="font-family:'Lora',serif;font-weight:500;color:var(--gold-pale);font-size:0.85rem;">${meta.label}</div>
-            <div class="arabic-text text-xs" style="color:rgba(245,230,184,0.4);">${meta.arabic}</div>
+            <div class="arabic-text text-xs" style="color:rgba(245,230,184,.55);">${meta.arabic}</div>
           </div>
         </div>
         <div style="font-family:'Cinzel',serif;font-weight:700;font-size:1rem;color:${isActive?'var(--gold-light)':'rgba(245,230,184,0.85)'};">${formatTime(timings[p])}</div>
@@ -860,7 +875,7 @@ $(document).on('click', '.tab-btn', function() {
 // ========= TOAST =========
 function showToast(msg, type='success') {
   const colors = type === 'error'
-    ? 'background:rgba(239,68,68,0.9);color:white'
+    ? 'background:rgba(190,45,45,0.97);color:white'
     : 'background:rgba(201,168,76,0.95);color:#0A0E1A';
   $('#toast').attr('style', colors+';min-width:200px;text-align:center;position:fixed;bottom:24px;left:50%;transform:translateX(-50%);padding:10px 24px;border-radius:12px;font-family:Lora,serif;font-weight:600;z-index:9999;');
   $('#toast').text(msg).addClass('show');
