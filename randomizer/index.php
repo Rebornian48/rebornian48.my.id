@@ -6,9 +6,7 @@
 <title>Rebornian48 — Game Suite</title>
 <link rel="stylesheet" href="/assets/brand.css">
 <script src="/assets/brand.js" data-app="randomizer" defer></script>
-<link rel="stylesheet" href="/randomizer/tw.css">
-<script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha384-1H217gwSVyLSIfaLxHbE7dRb3v4mYCKbpQvzx0cegeju1MVsGrX5xXxAvs/HgeFs" crossorigin="anonymous"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" integrity="sha384-3zSEDfvllQohrq0PHL1fOXJuC/jSOO34H46t6UQfobFOmxE5BpjjaIJY5F2/bMnU" crossorigin="anonymous"></script>
+<link rel="stylesheet" href="/randomizer/tw.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" integrity="sha384-3zSEDfvllQohrq0PHL1fOXJuC/jSOO34H46t6UQfobFOmxE5BpjjaIJY5F2/bMnU" crossorigin="anonymous"></script>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cinzel:wght@400;600;900&family=DM+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,700;0,900;1,400&family=Orbitron:wght@400;700;900&family=Syne:wght@400;600;700;800&family=Space+Mono:wght@400;700&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,400&family=EB+Garamond:ital,wght@0,400;1,400&display=swap" rel="stylesheet"/>
 <style>
 :root {
@@ -1403,31 +1401,35 @@ body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(
 </main>
 
 <script>
-$(function(){
+document.addEventListener('DOMContentLoaded', function(){
+
+const $  = s => document.querySelector(s);
+const $$ = s => document.querySelectorAll(s);
+const elFrom = html => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; };
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 // NAVIGATION
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 function showPage(pageId){
-  $('.page').removeClass('active');
-  $('.nav-item').removeClass('active');
-  $('#page-'+pageId).addClass('active');
-  $(`.nav-item[data-page="${pageId}"]`).addClass('active');
+  $$('.page').forEach(x=>x.classList.remove('active'));
+  $$('.nav-item').forEach(x=>x.classList.remove('active'));
+  { const el=$('#page-'+pageId); if(el) el.classList.add('active'); }
+  { const el=$(`.nav-item[data-page="${pageId}"]`); if(el) el.classList.add('active'); }
   window.scrollTo(0,0);
   if(pageId==='pigment' && pigCount===0) pigGenerate();
   if(pageId==='seat' && !seatBuilt) seatBuildGrid();
   if(pageId==='qr' && !qrInitialized) qrInit();
 }
 
-$(document).on('click','.nav-item',function(){ showPage($(this).data('page')); });
-$(document).on('click','.feature-card,.fla-item',function(){ showPage($(this).data('page')); });
-$(document).on('click','.page-back',function(){ showPage($(this).data('page')); });
+document.addEventListener('click',function(e){ const n=e.target.closest('.nav-item'); if(n) showPage(n.dataset.page); });
+document.addEventListener('click',function(e){ const n=e.target.closest('.feature-card,.fla-item'); if(n) showPage(n.dataset.page); });
+document.addEventListener('click',function(e){ const n=e.target.closest('.page-back'); if(n) showPage(n.dataset.page); });
 
 // Toast
 function showToast(msg){
-  const $t=$('#toast');
-  $t.text(msg).addClass('show');
-  setTimeout(()=>$t.removeClass('show'),2500);
+  const t=$('#toast');
+  t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2500);
 }
 
 
@@ -1448,23 +1450,24 @@ function buildCardHTML(card,idx){
     <div class="card-center ${card.color}"><div class="card-suit-large">${card.suit}</div><div class="card-rank-large">${cardLabel(card.rank)}</div></div>
     <div class="card-corner br ${card.color}"><span class="card-rank">${card.rank}</span><span class="card-suit-small">${card.suit}</span></div>
   </div>`;}
-$('.count-btn-c').on('click',function(){$('.count-btn-c').removeClass('active');$(this).addClass('active');cardCount=parseInt($(this).data('count'));});
-$('#draw-btn').on('click',function(){
-  const $btn=$(this);$btn.prop('disabled',true).text('...');
+$$('.count-btn-c').forEach(b=>b.addEventListener('click',function(){$$('.count-btn-c').forEach(x=>x.classList.remove('active'));this.classList.add('active');cardCount=parseInt(this.dataset.count);}));
+$('#draw-btn').addEventListener('click',function(){
+  const btn=this;btn.disabled=true;btn.textContent='...';
   setTimeout(()=>{
     const deck=shuffleArr(buildDeck());const cards=deck.slice(0,cardCount);
     const html=cards.map((c,i)=>buildCardHTML(c,i)).join('');
-    $('#cards-container').html(html);
+    $('#cards-container').innerHTML=html;
     setTimeout(()=>{
-      cards.forEach((_,i)=>{setTimeout(()=>$($('.playing-card')[i]).addClass('revealed'),i*130+50);});
+      const pc=$$('.playing-card');
+      cards.forEach((_,i)=>{setTimeout(()=>{ if(pc[i]) pc[i].classList.add('revealed'); },i*130+50);});
       cardDraws++;cards.forEach(c=>{cardSuitHist[c.suit]++;});
       const fav=Object.entries(cardSuitHist).sort((a,b)=>b[1]-a[1])[0][0];
       const last=cards.map(c=>c.rank+c.suit).join(' ');
-      $('#card-stat-draws').text(cardDraws);$('#card-stat-last').text(last);$('#card-stat-fav').text(fav);
+      $('#card-stat-draws').textContent=cardDraws;$('#card-stat-last').textContent=last;$('#card-stat-fav').textContent=fav;
       cardHistLog.unshift(last);if(cardHistLog.length>12)cardHistLog.pop();
       const histHTML=cardHistLog.map((h,i)=>{const isR=h.includes('♥')||h.includes('♦');return `<span class="ch-item${isR?' text-red':''}">${h}</span>`;}).join('');
-      $('#card-history').html(histHTML);
-      $btn.prop('disabled',false).text('Draw Again');
+      $('#card-history').innerHTML=histHTML;
+      btn.disabled=false;btn.textContent='Draw Again';
     },400);
   },300);
 });
@@ -1475,42 +1478,44 @@ $('#draw-btn').on('click',function(){
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 let cHeads=0,cTails=0,cTotal=0,cStreak=0,cLastResult=null,cFlipping=false,cHistory=[];
 function doFlip(){
-  if(cFlipping)return;cFlipping=true;$('#flip-btn').prop('disabled',true);
-  $('#coin-result-val').removeClass('heads tails').addClass('idle').text('...');$('#coin-streak').text('');
-  const $coin=$('#coin3d');
-  $coin.removeClass('flipping show-heads show-tails');
+  if(cFlipping)return;cFlipping=true;$('#flip-btn').disabled=true;
+  { const v=$('#coin-result-val'); v.classList.remove('heads','tails'); v.classList.add('idle'); v.textContent='...'; }
+  $('#coin-streak').textContent='';
+  const coin=$('#coin3d');
+  coin.classList.remove('flipping','show-heads','show-tails');
   const result=Math.random()<.5?'heads':'tails';
-  void $coin[0].offsetWidth;$coin.addClass('flipping');
+  void coin.offsetWidth;coin.classList.add('flipping');
   setTimeout(()=>{
     cTotal++;cHistory.unshift({result,num:cTotal});if(cHistory.length>20)cHistory.pop();
     if(result==='heads'){cHeads++;cStreak=(cLastResult==='heads')?cStreak+1:1;}
     else{cTails++;cStreak=(cLastResult==='tails')?cStreak+1:1;}
     cLastResult=result;
-    $coin.removeClass('flipping').addClass(result==='heads'?'show-heads':'show-tails');
+    coin.classList.remove('flipping');coin.classList.add(result==='heads'?'show-heads':'show-tails');
     const label=result==='heads'?'HEADS':'TAILS';
-    $('#coin-result-val').removeClass('idle').addClass(result).text(label);
-    if(cStreak>=2)$('#coin-streak').text(cStreak+'× '+result.toUpperCase()+' IN A ROW');
+    { const v=$('#coin-result-val'); v.classList.remove('idle'); v.classList.add(result); v.textContent=label; }
+    if(cStreak>=2)$('#coin-streak').textContent=cStreak+'× '+result.toUpperCase()+' IN A ROW';
     const hP=cTotal>0?Math.round((cHeads/cTotal)*100):50;const tP=100-hP;
-    $('#c-heads').text(cHeads);$('#c-tails').text(cTails);$('#c-total').text(cTotal);
-    $('#c-heads-pct').text(hP+'%');$('#c-tails-pct').text(tP+'%');
-    $('#c-streak').text(cStreak);$('#c-streak-type').text(cStreak>1?result:'—');
-    $('#c-progress').css('width',hP+'%');$('#c-h-lbl').text('H — '+hP+'%');$('#c-t-lbl').text('T — '+tP+'%');
+    $('#c-heads').textContent=cHeads;$('#c-tails').textContent=cTails;$('#c-total').textContent=cTotal;
+    $('#c-heads-pct').textContent=hP+'%';$('#c-tails-pct').textContent=tP+'%';
+    $('#c-streak').textContent=cStreak;$('#c-streak-type').textContent=cStreak>1?result:'—';
+    $('#c-progress').style.width=hP+'%';$('#c-h-lbl').textContent='H — '+hP+'%';$('#c-t-lbl').textContent='T — '+tP+'%';
     let hHtml='';
     cHistory.forEach(item=>{hHtml+=`<div class="chi-item"><div class="chi-badge ${item.result}">${item.result==='heads'?'H':'T'}</div><div class="chi-result ${item.result}" style="flex:1">${item.result}</div><div class="chi-num">#${item.num}</div></div>`;});
-    $('#coin-hist-feed').html(hHtml||'<div style="color:var(--muted);font-size:.62rem;text-align:center;padding:12px;">No flips yet…</div>');
+    $('#coin-hist-feed').innerHTML=hHtml||'<div style="color:var(--muted);font-size:.62rem;text-align:center;padding:12px;">No flips yet…</div>';
     if(cStreak===5)showToast('5× Streak! 🔥');if(cStreak===10)showToast('10× Mega Streak! ⚡');
     coinParticles(result);
-    cFlipping=false;$('#flip-btn').prop('disabled',false);
+    cFlipping=false;$('#flip-btn').disabled=false;
   },2200);
 }
-$('#flip-btn').on('click',()=>doFlip());
-$('#coin-reset-btn').on('click',function(){
+$('#flip-btn').addEventListener('click',()=>doFlip());
+$('#coin-reset-btn').addEventListener('click',function(){
   cHeads=cTails=cTotal=cStreak=0;cLastResult=null;cHistory=[];
-  $('#c-heads,#c-tails,#c-total,#c-streak').text('0');$('#c-heads-pct,#c-tails-pct').text('— %');$('#c-streak-type').text('—');
-  $('#c-progress').css('width','50%');$('#c-h-lbl').text('H — 50%');$('#c-t-lbl').text('T — 50%');
-  $('#coin-result-val').removeClass('heads tails').addClass('idle').text('FLIP IT');$('#coin-streak').text('');
-  $('#coin-hist-feed').html('<div style="color:var(--muted);font-size:.62rem;text-align:center;padding:14px;">No flips yet…</div>');
-  $('#coin3d').removeClass('flipping show-tails').addClass('show-heads');showToast('Reset!');
+  $$('#c-heads,#c-tails,#c-total,#c-streak').forEach(x=>x.textContent='0');$$('#c-heads-pct,#c-tails-pct').forEach(x=>x.textContent='— %');$('#c-streak-type').textContent='—';
+  $('#c-progress').style.width='50%';$('#c-h-lbl').textContent='H — 50%';$('#c-t-lbl').textContent='T — 50%';
+  { const v=$('#coin-result-val'); v.classList.remove('heads','tails'); v.classList.add('idle'); v.textContent='FLIP IT'; }
+  $('#coin-streak').textContent='';
+  $('#coin-hist-feed').innerHTML='<div style="color:var(--muted);font-size:.62rem;text-align:center;padding:14px;">No flips yet…</div>';
+  { const c=$('#coin3d'); c.classList.remove('flipping','show-tails'); c.classList.add('show-heads'); } showToast('Reset!');
 });
 function coinParticles(result){
   const color=result==='heads'?'#F5C842':'#C0C7D4';
@@ -1538,24 +1543,27 @@ function pigColorName(hsl){const names=[[15,'Burnt Sienna'],[30,'Terracotta'],[4
 function pigApply(hex){
   pigCount++;const rgb=hexToRgb(hex);const hsl=rgbToHsl(rgb.r,rgb.g,rgb.b);const cmyk=rgbToCmyk(rgb.r,rgb.g,rgb.b);const name=pigColorName(hsl);
   pigCurrentVals={hex:hex.toUpperCase(),rgb:`${rgb.r}, ${rgb.g}, ${rgb.b}`,hsl:`${hsl.h}°  ${hsl.s}%  ${hsl.l}%`,cmyk:`${cmyk.c}  ${cmyk.m}  ${cmyk.y}  ${cmyk.k}`};
-  $('#pig-swatch').css('background',hex);$('#pig-name').text(name);$('#pig-counter').text(String(pigCount).padStart(3,'0'));
-  $('#pval-hex').text(pigCurrentVals.hex);$('#pval-rgb').text(pigCurrentVals.rgb);$('#pval-hsl').text(pigCurrentVals.hsl);$('#pval-cmyk').text(pigCurrentVals.cmyk);
-  $('#pig-shimmer').removeClass('flash');setTimeout(()=>$('#pig-shimmer').addClass('flash'),10);
+  $('#pig-swatch').style.background=hex;$('#pig-name').textContent=name;$('#pig-counter').textContent=String(pigCount).padStart(3,'0');
+  $('#pval-hex').textContent=pigCurrentVals.hex;$('#pval-rgb').textContent=pigCurrentVals.rgb;$('#pval-hsl').textContent=pigCurrentVals.hsl;$('#pval-cmyk').textContent=pigCurrentVals.cmyk;
+  $('#pig-shimmer').classList.remove('flash');setTimeout(()=>$('#pig-shimmer').classList.add('flash'),10);
   pigHistColors.unshift(hex);if(pigHistColors.length>10)pigHistColors.pop();
-  const $h=$('#pig-history').empty();
+  const h=$('#pig-history');h.innerHTML='';
   pigHistColors.forEach((c,i)=>{
-    const $d=$('<div>').addClass('phist-dot'+(i===0?' active':'')).css('background',c).on('click',()=>pigApply(c));
-    $h.append($d);
+    const d=document.createElement('div');
+    d.className='phist-dot'+(i===0?' active':'');
+    d.style.background=c;
+    d.addEventListener('click',()=>pigApply(c));
+    h.appendChild(d);
   });
 }
 function pigGenerate(){pigApply('#'+Math.floor(Math.random()*16777215).toString(16).padStart(6,'0'));}
-$('#pig-gen-btn').on('click',pigGenerate);
-$('.pval-row').on('click',function(){
-  const key=$(this).data('key');const val=pigCurrentVals[key];if(!val||val==='—')return;
+$('#pig-gen-btn').addEventListener('click',pigGenerate);
+$$('.pval-row').forEach(row=>row.addEventListener('click',function(){
+  const key=this.dataset.key;const val=pigCurrentVals[key];if(!val||val==='—')return;
   navigator.clipboard.writeText(val).catch(()=>{});
-  const $r=$(this);$r.addClass('copied');setTimeout(()=>$r.removeClass('copied'),900);
+  this.classList.add('copied');setTimeout(()=>this.classList.remove('copied'),900);
   showToast('Copied: '+val);
-});
+}));
 
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -1565,25 +1573,25 @@ let diceCount=1,diceRolling=false,diceHistLog=[];
 function makeDie(){
   let html='<div class="die" data-v="0" style="opacity:0;transition:opacity .2s;">';
   for(let i=1;i<=9;i++)html+=`<div class="dot" data-p="${i}"></div>`;
-  html+='</div>';return $(html);
+  html+='</div>';return elFrom(html);
 }
-function renderDice(){$('#dice-area').empty();for(let i=0;i<diceCount;i++){const $d=makeDie();$('#dice-area').append($d);setTimeout(()=>$d.css('opacity','1'),40*i);}$('#dice-result').hide();}
-$(document).on('click','.dsel-btn',function(){if(diceRolling)return;$('.dsel-btn').removeClass('active');$(this).addClass('active');diceCount=parseInt($(this).data('count'));renderDice();});
-$('#roll-btn').on('click',function(){
-  if(diceRolling)return;diceRolling=true;$(this).prop('disabled',true).text('⏳ Mengocok...');$('#dice-result').hide();
-  const $dice=$('#dice-area .die');
-  const sT=setInterval(()=>{$dice.each(function(){$(this).attr('data-v',Math.ceil(Math.random()*6));});},80);
-  $dice.addClass('rolling');
+function renderDice(){const area=$('#dice-area');area.innerHTML='';for(let i=0;i<diceCount;i++){const d=makeDie();area.appendChild(d);setTimeout(()=>d.style.opacity='1',40*i);}$('#dice-result').style.display='none';}
+document.addEventListener('click',function(e){const b=e.target.closest('.dsel-btn');if(!b)return;if(diceRolling)return;$$('.dsel-btn').forEach(x=>x.classList.remove('active'));b.classList.add('active');diceCount=parseInt(b.dataset.count);renderDice();});
+$('#roll-btn').addEventListener('click',function(){
+  if(diceRolling)return;diceRolling=true;this.disabled=true;this.textContent='⏳ Mengocok...';$('#dice-result').style.display='none';
+  const dice=$$('#dice-area .die');
+  const sT=setInterval(()=>{dice.forEach(d=>d.setAttribute('data-v',Math.ceil(Math.random()*6)));},80);
+  dice.forEach(d=>d.classList.add('rolling'));
   setTimeout(()=>{
     clearInterval(sT);const results=[];
-    $dice.each(function(){$(this).removeClass('rolling');const v=Math.ceil(Math.random()*6);results.push(v);$(this).attr('data-v',v);});
+    dice.forEach(d=>{d.classList.remove('rolling');const v=Math.ceil(Math.random()*6);results.push(v);d.setAttribute('data-v',v);});
     const total=results.reduce((a,b)=>a+b,0);
-    $('#dice-total').text(total);$('#dice-detail').text(results.length>1?results.join(' + ')+' = '+total:'');
-    $('#dice-result').show();
+    $('#dice-total').textContent=total;$('#dice-detail').textContent=results.length>1?results.join(' + ')+' = '+total:'';
+    $('#dice-result').style.display='block';
     diceHistLog.unshift({results,total});if(diceHistLog.length>8)diceHistLog.pop();
-    const $h=$('#dice-hist').empty();
-    diceHistLog.forEach(h=>{const det=h.results.length>1?h.results.join('+')+' = ':'';$h.append(`<div class="dhist-chip">${det}<span>${h.total}</span></div>`);});
-    diceRolling=false;$('#roll-btn').prop('disabled',false).text('🎲 Lempar Dadu');
+    const h=$('#dice-hist');h.innerHTML='';
+    diceHistLog.forEach(hh=>{const det=hh.results.length>1?hh.results.join('+')+' = ':'';h.insertAdjacentHTML('beforeend',`<div class="dhist-chip">${det}<span>${hh.total}</span></div>`);});
+    diceRolling=false;$('#roll-btn').disabled=false;$('#roll-btn').textContent='🎲 Lempar Dadu';
   },700);
 });
 renderDice();
@@ -1594,17 +1602,17 @@ renderDice();
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 let rngCurrent=0,rngHistory=[];
 function rngUpdate(animate=false){
-  const $el=$('#rng-number');$el.removeClass('rolling');
-  if(animate){void $el[0].offsetWidth;$el.addClass('rolling');}
-  $el.text(rngCurrent);
+  const el=$('#rng-number');el.classList.remove('rolling');
+  if(animate){void el.offsetWidth;el.classList.add('rolling');}
+  el.textContent=rngCurrent;
 }
-function rngAddHist(n){rngHistory.unshift(n);if(rngHistory.length>8)rngHistory.pop();const $h=$('#rng-hist').empty();rngHistory.forEach(v=>$h.append($('<span class="rng-pill">').text(v)));}
-$('#rng-main-btn').on('click',function(){
-  const max=parseInt($('#rng-max').val())||100;let ticks=0,total=10;
-  const iv=setInterval(()=>{ticks++;$('#rng-number').text(Math.floor(Math.random()*max));if(ticks>=total){clearInterval(iv);rngCurrent=Math.floor(Math.random()*max);rngUpdate(true);rngAddHist(rngCurrent);}},40);
+function rngAddHist(n){rngHistory.unshift(n);if(rngHistory.length>8)rngHistory.pop();const h=$('#rng-hist');h.innerHTML='';rngHistory.forEach(v=>{const sp=document.createElement('span');sp.className='rng-pill';sp.textContent=v;h.appendChild(sp);});}
+$('#rng-main-btn').addEventListener('click',function(){
+  const max=parseInt($('#rng-max').value)||100;let ticks=0,total=10;
+  const iv=setInterval(()=>{ticks++;$('#rng-number').textContent=Math.floor(Math.random()*max);if(ticks>=total){clearInterval(iv);rngCurrent=Math.floor(Math.random()*max);rngUpdate(true);rngAddHist(rngCurrent);}},40);
 });
-$('#rng-inc').on('click',()=>{rngCurrent++;rngUpdate(true);});
-$('#rng-dec').on('click',()=>{rngCurrent--;rngUpdate(true);});
+$('#rng-inc').addEventListener('click',()=>{rngCurrent++;rngUpdate(true);});
+$('#rng-dec').addEventListener('click',()=>{rngCurrent--;rngUpdate(true);});
 
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -1614,35 +1622,35 @@ const RPS_CHOICES={rock:{emoji:'🪨',label:'ROCK'},paper:{emoji:'📄',label:'P
 const RPS_BEATS={rock:'scissors',scissors:'paper',paper:'rock'};
 let rpsS={sp:0,sc:0,sd:0,round:1,streak:0,total:0,busy:false};
 function rpsResult(p,c){return p===c?'draw':RPS_BEATS[p]===c?'win':'lose';}
-function rpsUI(){$('#rps-sp').text(String(rpsS.sp).padStart(2,'0'));$('#rps-sc').text(String(rpsS.sc).padStart(2,'0'));$('#rps-sd').text(rpsS.sd);$('#rps-round').text(String(rpsS.round).padStart(2,'0'));$('#rps-total').text(rpsS.total);$('#rps-log-count').text(rpsS.total+' RECORDS');$('#rps-streak').text(rpsS.streak>0?'STREAK: '+rpsS.streak+'🔥':'STREAK: 0');}
+function rpsUI(){$('#rps-sp').textContent=String(rpsS.sp).padStart(2,'0');$('#rps-sc').textContent=String(rpsS.sc).padStart(2,'0');$('#rps-sd').textContent=rpsS.sd;$('#rps-round').textContent=String(rpsS.round).padStart(2,'0');$('#rps-total').textContent=rpsS.total;$('#rps-log-count').textContent=rpsS.total+' RECORDS';$('#rps-streak').textContent=rpsS.streak>0?'STREAK: '+rpsS.streak+'🔥':'STREAK: 0';}
 function rpsPlay(pk){
   if(rpsS.busy)return;rpsS.busy=true;
-  $('.rps-choice-btn').removeClass('active-pick');$(`.rps-choice-btn[data-choice="${pk}"]`).addClass('active-pick');
-  $('#rps-ep').text('⌛');$('#rps-ec').text('⌛');$('#rps-badge').removeClass('show win lose draw');$('#rps-cp,#rps-cc').removeClass('winner');
-  const spin=['🎲','⚡','💥','🎯'];let si=0;const iv=setInterval(()=>$('#rps-ec').text(spin[si++%spin.length]),140);
+  $$('.rps-choice-btn').forEach(x=>x.classList.remove('active-pick'));{ const el=$(`.rps-choice-btn[data-choice="${pk}"]`); if(el) el.classList.add('active-pick'); }
+  $('#rps-ep').textContent='⌛';$('#rps-ec').textContent='⌛';$('#rps-badge').classList.remove('show','win','lose','draw');$$('#rps-cp,#rps-cc').forEach(x=>x.classList.remove('winner'));
+  const spin=['🎲','⚡','💥','🎯'];let si=0;const iv=setInterval(()=>$('#rps-ec').textContent=spin[si++%spin.length],140);
   setTimeout(()=>{
     clearInterval(iv);const ck=Object.keys(RPS_CHOICES)[Math.floor(Math.random()*3)];const res=rpsResult(pk,ck);
-    $('#rps-ep').text(RPS_CHOICES[pk].emoji);$('#rps-ec').text(RPS_CHOICES[ck].emoji);
+    $('#rps-ep').textContent=RPS_CHOICES[pk].emoji;$('#rps-ec').textContent=RPS_CHOICES[ck].emoji;
     rpsS.total++;rpsS.round++;
-    if(res==='win'){rpsS.sp++;rpsS.streak++;$('#rps-cp').addClass('winner');}
-    else if(res==='lose'){rpsS.sc++;rpsS.streak=0;$('#rps-cc').addClass('winner');$('#rps-cp').addClass('rps-shake');setTimeout(()=>$('#rps-cp').removeClass('rps-shake'),450);}
+    if(res==='win'){rpsS.sp++;rpsS.streak++;$('#rps-cp').classList.add('winner');}
+    else if(res==='lose'){rpsS.sc++;rpsS.streak=0;$('#rps-cc').classList.add('winner');$('#rps-cp').classList.add('rps-shake');setTimeout(()=>$('#rps-cp').classList.remove('rps-shake'),450);}
     else{rpsS.sd++;rpsS.streak=0;}
     const M={win:{t:'⚡ YOU WIN! ⚡',c:'win'},lose:{t:'💀 YOU LOSE',c:'lose'},draw:{t:'🤝 DRAW',c:'draw'}};
-    const {t,c}=M[res];$('#rps-badge').removeClass('show win lose draw').text(t).addClass(c);setTimeout(()=>$('#rps-badge').addClass('show'),10);
+    const {t,c}=M[res];{ const b=$('#rps-badge'); b.classList.remove('show','win','lose','draw'); b.textContent=t; b.classList.add(c); }setTimeout(()=>$('#rps-badge').classList.add('show'),10);
     const cls={win:'win-r',lose:'lose-r',draw:'draw-r'}[res];const lbl={win:'✅ WIN',lose:'❌ LOSE',draw:'🤝 DRAW'}[res];
-    if(rpsS.total===1)$('#rps-hist-log').empty();
+    if(rpsS.total===1)$('#rps-hist-log').innerHTML='';
     const p=RPS_CHOICES[pk],cv=RPS_CHOICES[ck];
-    $('#rps-hist-log').prepend(`<div class="rps-h-item ${cls}"><span class="rps-h-rn">R${String(rpsS.round-1).padStart(2,'0')}</span><span class="rps-h-moves">${p.emoji} ${p.label} vs ${cv.emoji} ${cv.label}</span><span class="rps-h-res ${cls}">${lbl}</span></div>`);
-    $('#rps-hist-log .rps-h-item:gt(19)').remove();
+    $('#rps-hist-log').insertAdjacentHTML('afterbegin',`<div class="rps-h-item ${cls}"><span class="rps-h-rn">R${String(rpsS.round-1).padStart(2,'0')}</span><span class="rps-h-moves">${p.emoji} ${p.label} vs ${cv.emoji} ${cv.label}</span><span class="rps-h-res ${cls}">${lbl}</span></div>`);
+    $$('#rps-hist-log .rps-h-item').forEach((it,i)=>{ if(i>19) it.remove(); });
     rpsUI();rpsS.busy=false;
   },680);
 }
-$('.rps-choice-btn').on('click',function(){rpsPlay($(this).data('choice'));});
-$('#rps-reset').on('click',function(){
+$$('.rps-choice-btn').forEach(b=>b.addEventListener('click',function(){rpsPlay(this.dataset.choice);}));
+$('#rps-reset').addEventListener('click',function(){
   Object.assign(rpsS,{sp:0,sc:0,sd:0,round:1,streak:0,total:0,busy:false});
-  $('#rps-ep').text('❓');$('#rps-ec').text('🤖');$('#rps-badge').removeClass('show win lose draw').text('—');
-  $('#rps-cp,#rps-cc').removeClass('winner');$('.rps-choice-btn').removeClass('active-pick');
-  $('#rps-hist-log').html('<div class="rps-no-data">NO BATTLES YET — MAKE YOUR MOVE</div>');rpsUI();
+  $('#rps-ep').textContent='❓';$('#rps-ec').textContent='🤖';{ const b=$('#rps-badge'); b.classList.remove('show','win','lose','draw'); b.textContent='—'; }
+  $$('#rps-cp,#rps-cc').forEach(x=>x.classList.remove('winner'));$$('.rps-choice-btn').forEach(x=>x.classList.remove('active-pick'));
+  $('#rps-hist-log').innerHTML='<div class="rps-no-data">NO BATTLES YET — MAKE YOUR MOVE</div>';rpsUI();
 });
 rpsUI();
 
@@ -1655,36 +1663,36 @@ function seatRowLabel(i){if(i<=26)return String.fromCharCode(64+i);return String
 const syncSeat=(numId,rangeId)=>{const n=document.getElementById(numId),r=document.getElementById(rangeId);if(n&&r){n.addEventListener('input',()=>{r.value=n.value;});r.addEventListener('input',()=>{n.value=r.value;});}};
 syncSeat('seat-rows','seat-rows-range');syncSeat('seat-cols','seat-cols-range');
 function seatBuildGrid(){
-  seatRows=Math.max(1,Math.min(26,parseInt($('#seat-rows').val())||6));seatCols=Math.max(1,Math.min(50,parseInt($('#seat-cols').val())||10));
-  const table=$('#seat-table');table.empty();
-  const thead=$('<thead>');let hRow='<tr><th></th>';for(let c=1;c<=seatCols;c++)hRow+=`<th>${c}</th>`;hRow+='</tr>';thead.html(hRow);table.append(thead);
-  const tbody=$('<tbody>');
-  for(let r=1;r<=seatRows;r++){const tr=$('<tr>');const rl=seatRowLabel(r);tr.append(`<td class="seat-row-hdr">${rl}</td>`);
-    for(let c=1;c<=seatCols;c++){const sid=`${rl}${c}`;const td=$('<td>').addClass('seat-cell').attr({'data-seat':sid,'data-row':r,'data-col':c});td.html(`<div class="seat-cell-inner"><span class="seat-cell-id">${sid}</span></div>`);td.on('click',function(){seatToggleCell(this);});tr.append(td);}
-    tbody.append(tr);}
-  table.append(tbody);$('#seat-empty').hide();table.show();$('#seat-pick-btn').prop('disabled',false);seatUpdateStats();seatBuilt=true;
+  seatRows=Math.max(1,Math.min(26,parseInt($('#seat-rows').value)||6));seatCols=Math.max(1,Math.min(50,parseInt($('#seat-cols').value)||10));
+  const table=$('#seat-table');table.innerHTML='';
+  const thead=document.createElement('thead');let hRow='<tr><th></th>';for(let c=1;c<=seatCols;c++)hRow+=`<th>${c}</th>`;hRow+='</tr>';thead.innerHTML=hRow;table.appendChild(thead);
+  const tbody=document.createElement('tbody');
+  for(let r=1;r<=seatRows;r++){const tr=document.createElement('tr');const rl=seatRowLabel(r);tr.insertAdjacentHTML('beforeend',`<td class="seat-row-hdr">${rl}</td>`);
+    for(let c=1;c<=seatCols;c++){const sid=`${rl}${c}`;const td=document.createElement('td');td.className='seat-cell';td.setAttribute('data-seat',sid);td.setAttribute('data-row',r);td.setAttribute('data-col',c);td.innerHTML=`<div class="seat-cell-inner"><span class="seat-cell-id">${sid}</span></div>`;td.addEventListener('click',function(){seatToggleCell(this);});tr.appendChild(td);}
+    tbody.appendChild(tr);}
+  table.appendChild(tbody);$('#seat-empty').style.display='none';table.style.display='';$('#seat-pick-btn').disabled=false;seatUpdateStats();seatBuilt=true;
 }
-function seatToggleCell(td){const isS=$(td).hasClass('selected');$(td).toggleClass('selected');const sid=$(td).attr('data-seat');const t=new Date().toTimeString().slice(0,8);if(!isS)seatAddHist(sid,'MANUAL',t);seatUpdateStats();}
-$('#seat-build-btn').on('click',seatBuildGrid);
-$('#seat-pick-btn').on('click',function(){
-  const all=$('.seat-cell:not(.selected)');if(!all.length){$('#seat-pick-result').html('<div class="seat-pick-empty">Semua kursi dipilih!</div>');return;}
-  const picked=all[Math.floor(Math.random()*all.length)];$(picked).addClass('selected just-picked');setTimeout(()=>$(picked).removeClass('just-picked'),700);
+function seatToggleCell(td){const isS=td.classList.contains('selected');td.classList.toggle('selected');const sid=td.getAttribute('data-seat');const t=new Date().toTimeString().slice(0,8);if(!isS)seatAddHist(sid,'MANUAL',t);seatUpdateStats();}
+$('#seat-build-btn').addEventListener('click',seatBuildGrid);
+$('#seat-pick-btn').addEventListener('click',function(){
+  const all=$$('.seat-cell:not(.selected)');if(!all.length){$('#seat-pick-result').innerHTML='<div class="seat-pick-empty">Semua kursi dipilih!</div>';return;}
+  const picked=all[Math.floor(Math.random()*all.length)];picked.classList.add('selected','just-picked');setTimeout(()=>picked.classList.remove('just-picked'),700);
   picked.scrollIntoView({behavior:'smooth',block:'center'});
-  const sid=$(picked).attr('data-seat'),rn=$(picked).attr('data-row'),cn=$(picked).attr('data-col');
-  $('#seat-pick-result').html(`<div class="seat-pick-id flash">${sid}</div><div class="seat-pick-sub">Baris ${seatRowLabel(parseInt(rn))} · Kolom ${cn}</div>`);
+  const sid=picked.getAttribute('data-seat'),rn=picked.getAttribute('data-row'),cn=picked.getAttribute('data-col');
+  $('#seat-pick-result').innerHTML=`<div class="seat-pick-id flash">${sid}</div><div class="seat-pick-sub">Baris ${seatRowLabel(parseInt(rn))} · Kolom ${cn}</div>`;
   const t=new Date().toTimeString().slice(0,8);seatAddHist(sid,'RANDOM',t);seatUpdateStats();
 });
 function seatAddHist(sid,mode,time){
   seatPickCount++;const list=$('#seat-hist-list');
-  if(list.find('.seat-hist-empty').length)list.empty();
+  if(list.querySelector('.seat-hist-empty'))list.innerHTML='';
   const mCls=mode==='RANDOM'?'random':'manual';
-  const item=$('<div>').addClass('seat-h-item').html(`<span class="seat-h-num">#${seatPickCount}</span><span class="seat-h-seat">${sid}</span><span class="seat-h-mode ${mCls}">${mode}</span><span class="seat-h-time">${time}</span>`);
-  list.prepend(item);$('#seat-hist-count').text(seatPickCount);$('#seat-stat-picked').text(seatPickCount);
+  const item=document.createElement('div');item.className='seat-h-item';item.innerHTML=`<span class="seat-h-num">#${seatPickCount}</span><span class="seat-h-seat">${sid}</span><span class="seat-h-mode ${mCls}">${mode}</span><span class="seat-h-time">${time}</span>`;
+  list.prepend(item);$('#seat-hist-count').textContent=seatPickCount;$('#seat-stat-picked').textContent=seatPickCount;
 }
-$('#seat-clear-sel').on('click',function(){$('.seat-cell.selected').removeClass('selected');$('#seat-pick-result').html('<div class="seat-pick-empty">Seleksi dihapus</div>');seatUpdateStats();});
-$('#seat-reset-all').on('click',function(){$('.seat-cell.selected').removeClass('selected');$('#seat-pick-result').html('<div class="seat-pick-empty">Belum ada kursi dipilih</div>');seatUpdateStats();});
-$('#seat-clear-hist').on('click',function(){seatHistLog=[];seatPickCount=0;$('#seat-hist-list').html('<div class="seat-hist-empty">Belum ada pilihan</div>');$('#seat-hist-count').text('0');$('#seat-stat-picked').text('0');});
-function seatUpdateStats(){const total=$('.seat-cell').length;const sel=$('.seat-cell.selected').length;const avail=total-sel;$('#seat-stat-total').text(total||'—');$('#seat-stat-avail').text(total?avail:'—');}
+$('#seat-clear-sel').addEventListener('click',function(){$$('.seat-cell.selected').forEach(x=>x.classList.remove('selected'));$('#seat-pick-result').innerHTML='<div class="seat-pick-empty">Seleksi dihapus</div>';seatUpdateStats();});
+$('#seat-reset-all').addEventListener('click',function(){$$('.seat-cell.selected').forEach(x=>x.classList.remove('selected'));$('#seat-pick-result').innerHTML='<div class="seat-pick-empty">Belum ada kursi dipilih</div>';seatUpdateStats();});
+$('#seat-clear-hist').addEventListener('click',function(){seatHistLog=[];seatPickCount=0;$('#seat-hist-list').innerHTML='<div class="seat-hist-empty">Belum ada pilihan</div>';$('#seat-hist-count').textContent='0';$('#seat-stat-picked').textContent='0';});
+function seatUpdateStats(){const total=$$('.seat-cell').length;const sel=$$('.seat-cell.selected').length;const avail=total-sel;$('#seat-stat-total').textContent=total||'—';$('#seat-stat-avail').textContent=total?avail:'—';}
 
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -1700,8 +1708,8 @@ let pwdState = { numbers: true, lower: true, upper: true, special: true };
 let pwdCurrent = '';
 let pwdHistory = [];
 
-$('#pwd-len-slider').on('input', function() {
-  $('#pwd-len-display').text($(this).val());
+$('#pwd-len-slider').addEventListener('input', function() {
+  $('#pwd-len-display').textContent = this.value;
   updateSliderBg();
 });
 
@@ -1712,19 +1720,21 @@ function updateSliderBg() {
 }
 updateSliderBg();
 
-$(document).on('click', '.pwd-option-row', function() {
-  const key = $(this).data('key');
+document.addEventListener('click', function(e) {
+  const row = e.target.closest('.pwd-option-row');
+  if (!row) return;
+  const key = row.dataset.key;
   const checked = Object.values(pwdState).filter(Boolean).length;
   if (pwdState[key] && checked <= 1) {
     showToast('Minimal 1 tipe karakter harus dipilih!');
-    $(this).addClass('disabled-row');
-    setTimeout(() => $(this).removeClass('disabled-row'), 600);
+    row.classList.add('disabled-row');
+    setTimeout(() => row.classList.remove('disabled-row'), 600);
     return;
   }
   pwdState[key] = !pwdState[key];
-  const $cb = $('#cb-' + key);
-  if (pwdState[key]) $cb.addClass('checked');
-  else $cb.removeClass('checked');
+  const cb = $('#cb-' + key);
+  if (pwdState[key]) cb.classList.add('checked');
+  else cb.classList.remove('checked');
 });
 
 function pwdGetCharset() {
@@ -1737,7 +1747,7 @@ function pwdGetCharset() {
 }
 
 function pwdGenerate() {
-  const len = parseInt($('#pwd-len-slider').val()) || 16;
+  const len = parseInt($('#pwd-len-slider').value) || 16;
   const charset = pwdGetCharset();
   if (!charset) { showToast('Pilih minimal 1 tipe karakter!'); return; }
   let pwd = '';
@@ -1750,11 +1760,11 @@ function pwdGenerate() {
   for (let i = pwd.length; i < len; i++) { pwd += charset[Math.floor(Math.random() * charset.length)]; }
   pwd = pwd.split('').sort(() => Math.random() - 0.5).join('');
   pwdCurrent = pwd;
-  const $out = $('#pwd-output');
-  $out.removeClass('empty').text('');
+  const out = $('#pwd-output');
+  out.classList.remove('empty'); out.textContent = '';
   const delay = Math.min(18, Math.floor(280 / len));
   let i = 0;
-  const iv = setInterval(() => { $out.text(pwd.slice(0, i + 1)); i++; if (i >= pwd.length) clearInterval(iv); }, delay);
+  const iv = setInterval(() => { out.textContent = pwd.slice(0, i + 1); i++; if (i >= pwd.length) clearInterval(iv); }, delay);
   pwdUpdateStrength(pwd);
   pwdAddHistory(pwd, len);
 }
@@ -1773,22 +1783,24 @@ function pwdUpdateStrength(pwd) {
   else if (score < 65) { label = 'FAIR'; color = '#ffbe0b'; }
   else if (score < 80) { label = 'STRONG'; color = '#06d6a0'; }
   else { label = 'VERY STRONG'; color = '#a3e635'; }
-  $('#pwd-strength-tag').text(label).css('color', color);
-  $('#pwd-strength-bar').css({ width: score + '%', background: color });
+  { const tag=$('#pwd-strength-tag'); tag.textContent=label; tag.style.color=color; }
+  { const bar=$('#pwd-strength-bar'); bar.style.width=score+'%'; bar.style.background=color; }
 }
 
 function pwdAddHistory(pwd, len) {
   pwdHistory.unshift({ pwd, len });
   if (pwdHistory.length > 6) pwdHistory.pop();
-  const $list = $('#pwd-hist-list');
-  $list.empty();
+  const list = $('#pwd-hist-list');
+  list.innerHTML = '';
   pwdHistory.forEach(item => {
-    const $item = $('<div class="pwd-hist-item">').on('click', function() {
+    const itemEl = document.createElement('div');
+    itemEl.className = 'pwd-hist-item';
+    itemEl.addEventListener('click', function() {
       navigator.clipboard.writeText(item.pwd).catch(() => {});
       showToast('✓ Copied from history!');
     });
-    $item.html(`<span class="pwd-hist-pw">${item.pwd}</span><span class="pwd-hist-len">${item.len}c</span>`);
-    $list.append($item);
+    itemEl.innerHTML = `<span class="pwd-hist-pw">${item.pwd}</span><span class="pwd-hist-len">${item.len}c</span>`;
+    list.appendChild(itemEl);
   });
 }
 
@@ -1796,18 +1808,18 @@ function pwdCopyToClipboard() {
   if (!pwdCurrent) { showToast('Generate password dulu!'); return; }
   navigator.clipboard.writeText(pwdCurrent).then(() => {
     showToast('✓ Password copied!');
-    $('#pwd-copy-btn').addClass('copied-btn').text('✓ Copied!');
-    $('#pwd-copy-icon').addClass('copied');
-    setTimeout(() => { $('#pwd-copy-btn').removeClass('copied-btn').text('📋 Copy'); $('#pwd-copy-icon').removeClass('copied'); }, 1800);
+    { const b=$('#pwd-copy-btn'); b.classList.add('copied-btn'); b.textContent='✓ Copied!'; }
+    $('#pwd-copy-icon').classList.add('copied');
+    setTimeout(() => { const b=$('#pwd-copy-btn'); b.classList.remove('copied-btn'); b.textContent='📋 Copy'; $('#pwd-copy-icon').classList.remove('copied'); }, 1800);
   }).catch(() => {
     const ta = document.createElement('textarea'); ta.value = pwdCurrent; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
     showToast('✓ Password copied!');
   });
 }
 
-$('#pwd-gen-btn').on('click', pwdGenerate);
-$('#pwd-copy-btn').on('click', pwdCopyToClipboard);
-$('#pwd-copy-icon').on('click', pwdCopyToClipboard);
+$('#pwd-gen-btn').addEventListener('click', pwdGenerate);
+$('#pwd-copy-btn').addEventListener('click', pwdCopyToClipboard);
+$('#pwd-copy-icon').addEventListener('click', pwdCopyToClipboard);
 
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -1825,25 +1837,25 @@ function qrInit() {
 }
 
 // Live char count
-$('#qr-input').on('input', function() {
-  const len = $(this).val().length;
-  const $c = $('#qr-char-count');
-  $c.text(len + ' / 2000 karakter');
-  $c.removeClass('warn over');
-  if (len > 1500) $c.addClass('warn');
-  if (len > 1900) $c.addClass('over');
+$('#qr-input').addEventListener('input', function() {
+  const len = this.value.length;
+  const c = $('#qr-char-count');
+  c.textContent = len + ' / 2000 karakter';
+  c.classList.remove('warn','over');
+  if (len > 1500) c.classList.add('warn');
+  if (len > 1900) c.classList.add('over');
 });
 
 // Color picker sync
-$('#qr-fg-color').on('input', function() {
-  $('#qr-fg-hex').text($(this).val().toUpperCase());
+$('#qr-fg-color').addEventListener('input', function() {
+  $('#qr-fg-hex').textContent = this.value.toUpperCase();
 });
-$('#qr-bg-color').on('input', function() {
-  const val = $(this).val().toUpperCase();
-  $('#qr-bg-hex').text(val);
+$('#qr-bg-color').addEventListener('input', function() {
+  const val = this.value.toUpperCase();
+  $('#qr-bg-hex').textContent = val;
   // Dark bg frame
-  const isDark = qrColorIsDark($(this).val());
-  $('#qr-frame').toggleClass('dark-bg', isDark);
+  const isDark = qrColorIsDark(this.value);
+  $('#qr-frame').classList.toggle('dark-bg', isDark);
 });
 
 function qrColorIsDark(hex) {
@@ -1854,30 +1866,31 @@ function qrColorIsDark(hex) {
 }
 
 function qrGenerate() {
-  const text = $('#qr-input').val().trim();
+  const text = $('#qr-input').value.trim();
   if (!text) {
     showToast('Masukkan teks atau URL terlebih dahulu!');
     $('#qr-input').focus();
     return;
   }
 
-  const size    = parseInt($('#qr-size').val()) || 200;
-  const ecl     = $('#qr-ecl').val();
-  const type    = $('#qr-type').val();
-  const fgColor = $('#qr-fg-color').val();
-  const bgColor = $('#qr-bg-color').val();
+  const size    = parseInt($('#qr-size').value) || 200;
+  const ecl     = $('#qr-ecl').value;
+  const type    = $('#qr-type').value;
+  const fgColor = $('#qr-fg-color').value;
+  const bgColor = $('#qr-bg-color').value;
 
   // Clear container
-  const $container = $('#qr-canvas-container');
-  $container.empty();
-  $('#qr-placeholder').hide();
+  const container = $('#qr-canvas-container');
+  container.innerHTML = '';
+  { const ph = $('#qr-placeholder'); if (ph) ph.style.display = 'none'; }
 
   // Create fresh div for QRCode
-  const $qrDiv = $('<div>').attr('id', 'qr-inner-div');
-  $container.append($qrDiv);
+  const qrDiv = document.createElement('div');
+  qrDiv.id = 'qr-inner-div';
+  container.appendChild(qrDiv);
 
   try {
-    qrInstance = new QRCode($qrDiv[0], {
+    qrInstance = new QRCode(qrDiv, {
       text: text,
       width: size,
       height: size,
@@ -1890,17 +1903,17 @@ function qrGenerate() {
     // Stats
     qrCurrentInput = text;
     qrStatGen++;
-    $('#qr-stat-gen').text(qrStatGen);
-    $('#qr-stat-size').text(size);
+    $('#qr-stat-gen').textContent = qrStatGen;
+    $('#qr-stat-size').textContent = size;
     const preview = text.length > 40 ? text.slice(0,40) + '…' : text;
-    $('#qr-stat-preview').text(preview);
+    $('#qr-stat-preview').textContent = preview;
 
     // Enable buttons
-    $('#qr-dl-btn, #qr-copy-img-btn').prop('disabled', false);
+    $$('#qr-dl-btn, #qr-copy-img-btn').forEach(b => b.disabled = false);
 
     // Frame bg
     const isDark = qrColorIsDark(bgColor);
-    $('#qr-frame').toggleClass('dark-bg', isDark);
+    $('#qr-frame').classList.toggle('dark-bg', isDark);
 
     // Save to history (after slight delay so canvas is drawn)
     setTimeout(() => {
@@ -1908,7 +1921,7 @@ function qrGenerate() {
     }, 150);
 
   } catch(e) {
-    $container.html('<div style="font-family:\'DM Mono\',monospace;font-size:.65rem;color:#ff2d78;text-align:center;padding:20px;">Error: Teks terlalu panjang atau karakter tidak valid.</div>');
+    container.innerHTML = '<div style="font-family:\'DM Mono\',monospace;font-size:.65rem;color:#ff2d78;text-align:center;padding:20px;">Error: Teks terlalu panjang atau karakter tidak valid.</div>';
     showToast('Gagal generate QR: ' + (e.message || 'unknown error'));
   }
 }
@@ -1933,7 +1946,7 @@ function qrDownload() {
   const canvas = qrGetCanvas();
   if (!canvas) { showToast('Generate QR dulu!'); return; }
 
-  const fmt = $('#qr-dl-fmt').val();
+  const fmt = $('#qr-dl-fmt').value;
   const mimeType = fmt === 'jpg' ? 'image/jpeg' : 'image/png';
   const ext = fmt;
 
@@ -1956,7 +1969,7 @@ function qrDownload() {
   link.click();
 
   qrStatDl++;
-  $('#qr-stat-dl').text(qrStatDl);
+  $('#qr-stat-dl').textContent = qrStatDl;
   showToast('✓ QR Code berhasil diunduh!');
 
   // Update history dl count
@@ -1975,8 +1988,8 @@ function qrCopyImage() {
     try {
       navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]).then(() => {
         showToast('✓ Gambar QR disalin ke clipboard!');
-        $('#qr-copy-img-btn').text('✓ Tersalin!');
-        setTimeout(() => $('#qr-copy-img-btn').text('📋 Salin Gambar'), 1800);
+        $('#qr-copy-img-btn').textContent = '✓ Tersalin!';
+        setTimeout(() => $('#qr-copy-img-btn').textContent = '📋 Salin Gambar', 1800);
       }).catch(() => {
         showToast('Browser tidak mendukung copy gambar. Gunakan Download.');
       });
@@ -1999,30 +2012,32 @@ function qrSaveHistory(text, size, ecl, fg, bg) {
 }
 
 function renderQrHistory() {
-  const $list = $('#qr-hist-list');
+  const list = $('#qr-hist-list');
   if (!qrHistory.length) {
-    $list.html('<div style="font-family:\'DM Mono\',monospace;font-size:.65rem;color:var(--muted);text-align:center;padding:16px 0;letter-spacing:.15em;">Belum ada QR yang digenerate…</div>');
+    list.innerHTML = '<div style="font-family:\'DM Mono\',monospace;font-size:.65rem;color:var(--muted);text-align:center;padding:16px 0;letter-spacing:.15em;">Belum ada QR yang digenerate…</div>';
     return;
   }
-  $list.empty();
+  list.innerHTML = '';
   qrHistory.forEach((item, idx) => {
     const shortText = item.text.length > 48 ? item.text.slice(0, 48) + '…' : item.text;
-    const $item = $('<div>').addClass('qr-hist-item').on('click', function() {
+    const itemEl = document.createElement('div');
+    itemEl.className = 'qr-hist-item';
+    itemEl.addEventListener('click', function() {
       // Reload settings and regenerate
-      $('#qr-input').val(item.text);
-      $('#qr-size').val(item.size);
-      $('#qr-ecl').val(item.ecl);
-      $('#qr-fg-color').val(item.fg);
-      $('#qr-bg-color').val(item.bg);
-      $('#qr-fg-hex').text(item.fg.toUpperCase());
-      $('#qr-bg-hex').text(item.bg.toUpperCase());
-      $('#qr-char-count').text(item.text.length + ' / 2000 karakter');
+      $('#qr-input').value = item.text;
+      $('#qr-size').value = item.size;
+      $('#qr-ecl').value = item.ecl;
+      $('#qr-fg-color').value = item.fg;
+      $('#qr-bg-color').value = item.bg;
+      $('#qr-fg-hex').textContent = item.fg.toUpperCase();
+      $('#qr-bg-hex').textContent = item.bg.toUpperCase();
+      $('#qr-char-count').textContent = item.text.length + ' / 2000 karakter';
       qrGenerate();
     });
     const thumbHtml = item.thumb
       ? `<img src="${item.thumb}" alt="qr thumbnail">`
       : '<div style="width:44px;height:44px;background:#1a1a2e;border-radius:4px;"></div>';
-    $item.html(`
+    itemEl.innerHTML = `
       <div class="qr-hist-thumb">${thumbHtml}</div>
       <div class="qr-hist-info">
         <div class="qr-hist-text">${shortText}</div>
@@ -2032,17 +2047,17 @@ function renderQrHistory() {
           <span>${item.ts}</span>
         </div>
       </div>
-      <div class="qr-hist-dl">↺ Load</div>`);
-    $list.append($item);
+      <div class="qr-hist-dl">↺ Load</div>`;
+    list.appendChild(itemEl);
   });
 }
 
-$('#qr-gen-btn').on('click', qrGenerate);
-$('#qr-dl-btn').on('click', qrDownload);
-$('#qr-copy-img-btn').on('click', qrCopyImage);
+$('#qr-gen-btn').addEventListener('click', qrGenerate);
+$('#qr-dl-btn').addEventListener('click', qrDownload);
+$('#qr-copy-img-btn').addEventListener('click', qrCopyImage);
 
 // Enter key in textarea generates QR (Shift+Enter = new line)
-$('#qr-input').on('keydown', function(e) {
+$('#qr-input').addEventListener('keydown', function(e) {
   if (e.key === 'Enter' && !e.shiftKey) {
     e.preventDefault();
     qrGenerate();
@@ -2053,8 +2068,9 @@ $('#qr-input').on('keydown', function(e) {
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 // GLOBAL KEYBOARD
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-$(document).on('keydown',function(e){
-  const activePage=$('.page.active').attr('id');
+document.addEventListener('keydown',function(e){
+  const activeEl=$('.page.active');
+  const activePage=activeEl?activeEl.id:null;
   if(e.code==='Space'){
     if(activePage==='page-coin'){e.preventDefault();doFlip();}
     else if(activePage==='page-pigment'){e.preventDefault();pigGenerate();}
