@@ -1418,7 +1418,7 @@ $('#panel-programmer').on('click', '.btn', function(){
     if (prog === 'not') { setProgVal(~a); return; }
     if (prog === 'mod') { progFirst = a; progOp = 'mod'; progWaiting = true; return; }
   }
-  if (!action) return;
+  if (action === undefined || action === null || action === '') return;
   const cur = $('#prog-display').text();
   if (action === 'ac') { $('#prog-display').text('0'); progFirst = null; progOp = null; progWaiting = false; updateProgBases(0); updateBitDisplay(0); return; }
   if (action === 'del') {
