@@ -1,7 +1,7 @@
 /* ============================================
    rebornian48 — shared design tokens
    Font: Plus Jakarta Sans + JetBrains Mono
-   Accent: pink-red #ff3b6b
+   Accent: pink-red #c2185b (light; WCAG AA dengan teks putih & di atas putih)
    Modes: light (default) + dark ([data-theme="dark"])
    ============================================ */
 
@@ -15,7 +15,7 @@
   --text: #14213d;
   --text-soft: #3b4a6b;
   --muted: #6b6a5e;
-  --accent: #ff3b6b;
+  --accent: #c2185b;
   --accent-ink: #ffffff;
   --accent-soft: #ffe1e9;
   --highlight: #ffe66b;

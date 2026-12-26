@@ -26,7 +26,7 @@
   width: 26px; height: 26px;
   display: grid; place-items: center;
   border-radius: 8px;
-  background: linear-gradient(135deg, #a77bff, #ff3b6b);
+  background: linear-gradient(135deg, #a77bff, #c2185b);
   color: #fff; flex-shrink: 0;
 }
 .r48-bar .r48-logo svg { width: 14px; height: 14px; }
