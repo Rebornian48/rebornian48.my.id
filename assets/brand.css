@@ -148,3 +148,22 @@ button, [role="button"], .r48-bar .r48-toggle button {
 /* white ring on the pink chip (the brand-pink ring would be too low-contrast) */
 .r48-skip:focus-visible { outline: 2px solid #fff !important; outline-offset: 2px !important; }
 @media (prefers-reduced-motion: reduce) { .r48-skip { transition: none; } }
+
+/* ============================================================
+   Reduced-motion baseline — WCAG 2.3.3 (loaded on every page via brand.css)
+   Users who ask their OS for less motion get non-essential animation and
+   transition cut to near-zero (they still resolve to their end state, just
+   without the movement), looping animations stopped after one cycle, and
+   smooth-scroll turned off. Scoped entirely to the media query, so nothing
+   changes for anyone who has not opted in. brand.js already guards the theme
+   view-transition the same way. An app can re-enable a specific essential
+   motion by overriding these on its own selector inside the same query.
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
