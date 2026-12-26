@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
   <title>Waktu Shalat & Progres Tahun</title>
   <meta name="description" content="Jadwal waktu shalat untuk 500+ kota di seluruh dunia, lengkap dengan progres tahun Hijriah dan hitung mundur waktu shalat berikutnya.">
   <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">

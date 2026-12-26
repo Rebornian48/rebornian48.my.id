@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
   <title>Jadwal Imsakiyah Digital</title>
   <meta name="description" content="Jadwal imsakiyah dan buka puasa Ramadan digital dengan berbagai metode perhitungan serta arah kiblat untuk kotamu.">
   <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">

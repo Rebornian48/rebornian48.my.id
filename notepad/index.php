@@ -3,6 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://code.jquery.com" crossorigin>
 <title>NOTEPAD — Local Storage Edition</title>
 <meta name="description" content="Notepad berbasis LocalStorage — tulis catatan cepat yang otomatis tersimpan di browser, tanpa login dan tanpa server.">
 <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">

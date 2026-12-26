@@ -266,7 +266,7 @@ body {
   <header class="flex flex-col items-center gap-6 reveal text-center">
     <div class="avatar-outer">
       <div class="avatar-inner">
-        <img src="https://lh3.googleusercontent.com/a/ACg8ocJ5TNeTPpZcrM3b_pmwBWSGQQYzjOaofWzEa1Or4s1ZDoH2g0s8=s360-c-no"
+        <img src="https://lh3.googleusercontent.com/a/ACg8ocJ5TNeTPpZcrM3b_pmwBWSGQQYzjOaofWzEa1Or4s1ZDoH2g0s8=s360-c-no" loading="lazy" decoding="async"
              alt="Rebornian48"
              onerror="this.style.display='none';this.nextElementSibling.style.display='grid';" />
         <div style="display:none;width:100%;height:100%;place-items:center;background:var(--surface-2);">
@@ -308,7 +308,7 @@ body {
 
     <a href="https://saweria.co/Rebornian48" target="_blank" rel="noopener noreferrer" class="support-link reveal" data-delay="0">
       <div class="icon-wrap">
-        <img src="https://saweria.co/assets/img/saweria-icon.png" alt="Saweria"
+        <img src="https://saweria.co/assets/img/saweria-icon.png" loading="lazy" decoding="async" alt="Saweria"
              onerror="this.onerror=null;this.src='https://saweria.co/favicon.ico';" />
       </div>
       <div class="flex-1 min-w-0">
@@ -320,7 +320,7 @@ body {
 
     <a href="https://www.nihbuatjajan.com/rebornian48" target="_blank" rel="noopener noreferrer" class="support-link reveal" data-delay="50">
       <div class="icon-wrap">
-        <img src="https://d4xyvrfd64gfm.cloudfront.net/buttons/default-cta.png" alt="Nih Buat Jajan" style="border-radius:6px;width:34px;height:auto;"
+        <img src="https://d4xyvrfd64gfm.cloudfront.net/buttons/default-cta.png" loading="lazy" decoding="async" alt="Nih Buat Jajan" style="border-radius:6px;width:34px;height:auto;"
              onerror="this.onerror=null;this.parentElement.innerHTML='<svg width=&quot;26&quot; height=&quot;26&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;%23ff3b6b&quot; stroke-width=&quot;1.8&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot;><path d=&quot;M17 8h1a4 4 0 110 8h-1&quot;/><path d=&quot;M3 8h14v9a4 4 0 01-4 4H7a4 4 0 01-4-4V8z&quot;/><line x1=&quot;6&quot; y1=&quot;2&quot; x2=&quot;6&quot; y2=&quot;4&quot;/><line x1=&quot;10&quot; y1=&quot;2&quot; x2=&quot;10&quot; y2=&quot;4&quot;/><line x1=&quot;14&quot; y1=&quot;2&quot; x2=&quot;14&quot; y2=&quot;4&quot;/></svg>';" />
       </div>
       <div class="flex-1 min-w-0">
@@ -332,7 +332,7 @@ body {
 
     <a href="https://karyakarsa.com/rebornian48/" target="_blank" rel="noopener noreferrer" class="support-link reveal" data-delay="100">
       <div class="icon-wrap">
-        <img src="https://karyakarsa.com/assets/karyakarsa/img/logo/logo-icon.png" alt="Karyakarsa"
+        <img src="https://karyakarsa.com/assets/karyakarsa/img/logo/logo-icon.png" loading="lazy" decoding="async" alt="Karyakarsa"
              onerror="this.onerror=null;this.src='https://karyakarsa.com/favicon.ico';" />
       </div>
       <div class="flex-1 min-w-0">
@@ -344,7 +344,7 @@ body {
 
     <a href="https://trakteer.id/rebornian48" target="_blank" rel="noopener noreferrer" class="support-link reveal" data-delay="150">
       <div class="icon-wrap">
-        <img src="https://cdn.trakteer.id/images/mix/trakteer-icon.png" alt="Trakteer"
+        <img src="https://cdn.trakteer.id/images/mix/trakteer-icon.png" loading="lazy" decoding="async" alt="Trakteer"
              onerror="this.onerror=null;this.src='https://trakteer.id/favicon.ico';" />
       </div>
       <div class="flex-1 min-w-0">
@@ -366,7 +366,7 @@ body {
 
     <a href="https://sociabuzz.com/rebornian48" target="_blank" rel="noopener noreferrer" class="support-link reveal" data-delay="210">
       <div class="icon-wrap">
-        <img src="https://storage.sociabuzz.com/storage/landingpage/img/sociabuzz-logo-icon.png" alt="Sociabuzz"
+        <img src="https://storage.sociabuzz.com/storage/landingpage/img/sociabuzz-logo-icon.png" loading="lazy" decoding="async" alt="Sociabuzz"
              onerror="this.onerror=null;this.src='https://sociabuzz.com/favicon.ico';" />
       </div>
       <div class="flex-1 min-w-0">
@@ -378,7 +378,7 @@ body {
 
     <a href="https://tako.id/Rebornian48" target="_blank" rel="noopener noreferrer" class="support-link reveal" data-delay="260">
       <div class="icon-wrap">
-        <img src="https://tako.id/icon.png" alt="Tako"
+        <img src="https://tako.id/icon.png" loading="lazy" decoding="async" alt="Tako"
              onerror="this.onerror=null;this.src='https://tako.id/favicon.ico';" />
       </div>
       <div class="flex-1 min-w-0">

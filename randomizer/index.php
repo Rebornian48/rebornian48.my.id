@@ -3,6 +3,10 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://code.jquery.com" crossorigin>
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
 <title>Rebornian48 — Game Suite</title>
 <meta name="description" content="Game dan tools acak 10-in-1: dadu, koin, roda putar, pemilih nama, dan banyak lagi untuk undian atau sekadar hiburan.">
 <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
@@ -2048,7 +2052,7 @@ function renderQrHistory() {
       qrGenerate();
     });
     const thumbHtml = item.thumb
-      ? `<img src="${item.thumb}" alt="qr thumbnail">`
+      ? `<img src="${item.thumb}" alt="qr thumbnail" loading="lazy" decoding="async">`
       : '<div style="width:44px;height:44px;background:#1a1a2e;border-radius:4px;"></div>';
     $item.html(`
       <div class="qr-hist-thumb">${thumbHtml}</div>

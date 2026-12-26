@@ -3,6 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://code.jquery.com" crossorigin>
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <title>Calculator Suite — rebornian48</title>
 <meta name="description" content="Calculator Suite: kalkulator standar, scientific, graphing, programmer, tanggal, geometri 2D/3D, konverter satuan, dan kurs mata uang.">
 <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">

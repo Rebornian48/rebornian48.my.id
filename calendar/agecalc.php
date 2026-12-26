@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
   <title>This Is Your Life — Kalkulator Usia</title>
   <meta name="description" content="Kalkulator usia lengkap: umur dalam tahun/bulan/hari, shio, windu, weton Jawa, hingga Maya Long Count. Cukup masukkan tanggal lahir.">
   <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
