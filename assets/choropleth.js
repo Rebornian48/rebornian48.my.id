@@ -86,7 +86,7 @@ function showToast(msg, type='info') {
   const $t = $('#toast');
   $t.html((type==='success'?'✓ ':type==='error'?'✕ ':'ℹ ')+msg)
     .attr('class','toast show '+(type==='error'?'error':type==='success'?'success':''))
-    .css('color',type==='success'?'#86efac':type==='error'?'#c62828':'#94a3b8');
+    .css('color',type==='success'?'#86efac':type==='error'?'var(--crit)':'#94a3b8');
   clearTimeout(window._tt);
   window._tt = setTimeout(() => $t.removeClass('show'), 3200);
 }
@@ -335,7 +335,7 @@ async function loadAndRenderMap() {
   if (!geoJsonData) {
     showToast('Gagal memuat GeoJSON.', 'error');
     $('#loadingOverlay').hide();
-    $('#mapStatus').text('Gagal').css('color','#c62828');
+    $('#mapStatus').text('Gagal').css('color','var(--crit)');
     return;
   }
   detectedNameKey = detectNameKey(geoJsonData.features);
