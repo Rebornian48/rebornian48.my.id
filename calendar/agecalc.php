@@ -6,7 +6,6 @@
   <title>This Is Your Life — Kalkulator Usia</title>
 <link rel="stylesheet" href="/assets/brand.css">
 <script src="/assets/brand.js" data-app="agecalc" defer></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js" integrity="sha384-1H217gwSVyLSIfaLxHbE7dRb3v4mYCKbpQvzx0cegeju1MVsGrX5xXxAvs/HgeFs" crossorigin="anonymous"></script>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Mono:wght@300;400;500&family=Noto+Serif:ital@0;1&display=swap" rel="stylesheet" />
 
   <style>
@@ -431,7 +430,8 @@
   </div><!-- /main-wrap -->
 
   <script>
-  $(function () {
+  document.addEventListener('DOMContentLoaded', function () {
+    const $ = s => document.querySelector(s);
 
     // ======== UTILITY ========
     const MONTH_ID  = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
@@ -653,11 +653,11 @@
     // ==========================================
     const today = new Date();
     const todayStr = `${today.getFullYear()}-${pad(today.getMonth()+1)}-${pad(today.getDate())}`;
-    $('#birthdate').attr('max', todayStr);
-    $('#today-display').text(formatDateID(today));
+    $('#birthdate').setAttribute('max', todayStr);
+    $('#today-display').textContent = formatDateID(today);
 
-    $('#calcBtn').on('click', calculate);
-    $('#birthdate').on('keydown', e => { if(e.key==='Enter') calculate(); });
+    $('#calcBtn').addEventListener('click', calculate);
+    $('#birthdate').addEventListener('keydown', e => { if(e.key==='Enter') calculate(); });
 
     function addDays(date, days) {
       const d = new Date(date.getTime());
@@ -666,10 +666,10 @@
     }
 
     function calculate() {
-      const val = $('#birthdate').val();
+      const val = $('#birthdate').value;
       if (!val) {
-        $('#birthdate').css('border-color','var(--rust)');
-        setTimeout(() => $('#birthdate').css('border-color',''), 800);
+        $('#birthdate').style.borderColor = 'var(--rust)';
+        setTimeout(() => { $('#birthdate').style.borderColor = ''; }, 800);
         return;
       }
 
@@ -741,71 +741,72 @@
       // ==================== RENDER ====================
 
       // This Is Your Life block
-      $('#tiyldob').text(formatDateID(birth));
-      $('#li-hari').html(`Kamu lahir pada hari <b>${hariLahir}</b>.`);
-      $('#li-warna').html(`Warna hari ulang tahun Thai kamu adalah <b><span class="color-dot" style="background:${thaiColor.hex}"></span>${thaiColor.name}</b>.`);
-      $('#li-hidup').html(`Kamu telah hidup selama <b>${yrs} tahun ${mos} bulan ${dys} hari</b>.`);
-      $('#li-hari-total').html(`Kamu telah hidup selama <b>${numFmt(totalDays)} hari</b>.`);
-      $('#li-milestone').html(`Kamu akan mencapai <b class="hl">${numFmt(nextMile)} hari</b> pada <b>${formatDateID(mileDate)}</b>.`);
-      $('#li-ultah').html(`Ulang tahunmu berikutnya jatuh pada hari <b>${nextBdayDay}</b>. Kamu akan berusia <b>${nextAge} tahun</b>.`);
-      $('#li-shio').html(`Kamu lahir pada <b>${shio}</b> dalam penanggalan Tionghoa.`);
-      $('#li-zodiak').html(`Kamu lahir di bawah tanda Zodiak <b>${zodiak}</b>.`);
-      $('#li-china').html(`Tahun Tionghoa: <b>${chinese.stem}-${chinese.branch}</b> (tahun ke-${chinese.yearInCycle}, siklus ke-${chinese.cycle}). Usia Tionghoa: <b>${chineseAge}</b>.`);
+      $('#tiyldob').textContent = formatDateID(birth);
+      $('#li-hari').innerHTML = `Kamu lahir pada hari <b>${hariLahir}</b>.`;
+      $('#li-warna').innerHTML = `Warna hari ulang tahun Thai kamu adalah <b><span class="color-dot" style="background:${thaiColor.hex}"></span>${thaiColor.name}</b>.`;
+      $('#li-hidup').innerHTML = `Kamu telah hidup selama <b>${yrs} tahun ${mos} bulan ${dys} hari</b>.`;
+      $('#li-hari-total').innerHTML = `Kamu telah hidup selama <b>${numFmt(totalDays)} hari</b>.`;
+      $('#li-milestone').innerHTML = `Kamu akan mencapai <b class="hl">${numFmt(nextMile)} hari</b> pada <b>${formatDateID(mileDate)}</b>.`;
+      $('#li-ultah').innerHTML = `Ulang tahunmu berikutnya jatuh pada hari <b>${nextBdayDay}</b>. Kamu akan berusia <b>${nextAge} tahun</b>.`;
+      $('#li-shio').innerHTML = `Kamu lahir pada <b>${shio}</b> dalam penanggalan Tionghoa.`;
+      $('#li-zodiak').innerHTML = `Kamu lahir di bawah tanda Zodiak <b>${zodiak}</b>.`;
+      $('#li-china').innerHTML = `Tahun Tionghoa: <b>${chinese.stem}-${chinese.branch}</b> (tahun ke-${chinese.yearInCycle}, siklus ke-${chinese.cycle}). Usia Tionghoa: <b>${chineseAge}</b>.`;
 
       // Stat cards
-      $('#val-abad').text(decAbad.toFixed(4));
-      $('#sisa-abad-txt').text(`${abadInt} abad + ${yrs - abadInt*100} thn`);
-      $('#val-dekade').text(decDekade.toFixed(3));
-      $('#sisa-dekade-txt').text(`${dekadeInt} dekade + ${yrs - dekadeInt*10} thn`);
-      $('#val-windu').text(decWindu.toFixed(3));
-      $('#sisa-windu-txt').text(`${winduInt} windu + ${yrs - winduInt*8} thn`);
-      $('#val-tahun').text(decYears.toFixed(2));
-      $('#sisa-tahun-txt').text(`${yrs} thn ${mos} bln ${dys} hr`);
-      $('#val-bulan').text(numFmt(totalMonths));
-      $('#val-hari').text(numFmt(totalDays));
-      $('#val-total-hari').text(numFmt(totalDays) + ' hari');
-      $('#exact-age-text').text(`${yrs} tahun, ${mos} bulan, ${dys} hari`);
+      $('#val-abad').textContent = decAbad.toFixed(4);
+      $('#sisa-abad-txt').textContent = `${abadInt} abad + ${yrs - abadInt*100} thn`;
+      $('#val-dekade').textContent = decDekade.toFixed(3);
+      $('#sisa-dekade-txt').textContent = `${dekadeInt} dekade + ${yrs - dekadeInt*10} thn`;
+      $('#val-windu').textContent = decWindu.toFixed(3);
+      $('#sisa-windu-txt').textContent = `${winduInt} windu + ${yrs - winduInt*8} thn`;
+      $('#val-tahun').textContent = decYears.toFixed(2);
+      $('#sisa-tahun-txt').textContent = `${yrs} thn ${mos} bln ${dys} hr`;
+      $('#val-bulan').textContent = numFmt(totalMonths);
+      $('#val-hari').textContent = numFmt(totalDays);
+      $('#val-total-hari').textContent = numFmt(totalDays) + ' hari';
+      $('#exact-age-text').textContent = `${yrs} tahun, ${mos} bulan, ${dys} hari`;
 
       // Fun row
-      $('#val-zodiak').text(zodiak);
-      $('#val-shio').text(shio);
-      $('#val-hari-lahir').text(hariLahir);
+      $('#val-zodiak').textContent = zodiak;
+      $('#val-shio').textContent = shio;
+      $('#val-hari-lahir').textContent = hariLahir;
 
       // ── CALENDAR TABLE ──
       const julDow = jdnDayName(birthJDN);
-      $('#c-gregorian').html(`${hariLahir}, ${formatDateEN(bd,bm,by)}`);
-      $('#c-julian').html(`${julDow}, ${formatDateEN(julianCal.day, julianCal.month, julianCal.year)} C.E.`);
-      $('#c-iso').html(`${hariLahir}, Minggu ke-<span class="em">${iso.week}</span>, ${iso.year}`);
-      $('#c-thai').html(`${hariLahir}, ${formatDateEN(bd,bm,by + 543)} B.E.`);
+      $('#c-gregorian').innerHTML = `${hariLahir}, ${formatDateEN(bd,bm,by)}`;
+      $('#c-julian').innerHTML = `${julDow}, ${formatDateEN(julianCal.day, julianCal.month, julianCal.year)} C.E.`;
+      $('#c-iso').innerHTML = `${hariLahir}, Minggu ke-<span class="em">${iso.week}</span>, ${iso.year}`;
+      $('#c-thai').innerHTML = `${hariLahir}, ${formatDateEN(bd,bm,by + 543)} B.E.`;
 
       // Hijri
-      $('#c-hijri').html(`${julDow}, ${hijri.day} ${HIJRI_MONTHS[hijri.month-1]} ${hijri.year} H`);
+      $('#c-hijri').innerHTML = `${julDow}, ${hijri.day} ${HIJRI_MONTHS[hijri.month-1]} ${hijri.year} H`;
 
       // Jawa
-      $('#c-jawa').html(`${hijri.day} ${JAWA_MONTHS[jawa.month-1]} <span class="em">${jawa.year} AJ</span>`);
-      $('#c-wuku').html(`Wuku <span class="em">${wp.wuku}</span>`);
-      $('#c-pasaran').html(`<span class="em">${hariLahir} ${wp.pasaran}</span>`);
+      $('#c-jawa').innerHTML = `${hijri.day} ${JAWA_MONTHS[jawa.month-1]} <span class="em">${jawa.year} AJ</span>`;
+      $('#c-wuku').innerHTML = `Wuku <span class="em">${wp.wuku}</span>`;
+      $('#c-pasaran').innerHTML = `<span class="em">${hariLahir} ${wp.pasaran}</span>`;
 
       // Chinese
-      $('#c-china').html(`Tahun ke-${chinese.yearInCycle} <span class="em">(${chinese.stem}-${chinese.branch})</span>, Siklus ke-${chinese.cycle}`);
-      $('#c-shio').html(`<span class="em">${shio}</span>`);
-      $('#c-china-age').html(`<span class="em">${chineseAge}</span> tahun`);
+      $('#c-china').innerHTML = `Tahun ke-${chinese.yearInCycle} <span class="em">(${chinese.stem}-${chinese.branch})</span>, Siklus ke-${chinese.cycle}`;
+      $('#c-shio').innerHTML = `<span class="em">${shio}</span>`;
+      $('#c-china-age').innerHTML = `<span class="em">${chineseAge}</span> tahun`;
 
       // Bengali
-      $('#c-bengali').html(`${bengali.day} <span class="em">${bengali.monthName}</span> ${bengali.year} B.S.`);
+      $('#c-bengali').innerHTML = `${bengali.day} <span class="em">${bengali.monthName}</span> ${bengali.year} B.S.`;
 
       // Mayan
-      $('#c-mayan-lc').html(`<span class="em">${mayanLC.baktun}.${mayanLC.katun}.${mayanLC.tun}.${mayanLC.uinal}.${mayanLC.kin}</span>`);
-      $('#c-mayan-tz').html(`<span class="em">${mayanTz}</span>`);
-      $('#c-mayan-hb').html(`<span class="em">${mayanHb}</span>`);
+      $('#c-mayan-lc').innerHTML = `<span class="em">${mayanLC.baktun}.${mayanLC.katun}.${mayanLC.tun}.${mayanLC.uinal}.${mayanLC.kin}</span>`;
+      $('#c-mayan-tz').innerHTML = `<span class="em">${mayanTz}</span>`;
+      $('#c-mayan-hb').innerHTML = `<span class="em">${mayanHb}</span>`;
 
       // Coptic & Ethiopian
-      $('#c-coptic').html(`${julDow}, ${coptic.day} <span class="em">${coptic.monthName}</span> ${coptic.year} A.M.`);
-      $('#c-ethiopia').html(`${ethiop.day} <span class="em">${ethiop.monthName}</span> ${ethiop.year} E.E.`);
+      $('#c-coptic').innerHTML = `${julDow}, ${coptic.day} <span class="em">${coptic.monthName}</span> ${coptic.year} A.M.`;
+      $('#c-ethiopia').innerHTML = `${ethiop.day} <span class="em">${ethiop.monthName}</span> ${ethiop.year} E.E.`;
 
       // Show results
-      $('#result-section').hide().css('display','block');
-      $('html,body').animate({ scrollTop: $('#result-section').offset().top - 20 }, 500);
+      const rs = $('#result-section');
+      rs.style.display = 'block';
+      window.scrollTo({ top: rs.getBoundingClientRect().top + window.scrollY - 20, behavior: 'smooth' });
     }
 
   });

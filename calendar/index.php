@@ -8,7 +8,6 @@
 <script src="/assets/brand.js" data-app="calendar" data-theme-lock="dark" defer></script>
 
 <link rel="stylesheet" href="/calendar/tw-index.css">
-  <script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha384-1H217gwSVyLSIfaLxHbE7dRb3v4mYCKbpQvzx0cegeju1MVsGrX5xXxAvs/HgeFs" crossorigin="anonymous"></script>
 
   <!-- ============================================================
        KONVERSI SOLAR → LUNAR CINA (lunarInfo tabel 1900–2100)
@@ -194,7 +193,9 @@
 </footer>
 
 <script>
-$(function(){
+document.addEventListener('DOMContentLoaded', function(){
+  const $ = s => document.querySelector(s);
+  const $$ = s => document.querySelectorAll(s);
 
 /* ============================================================
    DATA — KALENDER JAWA
@@ -570,8 +571,9 @@ const hijriCache={};
 function fetchHijri(dd,mm,yyyy){
   const key=`${dd}-${mm}-${yyyy}`;
   if(hijriCache[key])return Promise.resolve(hijriCache[key]);
-  return $.getJSON(`https://api.aladhan.com/v1/gToH/${String(dd).padStart(2,'0')}-${String(mm).padStart(2,'0')}-${yyyy}`)
-    .then(r=>{if(r.code===200){hijriCache[key]=r.data.hijri;return r.data.hijri;}return null;}).fail(()=>null);
+  return fetch(`https://api.aladhan.com/v1/gToH/${String(dd).padStart(2,'0')}-${String(mm).padStart(2,'0')}-${yyyy}`)
+    .then(res=>{if(!res.ok)throw new Error('http '+res.status);return res.json();})
+    .then(r=>{if(r.code===200){hijriCache[key]=r.data.hijri;return r.data.hijri;}return null;});
 }
 function fetchHijriForMonthTitle(y,m){
   fetchHijri(1,m+1,y).then(h=>{
@@ -589,9 +591,9 @@ function fetchHijriForMonthTitle(y,m){
         const sacMark=bd?.sacred?' ☪':'';
         txt=`${h.month.en}${sacMark} ${h.year} H`;
       }
-      $('#display-hijri-month').text(txt);
-    });
-  });
+      $('#display-hijri-month').textContent = txt;
+    }).catch(()=>{});
+  }).catch(()=>{});
 }
 
 /* ============================================================
@@ -601,12 +603,12 @@ const today=new Date();
 let curYear=today.getFullYear(),curMonth=today.getMonth(),selectedDate=null;
 
 function renderCalendar(){
-  const $grid=$('#cal-grid'),$headers=$('#day-headers');
-  $grid.empty();$headers.empty();
-  $('#display-month-year').text(new Date(curYear,curMonth).toLocaleString('id-ID',{month:'long'})+' '+curYear);
+  const grid=$('#cal-grid'),headers=$('#day-headers');
+  grid.innerHTML='';headers.innerHTML='';
+  $('#display-month-year').textContent = new Date(curYear,curMonth).toLocaleString('id-ID',{month:'long'})+' '+curYear;
   fetchHijriForMonthTitle(curYear,curMonth);
   ['Sen','Sel','Rab','Kam','Jum','Sab','Min'].forEach((d,i)=>{
-    $headers.append(`<div class="text-center text-xs font-semibold tracking-widest py-1 ${i===5?'day-header-sat':i===6?'day-header-sun':''}">${d}</div>`);
+    headers.insertAdjacentHTML('beforeend', `<div class="text-center text-xs font-semibold tracking-widest py-1 ${i===5?'day-header-sat':i===6?'day-header-sun':''}">${d}</div>`);
   });
   const firstDay=new Date(curYear,curMonth,1).getDay();
   const startOffset=firstDay===0?6:firstDay-1;
@@ -625,9 +627,7 @@ function renderCalendar(){
     if(isTdy)cc+=' today';if(isSel)cc+=' selected';if(isOther)cc+=' other-month';
     let nc='text-sm font-serif font-semibold leading-tight';
     if(col===6)nc+=' text-red-400';else if(col===5)nc+=' text-blue-400';else if(!isOther)nc+=' text-batik-100';
-    const $c=$(`<div class="${cc}" data-d="${d}" data-m="${m}" data-y="${y}"><span class="${nc}">${d}</span><span class="text-[9px] leading-none mt-0.5 ${PASARAN_DATA[pas]?.cls||''} font-semibold">${pas.slice(0,3)}</span></div>`);
-    $c.on('click',function(){selectedDate={d,m,y};renderCalendar();showDateInfo(d,m,y);});
-    $grid.append($c);
+    grid.insertAdjacentHTML('beforeend', `<div class="${cc}" data-d="${d}" data-m="${m}" data-y="${y}"><span class="${nc}">${d}</span><span class="text-[9px] leading-none mt-0.5 ${PASARAN_DATA[pas]?.cls||''} font-semibold">${pas.slice(0,3)}</span></div>`);
   }
 }
 
@@ -635,9 +635,9 @@ function renderCalendar(){
    SIDEBAR
 ============================================================ */
 function showDateInfo(d,m,y){
-  $('#sidebar-placeholder').addClass('hidden');
-  $('#sidebar-content').addClass('hidden');
-  $('#sidebar-loading').removeClass('hidden');
+  $('#sidebar-placeholder').classList.add('hidden');
+  $('#sidebar-content').classList.add('hidden');
+  $('#sidebar-loading').classList.remove('hidden');
 
   fetchHijri(d,m+1,y).then(hijri=>{
     const cina=getKalenderCina(y,m+1,d);
@@ -888,21 +888,26 @@ function showDateInfo(d,m,y){
       </div>`;
     }
 
-    $('#sidebar-loading').addClass('hidden');
-    $('#sidebar-content').removeClass('hidden').html(html);
+    $('#sidebar-loading').classList.add('hidden');
+    { const sc=$('#sidebar-content'); sc.classList.remove('hidden'); sc.innerHTML=html; }
 
-  }).fail(()=>{
-    $('#sidebar-loading').addClass('hidden');
-    $('#sidebar-content').removeClass('hidden').html(`<div class="text-red-400 text-center py-6 text-sm">⚠️ Gagal mengambil data.<br>Periksa koneksi internet.</div>`);
+  }).catch(()=>{
+    $('#sidebar-loading').classList.add('hidden');
+    { const sc=$('#sidebar-content'); sc.classList.remove('hidden'); sc.innerHTML=`<div class="text-red-400 text-center py-6 text-sm">⚠️ Gagal mengambil data.<br>Periksa koneksi internet.</div>`; }
   });
 }
 
 /* ============================================================
    EVENT HANDLERS & INIT
 ============================================================ */
-$('#btn-prev').on('click',()=>{if(--curMonth<0){curMonth=11;curYear--;}renderCalendar();});
-$('#btn-next').on('click',()=>{if(++curMonth>11){curMonth=0;curYear++;}renderCalendar();});
-$('#btn-today').on('click',()=>{
+$('#cal-grid').addEventListener('click',function(e){
+  const cell=e.target.closest('.cal-cell'); if(!cell)return;
+  const d=+cell.dataset.d, m=+cell.dataset.m, y=+cell.dataset.y;
+  selectedDate={d,m,y};renderCalendar();showDateInfo(d,m,y);
+});
+$('#btn-prev').addEventListener('click',()=>{if(--curMonth<0){curMonth=11;curYear--;}renderCalendar();});
+$('#btn-next').addEventListener('click',()=>{if(++curMonth>11){curMonth=0;curYear++;}renderCalendar();});
+$('#btn-today').addEventListener('click',()=>{
   curYear=today.getFullYear();curMonth=today.getMonth();
   selectedDate={d:today.getDate(),m:today.getMonth(),y:today.getFullYear()};
   renderCalendar();showDateInfo(today.getDate(),today.getMonth(),today.getFullYear());
