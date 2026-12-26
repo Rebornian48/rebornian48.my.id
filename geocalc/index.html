@@ -49,7 +49,7 @@ body {
     var(--bg);
   color: var(--text);
   font-family: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  min-height: 100vh;
+  min-height: 100vh;min-height: 100dvh;
   -webkit-font-smoothing: antialiased;
   line-height: 1.5;
   transition: background-color .5s ease, color .5s ease;
@@ -95,7 +95,8 @@ header {
   box-shadow: 3px 3px 0 var(--border-strong);
   transition: transform .1s, box-shadow .1s;
 }
-.tab-btn:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--border-strong); }
+@media (hover:hover) and (pointer:fine){.tab-btn:hover{ transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--border-strong); }}
+.tab-btn:active{ transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--border-strong); }
 .tab-btn.active {
   background: var(--accent);
   color: var(--accent-ink);
@@ -113,7 +114,8 @@ header {
   box-shadow: 3px 3px 0 var(--border-strong);
   transition: transform .15s, box-shadow .15s, background .15s, color .15s;
 }
-.scard:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--border-strong); }
+@media (hover:hover) and (pointer:fine){.scard:hover{ transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--border-strong); }}
+.scard:active{ transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--border-strong); }
 .scard.active {
   background: var(--accent);
   color: var(--accent-ink);
@@ -176,7 +178,7 @@ header {
   box-shadow: 4px 4px 0 var(--border-strong);
   transition: transform .1s, box-shadow .1s;
 }
-.btn-calc:hover { transform: translate(-1px, -1px); box-shadow: 5px 5px 0 var(--border-strong); }
+@media (hover:hover) and (pointer:fine){.btn-calc:hover{ transform: translate(-1px, -1px); box-shadow: 5px 5px 0 var(--border-strong); }}
 .btn-calc:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--border-strong); }
 
 /* RESULTS */

@@ -2,7 +2,10 @@
 <html lang="id">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f5f2ec">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0d1220">
   <title>rebornian48 — Tools</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -19,6 +22,9 @@
   <style>
     * { box-sizing: border-box; }
     html, body { margin: 0; }
+    html { -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+    button, a, [role="button"] { touch-action: manipulation; }
+    button, [role="button"] { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
     body {
       font-family: "Plus Jakarta Sans", system-ui, sans-serif;
       background:
@@ -27,8 +33,11 @@
         var(--bg);
       color: var(--text);
       min-height: 100vh;
+      min-height: 100dvh;
       line-height: 1.5;
       padding: 20px clamp(14px, 3vw, 32px) 40px;
+      padding-left: max(clamp(14px, 3vw, 32px), env(safe-area-inset-left));
+      padding-right: max(clamp(14px, 3vw, 32px), env(safe-area-inset-right));
       -webkit-font-smoothing: antialiased;
       transition: background-color .5s ease, color .5s ease;
     }
@@ -99,7 +108,9 @@
       transition: background-color .2s, color .2s;
     }
     .theme-toggle button svg { width: 16px; height: 16px; }
-    .theme-toggle button:hover { color: var(--text); }
+    @media (hover: hover) and (pointer: fine) {
+      .theme-toggle button:hover { color: var(--text); }
+    }
     .theme-toggle button[aria-pressed="true"] {
       background: var(--surface);
       color: var(--accent);
@@ -125,14 +136,23 @@
       color: var(--text);
     }
     .pulse-dot {
+      position: relative;
       width: 8px; height: 8px; border-radius: 50%;
       background: var(--accent);
+    }
+    /* composite-only pulse: scale+opacity on a ring, not an animated box-shadow (no per-frame repaint) */
+    .pulse-dot::after {
+      content: "";
+      position: absolute; inset: 0;
+      border-radius: 50%;
+      background: var(--accent);
       animation: pulse 1.8s ease-out infinite;
+      will-change: transform, opacity;
     }
     @keyframes pulse {
-      0% { box-shadow: 0 0 0 0 rgba(255, 59, 107, .5); }
-      70% { box-shadow: 0 0 0 10px rgba(255, 59, 107, 0); }
-      100% { box-shadow: 0 0 0 0 rgba(255, 59, 107, 0); }
+      0%   { transform: scale(1);   opacity: .5; }
+      70%  { transform: scale(3.5); opacity: 0; }
+      100% { transform: scale(3.5); opacity: 0; }
     }
 
     h1 {
@@ -186,7 +206,11 @@
       height: 4px;
       background: linear-gradient(90deg, var(--accent), var(--highlight));
     }
-    .tool:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--border-strong); }
+    @media (hover: hover) and (pointer: fine) {
+      .tool:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--border-strong); }
+    }
+    /* touch press feedback — card presses into its shadow (hover never fires on touch) */
+    .tool:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--border-strong); }
     .tool-tag {
       display: inline-flex; align-self: flex-start;
       font-size: 10px; font-weight: 700; letter-spacing: .1em;
@@ -216,10 +240,21 @@
       display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px;
     }
     footer a { color: var(--accent); text-decoration: none; font-weight: 700; }
-    footer a:hover { text-decoration: underline; }
     .footer-social { display: inline-flex; align-items: center; gap: 14px; font-size: 16px; }
     .footer-social a { display: inline-flex; align-items: center; justify-content: center; color: var(--muted); transition: color .15s, transform .15s; }
-    .footer-social a:hover { color: var(--accent); transform: translateY(-2px); text-decoration: none; }
+    @media (hover: hover) and (pointer: fine) {
+      footer a:hover { text-decoration: underline; }
+      .footer-social a:hover { color: var(--accent); transform: translateY(-2px); text-decoration: none; }
+    }
+    .footer-social a:active { color: var(--accent); }
+
+    /* honour reduced-motion: stop the looping pulse and non-essential transitions */
+    @media (prefers-reduced-motion: reduce) {
+      .pulse-dot::after { animation: none; opacity: .4; }
+      body { transition: none; }
+      .tool, .footer-social a { transition: none; }
+      .tool:hover, .tool:active, .footer-social a:hover { transform: none; }
+    }
   </style>
 </head>
 <body>

@@ -25,7 +25,7 @@
       background-color: var(--paper);
       color: var(--ink);
       font-family: 'DM Mono', monospace;
-      min-height: 100vh;
+      min-height: 100vh;min-height: 100dvh;
       position: relative;
       overflow-x: hidden;
     }
@@ -158,7 +158,8 @@
       padding:18px 16px;position:relative;overflow:hidden;
       transition:transform .2s,box-shadow .2s;animation:fadeUp .6s ease both;
     }
-    .stat-card:hover { transform:translateY(-2px);box-shadow:0 6px 24px rgba(0,0,0,.08); }
+    @media (hover:hover) and (pointer:fine){.stat-card:hover{ transform:translateY(-2px);box-shadow:0 6px 24px rgba(0,0,0,.08); }}
+    .stat-card:active{ transform:translateY(-2px);box-shadow:0 6px 24px rgba(0,0,0,.08); }
     .stat-card::before {
       content:'';position:absolute;top:0;left:0;width:24px;height:24px;
       border-top:2px solid var(--gold);border-left:2px solid var(--gold);opacity:.4;

@@ -42,7 +42,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    min-height: 100vh;
+    min-height: 100vh;min-height: 100dvh;
     min-height: 100dvh;
   }
 
@@ -52,7 +52,7 @@
     width: 820px;
     height: 620px;
     max-width: 100vw;
-    max-height: 100vh;
+    max-height: 100vh;height: 100dvh;
     max-height: 100dvh;
     background: var(--bg-primary);
     border-radius: 12px;
@@ -100,7 +100,7 @@
     transition: background 0.12s, color 0.12s;
     user-select: none;
   }
-  .nav-item:hover { background: var(--glass); color: var(--text-primary); }
+  @media (hover:hover) and (pointer:fine){.nav-item:hover{ background: var(--glass); color: var(--text-primary); }}
   .nav-item.active { background: rgba(0,120,212,0.18); color: var(--text-primary); }
   .nav-item .icon { font-size: 17px; width: 22px; text-align: center; }
   .nav-divider { height: 1px; background: var(--border); margin: 8px 12px; }
@@ -220,16 +220,16 @@
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
   }
-  .btn:hover { background: var(--bg-btn-hover); }
+  @media (hover:hover) and (pointer:fine){.btn:hover{ background: var(--bg-btn-hover); }}
   .btn:active { background: var(--bg-btn-active); transform: scale(0.97); }
   .btn.op { background: var(--bg-op); }
-  .btn.op:hover { background: var(--bg-op-hover); }
+  @media (hover:hover) and (pointer:fine){.btn.op:hover{ background: var(--bg-op-hover); }}
   .btn.eq { background: var(--btn-eq); font-size: 22px; }
-  .btn.eq:hover { background: var(--btn-eq-hover); }
+  @media (hover:hover) and (pointer:fine){.btn.eq:hover{ background: var(--btn-eq-hover); }}
   .btn.fn { background: var(--bg-secondary); font-size: 13px; }
-  .btn.fn:hover { background: var(--bg-btn-hover); }
+  @media (hover:hover) and (pointer:fine){.btn.fn:hover{ background: var(--bg-btn-hover); }}
   .btn.clear { background: var(--bg-op); color: #ff6b6b; }
-  .btn.clear:hover { background: #5a3535; }
+  @media (hover:hover) and (pointer:fine){.btn.clear:hover{ background: #5a3535; }}
   .btn.neg-btn { color: var(--text-secondary); font-size: 13px; }
   .btn.span2 { grid-column: span 2; }
   .btn.span3 { grid-column: span 3; }
@@ -295,7 +295,7 @@
     padding: 8px 16px; cursor: pointer; font-size: 14px; font-family: 'Segoe UI';
     transition: background 0.1s; flex-shrink: 0;
   }
-  .graph-plot-btn:hover { background: var(--btn-eq-hover); }
+  @media (hover:hover) and (pointer:fine){.graph-plot-btn:hover{ background: var(--btn-eq-hover); }}
   canvas#graph {
     flex: 1; background: #1a1a2e; border-radius: 8px;
     border: 1px solid var(--border); min-height: 0; width: 100%;
@@ -309,7 +309,7 @@
     border-radius: 5px; padding: 4px 10px; cursor: pointer; font-size: 12px;
     transition: background 0.1s;
   }
-  .graph-ctrl-btn:hover { background: var(--bg-btn-hover); }
+  @media (hover:hover) and (pointer:fine){.graph-ctrl-btn:hover{ background: var(--bg-btn-hover); }}
   .graph-range { font-size: 11px; color: var(--text-dim); font-family: 'JetBrains Mono'; }
   .graph-error { color: #ff6b6b; font-size: 12px; min-height: 16px; text-align: center; flex-shrink: 0; }
 
@@ -381,7 +381,7 @@
     padding: 8px 10px; border-radius: 5px; margin-bottom: 4px;
     cursor: pointer; transition: background 0.1s;
   }
-  .history-entry:hover { background: var(--glass); }
+  @media (hover:hover) and (pointer:fine){.history-entry:hover{ background: var(--glass); }}
   .history-expr { font-size: 11px; color: var(--text-dim); font-family: 'JetBrains Mono'; }
   .history-val { font-size: 16px; color: var(--text-primary); font-family: 'JetBrains Mono'; }
   .history-clear-btn {
@@ -390,7 +390,7 @@
     color: var(--text-dim); font-size: 12px; cursor: pointer; text-align: center;
     transition: color 0.1s;
   }
-  .history-clear-btn:hover { color: #ff6b6b; }
+  @media (hover:hover) and (pointer:fine){.history-clear-btn:hover{ color: #ff6b6b; }}
 
   .topbar {
     display: flex; justify-content: space-between; align-items: center;
@@ -403,7 +403,7 @@
     padding: 4px 8px; border-radius: 4px; font-size: 14px;
     transition: background 0.1s, color 0.1s;
   }
-  .topbar-btn:hover { background: var(--glass); color: var(--text-primary); }
+  @media (hover:hover) and (pointer:fine){.topbar-btn:hover{ background: var(--glass); color: var(--text-primary); }}
 
   /* Scrollbar */
   ::-webkit-scrollbar { width: 4px; }
@@ -421,7 +421,7 @@
     cursor: pointer; border: 1px solid var(--border); transition: all 0.1s;
   }
   .bit.on { background: rgba(0,120,212,0.35); color: var(--text-primary); border-color: var(--accent); }
-  .bit:hover { border-color: var(--accent); }
+  @media (hover:hover) and (pointer:fine){.bit:hover{ border-color: var(--accent); }}
   .bit-sep { width: 4px; }
 
   /* UNIT CONVERTER */
@@ -470,7 +470,7 @@
     display: flex; align-items: center; justify-content: center; flex-shrink: 0;
     transition: background 0.1s, color 0.1s, transform 0.2s; margin-bottom: 0;
   }
-  .currency-swap-btn:hover { background: var(--bg-btn-hover); color: var(--accent); }
+  @media (hover:hover) and (pointer:fine){.currency-swap-btn:hover{ background: var(--bg-btn-hover); color: var(--accent); }}
   .currency-swap-btn.spinning { transform: rotate(180deg); }
   .currency-amount-row {
     display: flex; gap: 10px; align-items: flex-end;
@@ -487,7 +487,7 @@
     padding: 10px 16px; cursor: pointer; font-size: 13px; font-family: 'Segoe UI';
     font-weight: 500; transition: background 0.1s; flex-shrink: 0; white-space: nowrap;
   }
-  .currency-convert-btn:hover { background: var(--btn-eq-hover); }
+  @media (hover:hover) and (pointer:fine){.currency-convert-btn:hover{ background: var(--btn-eq-hover); }}
   .currency-convert-btn:disabled { background: #444; cursor: default; }
   .currency-result-box {
     background: var(--bg-secondary); border-radius: 8px; padding: 14px 16px;
@@ -553,7 +553,7 @@
     body { align-items: stretch; justify-content: stretch; background: #141414; }
     .app-container {
       width: 100%;
-      height: 100vh;
+      height: 100vh;height: 100dvh;
       height: 100dvh;
       border-radius: 0;
       box-shadow: none;

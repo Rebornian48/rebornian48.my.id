@@ -26,7 +26,7 @@
       background-color: var(--navy);
       color: var(--cream);
       font-family: 'Lora', serif;
-      min-height: 100vh;
+      min-height: 100vh;min-height: 100dvh;
       overflow-x: hidden;
     }
 
@@ -131,7 +131,7 @@
       border-bottom: 1px solid rgba(201,168,76,0.08);
       cursor: pointer;
     }
-    .dropdown-item:hover { background: rgba(201,168,76,0.12); }
+    @media (hover:hover) and (pointer:fine){.dropdown-item:hover{ background: rgba(201,168,76,0.12); }}
     .dropdown-item .city-name { color: var(--gold-pale); font-weight: 500; }
     .dropdown-item .country-name { color: rgba(245,230,184,0.5); font-size: 0.75rem; }
 

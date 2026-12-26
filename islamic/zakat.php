@@ -39,7 +39,7 @@
   .z-input:focus{border-color:rgba(200,153,62,.55)}
   .tabs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:18px}
   .tab{cursor:pointer;font-family:'Cinzel',serif;font-weight:600;font-size:11px;letter-spacing:.12em;text-transform:uppercase;padding:9px 16px;border:1px solid rgba(200,153,62,.3);border-radius:999px;background:transparent;color:rgb(143 161 181);transition:all .2s}
-  .tab:hover{color:#e2b96a;border-color:rgba(200,153,62,.55)}
+  @media (hover:hover) and (pointer:fine){.tab:hover{color:#e2b96a;border-color:rgba(200,153,62,.55)}}
   .tab[aria-selected="true"]{background:linear-gradient(135deg,#e2b96a,#c8993e);color:#07111e;border-color:transparent}
   .z-card{background:rgb(15 30 48);border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:24px;box-shadow:0 20px 50px rgba(0,0,0,.35)}
   .panel{display:none}.panel.on{display:block}
