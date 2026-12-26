@@ -5,8 +5,8 @@
  *   - BUKAN stub redirect (tak ada <meta http-equiv="refresh">)
  *   - punya <html> (meng-skip file backend seperti codevault/api.php)
  * URL dinormalkan: index.html/index.php -> path folder (trailing slash);
- * halaman lain -> path penuh. Stub redirect (geocalc/konverter/diff/zakat/
- * codevault) otomatis terkecualikan karena meta-refresh-nya.
+ * halaman lain -> path penuh. Stub redirect (diff/zakat/codevault)
+ * otomatis terkecualikan karena meta-refresh-nya.
  *
  * Pakai:
  *   node tools/sitemap/generate.mjs           # tulis sitemap.xml
