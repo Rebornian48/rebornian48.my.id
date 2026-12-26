@@ -6,9 +6,7 @@
 <title>NOTEPAD — Local Storage Edition</title>
 <link rel="stylesheet" href="/assets/brand.css">
 <script src="/assets/brand.js" data-app="notepad" defer></script>
-<link rel="stylesheet" href="/notepad/tw.css">
-<script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha384-1H217gwSVyLSIfaLxHbE7dRb3v4mYCKbpQvzx0cegeju1MVsGrX5xXxAvs/HgeFs" crossorigin="anonymous"></script>
-<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/notepad/tw.css"><link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
   /* ── LIGHT MODE (default) ── */
   :root {
@@ -628,7 +626,9 @@
 <div class="toast" id="toast"></div>
 
 <script>
-$(function(){
+document.addEventListener('DOMContentLoaded', function(){
+  const $ = s => document.querySelector(s);
+  const $$ = s => document.querySelectorAll(s);
 
   // ─── Theme Toggle ───
   const THEME_KEY = 'notepad_theme';
@@ -636,10 +636,10 @@ $(function(){
   function applyTheme(theme) {
     if (theme === 'dark') {
       document.documentElement.setAttribute('data-theme', 'dark');
-      $('#themeLabel').text('LIGHT MODE');
+      $('#themeLabel').textContent = 'LIGHT MODE';
     } else {
       document.documentElement.removeAttribute('data-theme');
-      $('#themeLabel').text('DARK MODE');
+      $('#themeLabel').textContent = 'DARK MODE';
     }
     localStorage.setItem(THEME_KEY, theme);
   }
@@ -648,7 +648,7 @@ $(function(){
   const savedTheme = localStorage.getItem(THEME_KEY) || 'light';
   applyTheme(savedTheme);
 
-  $('#themeToggle').click(function() {
+  $('#themeToggle').addEventListener('click', function() {
     const current = document.documentElement.getAttribute('data-theme');
     applyTheme(current === 'dark' ? 'light' : 'dark');
     status(current === 'dark' ? 'Light Mode' : 'Dark Mode', 'info');
@@ -668,8 +668,7 @@ $(function(){
   let findMatches = [];
   let findCursor = -1;
 
-  const $ta = $('#notes');
-  const ta = $ta[0];
+  const ta = $('#notes');
 
   // ─── Persistence ───
   function loadData(){
@@ -741,20 +740,19 @@ $(function(){
 
   function updateUndoRedo(){
     const h = historyMap[activeTab]||[], i = historyIndexMap[activeTab]||0;
-    $('#undoBtn').prop('disabled', i<=0);
-    $('#redoBtn').prop('disabled', i>=h.length-1);
+    $('#undoBtn').disabled = i<=0;
+    $('#redoBtn').disabled = i>=h.length-1;
   }
 
   // ─── Tabs ───
   function renderTabs(){
-    const $bar = $('#tabsBar').empty();
+    const bar = $('#tabsBar'); bar.innerHTML = '';
     categories.forEach(cat => {
       const isActive = cat === activeTab;
-      const $tab = $(`<div class="tab${isActive?' active':''}" data-cat="${cat}">
+      bar.insertAdjacentHTML('beforeend', `<div class="tab${isActive?' active':''}" data-cat="${cat}">
         <span class="tab-label">${escHtml(cat)}</span>
         <button class="del-tab" data-cat="${cat}" title="Delete">×</button>
       </div>`);
-      $bar.append($tab);
     });
   }
 
@@ -770,14 +768,18 @@ $(function(){
     status(`Loaded "${cat}"`, 'info');
   }
 
-  $(document).on('click', '.tab', function(e){
-    if($(e.target).hasClass('del-tab')) return;
-    switchTab($(this).data('cat'));
+  document.addEventListener('click', function(e){
+    const tab = e.target.closest('.tab');
+    if(!tab) return;
+    if(e.target.classList.contains('del-tab')) return;
+    switchTab(tab.dataset.cat);
   });
 
-  $(document).on('click', '.del-tab', function(e){
+  document.addEventListener('click', function(e){
+    const delBtn = e.target.closest('.del-tab');
+    if(!delBtn) return;
     e.stopPropagation();
-    const cat = $(this).data('cat');
+    const cat = delBtn.dataset.cat;
     if(categories.length === 1){ status('Cannot delete last category','err'); return; }
     if(!confirm(`Delete category "${cat}" and all its notes?`)) return;
     deleteNote(cat);
@@ -791,32 +793,32 @@ $(function(){
   });
 
   // ─── Add Category ───
-  $('#addTabBtn').click(() => {
-    $('#modal').addClass('open');
-    $('#modalInput').val('').focus();
+  $('#addTabBtn').addEventListener('click', () => {
+    $('#modal').classList.add('open');
+    const mi = $('#modalInput'); mi.value = ''; mi.focus();
   });
 
-  $('#modalConfirm').click(createCategory);
-  $('#modalInput').keypress(e => { if(e.which===13) createCategory(); });
-  $('#modalCancel, #modal').click(e => {
-    if(e.target === e.currentTarget || $(e.target).is('#modalCancel')) $('#modal').removeClass('open');
-  });
+  $('#modalConfirm').addEventListener('click', createCategory);
+  $('#modalInput').addEventListener('keypress', e => { if(e.key === 'Enter') createCategory(); });
+  $$('#modalCancel, #modal').forEach(el => el.addEventListener('click', e => {
+    if(e.target === e.currentTarget || e.target.id === 'modalCancel') $('#modal').classList.remove('open');
+  }));
 
   function createCategory(){
-    const name = $('#modalInput').val().trim().replace(/[^a-zA-Z0-9_\-\sÀ-ÖØ-öø-ÿ]/g,'').slice(0,30);
+    const name = $('#modalInput').value.trim().replace(/[^a-zA-Z0-9_\-\sÀ-ÖØ-öø-ÿ]/g,'').slice(0,30);
     if(!name){ status('Invalid name','err'); return; }
     if(categories.includes(name)){ status('Already exists','err'); return; }
     categories.push(name);
     saveData();
     initHistory(name, '');
-    $('#modal').removeClass('open');
+    $('#modal').classList.remove('open');
     switchTab(name);
     status(`Created "${name}"`, 'ok');
   }
 
   // ─── Editor events ───
   let inputTimer = null;
-  $ta.on('input', function(){
+  ta.addEventListener('input', function(){
     updateStats();
     clearTimeout(inputTimer);
     inputTimer = setTimeout(() => pushHistory(activeTab, ta.value), 500);
@@ -826,7 +828,7 @@ $(function(){
     }
   });
 
-  $ta.on('keydown', function(e){
+  ta.addEventListener('keydown', function(e){
     if(e.ctrlKey||e.metaKey){
       switch(e.key.toLowerCase()){
         case 'z': e.preventDefault(); e.shiftKey ? redoAction() : undoAction(); break;
@@ -840,8 +842,9 @@ $(function(){
     if(e.key==='Escape') closeFindBar();
   });
 
-  $ta.on('keyup mouseup', updateStats);
-  $ta.on('select', updateStats);
+  ta.addEventListener('keyup', updateStats);
+  ta.addEventListener('mouseup', updateStats);
+  ta.addEventListener('select', updateStats);
 
   function insertAtCursor(text){
     const s = ta.selectionStart, end = ta.selectionEnd;
@@ -857,16 +860,16 @@ $(function(){
     pushHistory(activeTab, ta.value);
     const now = new Date();
     const t = now.toLocaleTimeString('id-ID');
-    $('#savedLabel').text('Last saved: '+t);
+    $('#savedLabel').textContent = 'Last saved: '+t;
     status('Saved!','ok');
   }
 
-  $('#saveBtn').click(doSave);
+  $('#saveBtn').addEventListener('click', doSave);
 
   // ─── AutoSave ───
-  $('#autoSaveToggle').click(function(){
+  $('#autoSaveToggle').addEventListener('click', function(){
     autoSave = !autoSave;
-    $('#autosave-status').text(autoSave?'ON':'OFF').css('color', autoSave?'#16a34a':'var(--accent)');
+    { const a = $('#autosave-status'); a.textContent = autoSave?'ON':'OFF'; a.style.color = autoSave?'#16a34a':'var(--accent)'; }
     if(autoSave){
       autoSaveInterval = setInterval(doSave, 30000);
       status('AutoSave ON — every 30s','ok');
@@ -877,7 +880,7 @@ $(function(){
   });
 
   // ─── Clipboard ───
-  $('#cutBtn, #ctx-cut').click(async function(){
+  $$('#cutBtn, #ctx-cut').forEach(el => el.addEventListener('click', async function(){
     const s=ta.selectionStart, e=ta.selectionEnd;
     if(s===e){ status('Nothing selected','err'); return; }
     const text = ta.value.slice(s,e);
@@ -886,34 +889,32 @@ $(function(){
     ta.selectionStart=ta.selectionEnd=s;
     updateStats(); pushHistory(activeTab, ta.value);
     status('Cut ✓','ok');
-  });
+  }));
 
-  $('#copyBtn, #ctx-copy').click(async function(){
+  $$('#copyBtn, #ctx-copy').forEach(el => el.addEventListener('click', async function(){
     const text = ta.value.slice(ta.selectionStart, ta.selectionEnd) || ta.value;
     await navigator.clipboard.writeText(text).catch(()=>{});
     status('Copied ✓','ok');
-  });
+  }));
 
-  $('#pasteBtn, #ctx-paste').click(async function(){
+  $$('#pasteBtn, #ctx-paste').forEach(el => el.addEventListener('click', async function(){
     try {
       const text = await navigator.clipboard.readText();
       insertAtCursor(text);
       status('Pasted ✓','ok');
     } catch(e){ status('Clipboard denied','err'); }
-  });
+  }));
 
-  $('#selAllBtn, #ctx-selall').click(function(){ ta.select(); updateStats(); });
-  $('#ctx-undo').click(undoAction);
-  $('#ctx-redo').click(redoAction);
+  $$('#selAllBtn, #ctx-selall').forEach(el => el.addEventListener('click', function(){ ta.select(); updateStats(); }));
+  $('#ctx-undo').addEventListener('click', undoAction);
+  $('#ctx-redo').addEventListener('click', redoAction);
 
   // ─── Word Wrap ───
-  $('#wrapBtn').click(function(){
+  $('#wrapBtn').addEventListener('click', function(){
     wordWrap = !wordWrap;
-    $ta.css({
-      'white-space': wordWrap ? 'pre-wrap' : 'pre',
-      'overflow-x': wordWrap ? 'hidden' : 'auto'
-    });
-    $(this).text(wordWrap ? '⇌ Wrap' : '→ No Wrap');
+    ta.style.whiteSpace = wordWrap ? 'pre-wrap' : 'pre';
+    ta.style.overflowX = wordWrap ? 'hidden' : 'auto';
+    this.textContent = wordWrap ? '⇌ Wrap' : '→ No Wrap';
     status('Word Wrap: '+(wordWrap?'ON':'OFF'),'info');
   });
 
@@ -929,65 +930,65 @@ $(function(){
 
   function filename(ext){ return activeTab.replace(/\s+/g,'_')+'_'+new Date().toISOString().slice(0,10)+'.'+ext; }
 
-  $('#dlTxtBtn').click(() => download(ta.value, filename('txt'), 'text/plain'));
-  $('#dlMdBtn').click(() => download(ta.value, filename('md'), 'text/markdown'));
-  $('#dlHtmlBtn').click(() => {
+  $('#dlTxtBtn').addEventListener('click', () => download(ta.value, filename('txt'), 'text/plain'));
+  $('#dlMdBtn').addEventListener('click', () => download(ta.value, filename('md'), 'text/markdown'));
+  $('#dlHtmlBtn').addEventListener('click', () => {
     const html = `<!DOCTYPE html>\n<html>\n<head><meta charset="UTF-8"><title>${escHtml(activeTab)}</title><style>body{font-family:monospace;max-width:800px;margin:40px auto;padding:0 20px;line-height:1.7;white-space:pre-wrap;}</style></head>\n<body>${escHtml(ta.value)}</body>\n</html>`;
     download(html, filename('html'), 'text/html');
   });
 
   // ─── Find & Replace ───
   function openFind(){
-    $('#findBar').addClass('open');
+    $('#findBar').classList.add('open');
     $('#findInput').focus();
     runFind();
   }
   function closeFindBar(){
-    $('#findBar').removeClass('open');
-    findMatches=[]; findCursor=-1; $('#findCount').text('');
+    $('#findBar').classList.remove('open');
+    findMatches=[]; findCursor=-1; $('#findCount').textContent = '';
     ta.focus();
   }
 
-  $('#findBtn').click(openFind);
-  $('#closeFindBtn').click(closeFindBar);
-  $('#findInput').on('input', runFind);
+  $('#findBtn').addEventListener('click', openFind);
+  $('#closeFindBtn').addEventListener('click', closeFindBar);
+  $('#findInput').addEventListener('input', runFind);
 
   function runFind(){
-    const q = $('#findInput').val();
+    const q = $('#findInput').value;
     findMatches = [];
-    if(!q){ $('#findCount').text(''); return; }
+    if(!q){ $('#findCount').textContent = ''; return; }
     const text = ta.value;
     const re = new RegExp(escapeRe(q), 'gi');
     let m;
     while((m = re.exec(text)) !== null) findMatches.push(m.index);
     findCursor = findMatches.length ? 0 : -1;
-    $('#findCount').text(findMatches.length ? `${findCursor+1}/${findMatches.length}` : '0');
+    $('#findCount').textContent = findMatches.length ? `${findCursor+1}/${findMatches.length}` : '0';
     if(findMatches.length) highlightFind();
   }
 
   function highlightFind(){
     if(findCursor<0||!findMatches.length) return;
     const pos = findMatches[findCursor];
-    const len = $('#findInput').val().length;
+    const len = $('#findInput').value.length;
     ta.focus();
     ta.setSelectionRange(pos, pos+len);
-    $('#findCount').text(`${findCursor+1}/${findMatches.length}`);
+    $('#findCount').textContent = `${findCursor+1}/${findMatches.length}`;
   }
 
-  $('#findNextBtn').click(() => {
+  $('#findNextBtn').addEventListener('click', () => {
     if(!findMatches.length) return;
     findCursor = (findCursor+1)%findMatches.length;
     highlightFind();
   });
 
-  $('#findPrevBtn').click(() => {
+  $('#findPrevBtn').addEventListener('click', () => {
     if(!findMatches.length) return;
     findCursor = (findCursor-1+findMatches.length)%findMatches.length;
     highlightFind();
   });
 
-  $('#replaceOneBtn').click(() => {
-    const q=$('#findInput').val(), r=$('#replaceInput').val();
+  $('#replaceOneBtn').addEventListener('click', () => {
+    const q=$('#findInput').value, r=$('#replaceInput').value;
     if(!q||findCursor<0||!findMatches.length) return;
     const pos=findMatches[findCursor];
     ta.value = ta.value.slice(0,pos)+r+ta.value.slice(pos+q.length);
@@ -996,8 +997,8 @@ $(function(){
     status(`Replaced 1 occurrence`,'ok');
   });
 
-  $('#replaceAllBtn').click(() => {
-    const q=$('#findInput').val(), r=$('#replaceInput').val();
+  $('#replaceAllBtn').addEventListener('click', () => {
+    const q=$('#findInput').value, r=$('#replaceInput').value;
     if(!q) return;
     const re = new RegExp(escapeRe(q),'gi');
     const count = (ta.value.match(re)||[]).length;
@@ -1017,46 +1018,46 @@ $(function(){
     const before = text.slice(0, ta.selectionStart);
     const lineNum = before.split('\n').length;
     const col = before.split('\n').pop().length + 1;
-    $('#statChars').text(chars.toLocaleString());
-    $('#statWords').text(words.toLocaleString());
-    $('#statLines').text(lines.toLocaleString());
-    $('#statSel').text(sel.toLocaleString());
-    $('#statPos').text(`${lineNum}:${col}`);
+    $('#statChars').textContent = chars.toLocaleString();
+    $('#statWords').textContent = words.toLocaleString();
+    $('#statLines').textContent = lines.toLocaleString();
+    $('#statSel').textContent = sel.toLocaleString();
+    $('#statPos').textContent = `${lineNum}:${col}`;
   }
 
   // ─── Context Menu ───
-  $ta.on('contextmenu', function(e){
+  ta.addEventListener('contextmenu', function(e){
     e.preventDefault();
-    const $m = $('#ctxMenu');
-    $m.css({ display:'block', top: e.clientY+'px', left: e.clientX+'px' });
-    const r = $m[0].getBoundingClientRect();
-    if(r.right > window.innerWidth) $m.css('left', (e.clientX - r.width)+'px');
-    if(r.bottom > window.innerHeight) $m.css('top', (e.clientY - r.height)+'px');
+    const m = $('#ctxMenu');
+    m.style.display = 'block'; m.style.top = e.clientY+'px'; m.style.left = e.clientX+'px';
+    const r = m.getBoundingClientRect();
+    if(r.right > window.innerWidth) m.style.left = (e.clientX - r.width)+'px';
+    if(r.bottom > window.innerHeight) m.style.top = (e.clientY - r.height)+'px';
   });
 
-  $(document).on('click', function(){ $('#ctxMenu').hide(); });
-  $ta.on('keydown', function(){ $('#ctxMenu').hide(); });
+  document.addEventListener('click', function(){ $('#ctxMenu').style.display = 'none'; });
+  ta.addEventListener('keydown', function(){ $('#ctxMenu').style.display = 'none'; });
 
   // ─── Clock ───
   function tick(){
     const now = new Date();
-    $('#clock').text(now.toLocaleTimeString('id-ID'));
-    $('#datedisp').text(now.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}));
+    $('#clock').textContent = now.toLocaleTimeString('id-ID');
+    $('#datedisp').textContent = now.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
   }
   tick(); setInterval(tick, 1000);
 
   // ─── Toast ───
   function toast(msg){
-    const $t = $('#toast').text(msg).addClass('show');
-    setTimeout(() => $t.removeClass('show'), 2800);
+    const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2800);
   }
 
   // ─── Status ───
   function status(msg, type='info'){
     const cls = {'ok':'status-ok','err':'status-err','info':'status-info'}[type]||'status-info';
-    $('#statusMsg').attr('class','status-msg '+cls).text(msg);
+    const sm = $('#statusMsg'); sm.className = 'status-msg '+cls; sm.textContent = msg;
     clearTimeout(window._stTimer);
-    window._stTimer = setTimeout(()=>$('#statusMsg').text(''), 2500);
+    window._stTimer = setTimeout(()=>{ $('#statusMsg').textContent = ''; }, 2500);
   }
 
   // ─── Helpers ───
@@ -1071,11 +1072,11 @@ $(function(){
   updateUndoRedo();
   status('Ready','ok');
 
-  $ta.on('keydown', function(e){
+  ta.addEventListener('keydown', function(e){
     if(e.key==='F5'){ e.preventDefault(); return; }
   });
 
-  $(window).on('beforeunload', function(){
+  window.addEventListener('beforeunload', function(){
     saveNote(activeTab, ta.value);
     saveData();
   });
