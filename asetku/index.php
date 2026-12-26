@@ -335,7 +335,7 @@
   <div class="glass rounded-2xl w-full max-w-md mx-4 p-6 sm:p-8 border border-brand-800/50 shadow-2xl shadow-black/50 fade-up" style="animation-duration:0.3s">
     <div class="flex items-center justify-between mb-6">
       <h2 class="font-display text-xl text-white" id="modal-title">Tambah Aset</h2>
-      <button id="btn-close-modal" class="text-brand-700 hover:text-brand-300 transition-colors">
+      <button id="btn-close-modal" class="text-brand-700 hover:text-brand-300 transition-colors" aria-label="Tutup">
         <svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
       </button>
     </div>

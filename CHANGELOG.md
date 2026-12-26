@@ -22,6 +22,7 @@ Format ikut [Keep a Changelog](https://keepachangelog.com/id/1.1.0/). Versi tanp
   - App asli (`paint`, `music-instruments`, `waktukita`, `calendar`) tetap bisa diakses langsung; katalog root dirapikan. (`codevault` kini redirect — frontend-nya native di `/devformat/`.)
 
 ### Fixed
+- **Aksesibilitas — nama untuk kontrol ikon + alt gambar**: dari audit a11y/keamanan/performa se-situs, 5 perbaikan aman: `aria-label="Tutup"` pada tombol-X modal `asetku` (`#btn-close-modal`) dan `devformat` (`#modal-close`, `#view-close`), serta `alt` pada dua `<img>` pratinjau `imgtool` (`#pv-src`, `#pv-out`). Audit juga memastikan **tak ada** celah keamanan dari pola ini (0 `target="_blank"` tanpa `noopener`, 0 link `http://`, semua subresource CDN sudah ber-SRI); script jQuery sinkron di `<head>` sengaja dibiarkan (men-`defer` akan memecah script inline yang memakai `$`).
 - **calc (Programmer)**: tombol digit `0` tidak berfungsi. Click handler membaca `data-action` via jQuery `.data()` yang meng-coerce string `"0"` jadi angka `0`, lalu guard `if (!action) return;` menganggapnya falsy dan langsung keluar — jadi `0` serta angka seperti `10`, `100`, `200` tak bisa diketik. Guard diganti cek absen eksplisit (`undefined` / `null` / `''`), selaras dengan `handleStdAction` dan handler base-update. ([#23](https://github.com/Rebornian48/rebornian48.my.id/pull/23))
 
 ### Added
