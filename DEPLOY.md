@@ -15,8 +15,9 @@ rebornian48/
 │   └── choropleth.js
 ├── waktukita/, choropleth/, basajawatools/, sejarah-indonesia/  # HTML apps
 ├── codevault/                 # backend only: api.php + snippets_data.json + .htaccess (frontend native di /devformat/, index.html = redirect)
-├── geocalc/, konverter/, diff/, zakat/  # redirect stub (meta refresh) ke app pengganti
-├── studio/, wellness/, waktu/  # suite shell (tab + iframe ke mini-app lain)
+├── diff/, zakat/               # redirect stub (meta refresh) ke app pengganti
+├── studio/                     # suite inline (semua tab dalam 1 halaman, tanpa iframe)
+├── wellness/, waktu/           # suite shell (tab + iframe ke mini-app lain)
 ├── support/, devkit/, calc/, asetku/, notepad/, paint/            # PHP apps
 ├── music-instruments/, randomizer/, tuang-sadayana/               # PHP apps
 ├── islamic/{index,imsakiyah,waktu-shalat,zakat}.php    # multi-page app

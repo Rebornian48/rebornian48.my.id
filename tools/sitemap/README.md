@@ -13,7 +13,7 @@ Men-scan semua `*.html` / `*.php` (lewati `.git`, `node_modules`, `tools`,
 `tailadmin-template`) lalu memasukkan halaman yang:
 
 - **bukan** stub redirect — file dengan `<meta http-equiv="refresh">`
-  (geocalc, konverter, diff, zakat, codevault) dikecualikan otomatis;
+  (diff, zakat, codevault) dikecualikan otomatis;
 - punya `<html>` — jadi file backend seperti `codevault/api.php` di-skip.
 
 URL dinormalkan: `index.html` / `index.php` → path folder dengan trailing
