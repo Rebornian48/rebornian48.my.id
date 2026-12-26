@@ -1,4 +1,10 @@
 // ═══════════════════════════════════════════════════════
+// DOM HELPERS
+// ═══════════════════════════════════════════════════════
+const $  = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+
+// ═══════════════════════════════════════════════════════
 // CONSTANTS
 // ═══════════════════════════════════════════════════════
 const GEOJSON_URL = '/assets/json/provinsi.json';
@@ -83,12 +89,12 @@ let map, geoLayer, geoJsonData, detectedNameKey, tooltip;
 // UTILS
 // ═══════════════════════════════════════════════════════
 function showToast(msg, type='info') {
-  const $t = $('#toast');
-  $t.html((type==='success'?'✓ ':type==='error'?'✕ ':'ℹ ')+msg)
-    .attr('class','toast show '+(type==='error'?'error':type==='success'?'success':''))
-    .css('color',type==='success'?'#86efac':type==='error'?'#fca5a5':'#94a3b8');
+  const t = $('#toast');
+  t.innerHTML = (type==='success'?'✓ ':type==='error'?'✕ ':'ℹ ')+msg;
+  t.setAttribute('class','toast show '+(type==='error'?'error':type==='success'?'success':''));
+  t.style.color = type==='success'?'#86efac':type==='error'?'#fca5a5':'#94a3b8';
   clearTimeout(window._tt);
-  window._tt = setTimeout(() => $t.removeClass('show'), 3200);
+  window._tt = setTimeout(() => t.classList.remove('show'), 3200);
 }
 
 function normalizeName(s) {
@@ -330,19 +336,19 @@ function getProvinceName(feature) {
 }
 
 async function loadAndRenderMap() {
-  $('#loadingOverlay').show();
+  $('#loadingOverlay').style.display = 'flex';
   geoJsonData = await loadGeoJSON();
   if (!geoJsonData) {
     showToast('Gagal memuat GeoJSON.', 'error');
-    $('#loadingOverlay').hide();
-    $('#mapStatus').text('Gagal').css('color','#fca5a5');
+    $('#loadingOverlay').style.display = 'none';
+    { const s = $('#mapStatus'); s.textContent = 'Gagal'; s.style.color = '#fca5a5'; }
     return;
   }
   detectedNameKey = detectNameKey(geoJsonData.features);
   renderGeoLayer();
-  $('#mapStatus').text('Siap ✓ · ' + geoJsonData.features.length + ' provinsi').css('color','#86efac');
+  { const s = $('#mapStatus'); s.textContent = 'Siap ✓ · ' + geoJsonData.features.length + ' provinsi'; s.style.color = '#86efac'; }
   showToast('Peta berhasil dimuat!', 'success');
-  $('#loadingOverlay').hide();
+  $('#loadingOverlay').style.display = 'none';
 }
 
 function renderGeoLayer() {
@@ -395,8 +401,8 @@ function themeColor(name) {
 function hoverFeature(e, feature) {
   const name = getProvinceName(feature);
   const matched = matchProvince(name);
-  const unit = $('#dataUnit').val();
-  const label = $('#dataLabel').val() || 'Nilai';
+  const unit = $('#dataUnit').value;
+  const label = $('#dataLabel').value || 'Nilai';
 
   e.target.setStyle({weight:2.5, color: themeColor('--accent') || '#ff3b6b', fillOpacity:.93});
   e.target.bringToFront();
@@ -455,7 +461,7 @@ function resetHighlight() {
 // ═══════════════════════════════════════════════════════
 function renderClassColorsList(n) {
   syncClassColors(n);
-  const unit = $('#dataUnit').val();
+  const unit = $('#dataUnit').value;
   const vals = getAllMapValues();
   const minVal = vals.length ? Math.min(...vals) : 0;
   const maxVal = vals.length ? Math.max(...vals) : 100;
@@ -470,18 +476,20 @@ function renderClassColorsList(n) {
       <span class="cls-label" title="${label}">${label}</span>
     </div>`;
   }
-  $('#classColorsList').html(html);
-  $('#classColorsList .cls-swatch').on('input', function() {
-    const idx = parseInt($(this).data('idx'));
-    classColors[idx] = this.value;
-    renderGeoLayer();
+  $('#classColorsList').innerHTML = html;
+  $$('#classColorsList .cls-swatch').forEach(function(el) {
+    el.addEventListener('input', function() {
+      const idx = parseInt(this.dataset.idx);
+      classColors[idx] = this.value;
+      renderGeoLayer();
+    });
   });
 }
 
 function updateLegend(minVal, maxVal) {
-  const unit = $('#dataUnit').val();
+  const unit = $('#dataUnit').value;
   if (getAllMapValues().length === 0) {
-    $('#legendContent').html('<div style="font-size:11px;color:var(--muted);font-style:italic;">Muat data untuk melihat legenda</div>');
+    $('#legendContent').innerHTML = '<div style="font-size:11px;color:var(--muted);font-style:italic;">Muat data untuk melihat legenda</div>';
     return;
   }
   const breaks = getBreaks(minVal, maxVal);
@@ -495,22 +503,22 @@ function updateLegend(minVal, maxVal) {
     html += `<div class="legend-item"><div class="legend-swatch" style="background:${color};"></div><span>${fmtNum(lo)}${unit?' '+unit:''} &ndash; ${fmtNum(hi)}${unit?' '+unit:''}</span></div>`;
   }
   html += `<div class="legend-item legend-nodata-row"><div class="legend-swatch" style="background:${colorNoData};"></div><span>Tidak ada data</span></div>`;
-  $('#legendContent').html(html);
+  $('#legendContent').innerHTML = html;
   if (colorMode === 'perclass') renderClassColorsList(n);
 }
 
 function updateMapLegendOverlay() {
-  if (!legendVisible) { $('#mapLegendOverlay').addClass('hidden'); return; }
-  const unit = $('#dataUnit').val();
-  const label = $('#dataLabel').val() || 'Data';
+  if (!legendVisible) { $('#mapLegendOverlay').classList.add('hidden'); return; }
+  const unit = $('#dataUnit').value;
+  const label = $('#dataLabel').value || 'Data';
   const vals = getAllMapValues();
-  if (!vals.length) { $('#mapLegendOverlay').addClass('hidden'); return; }
+  if (!vals.length) { $('#mapLegendOverlay').classList.add('hidden'); return; }
   const minVal = Math.min(...vals), maxVal = Math.max(...vals);
   const breaks = getBreaks(minVal, maxVal);
   const n = breaks.length - 1;
   if (n <= 0) return;
   syncClassColors(n);
-  $('#mapLegendTitle').text(label);
+  $('#mapLegendTitle').textContent = label;
   let html = '';
   for (let i = 0; i < n; i++) {
     const color = getClassColor(i, n);
@@ -518,31 +526,31 @@ function updateMapLegendOverlay() {
     html += `<div class="leg-row"><div class="leg-swatch" style="background:${color};"></div><span>${fmtNum(lo)}${unit?' '+unit:''} – ${fmtNum(hi)}${unit?' '+unit:''}</span></div>`;
   }
   html += `<div class="leg-row leg-nodata-row"><div class="leg-swatch" style="background:${colorNoData};"></div><span>Tidak ada data</span></div>`;
-  $('#mapLegendItems').html(html);
-  $('#mapLegendOverlay').removeClass('hidden');
+  $('#mapLegendItems').innerHTML = html;
+  $('#mapLegendOverlay').classList.remove('hidden');
 }
 
 function updateStats(vals) {
-  const unit = $('#dataUnit').val();
+  const unit = $('#dataUnit').value;
   if (!vals.length) {
-    $('#statMin,#statMax,#statAvg,#statCount').text('—');
-    $('#statSurplusCard,#statDeficitCard').addClass('hidden');
+    $$('#statMin,#statMax,#statAvg,#statCount').forEach(el => el.textContent = '—');
+    $$('#statSurplusCard,#statDeficitCard').forEach(el => el.classList.add('hidden'));
     return;
   }
   const mn = Math.min(...vals), mx = Math.max(...vals);
   const avg = vals.reduce((a,b) => a+b, 0) / vals.length;
-  $('#statMin').text(fmtNum(mn)+(unit?' '+unit:''));
-  $('#statMax').text(fmtNum(mx)+(unit?' '+unit:''));
-  $('#statAvg').text(fmtNum(avg)+(unit?' '+unit:''));
-  $('#statCount').text(vals.length+'/38');
+  $('#statMin').textContent = fmtNum(mn)+(unit?' '+unit:'');
+  $('#statMax').textContent = fmtNum(mx)+(unit?' '+unit:'');
+  $('#statAvg').textContent = fmtNum(avg)+(unit?' '+unit:'');
+  $('#statCount').textContent = vals.length+'/38';
   if (appMode === 'neraca') {
     const surp = PROVINCE_NAMES.filter(p => { const n=getNeracaObj(p).neraca; return n!==null&&n>0; }).length;
     const defi = PROVINCE_NAMES.filter(p => { const n=getNeracaObj(p).neraca; return n!==null&&n<0; }).length;
-    $('#statSurplusCard,#statDeficitCard').removeClass('hidden');
-    $('#statSurplus').text(surp+' prov');
-    $('#statDeficit').text(defi+' prov');
+    $$('#statSurplusCard,#statDeficitCard').forEach(el => el.classList.remove('hidden'));
+    $('#statSurplus').textContent = surp+' prov';
+    $('#statDeficit').textContent = defi+' prov';
   } else {
-    $('#statSurplusCard,#statDeficitCard').addClass('hidden');
+    $$('#statSurplusCard,#statDeficitCard').forEach(el => el.classList.add('hidden'));
   }
 }
 
@@ -550,8 +558,8 @@ function updateStats(vals) {
 // TABLE
 // ═══════════════════════════════════════════════════════
 function rebuildTable() {
-  const unit = $('#dataUnit').val();
-  const label = $('#dataLabel').val() || 'Data';
+  const unit = $('#dataUnit').value;
+  const label = $('#dataLabel').value || 'Data';
   const natVal = getTotalNational('val');
   const natProd = getTotalNational('prod'), natNeed = getTotalNational('need');
   const natNeraca = natProd - natNeed;
@@ -567,7 +575,7 @@ function rebuildTable() {
            <th>Neraca${unit?' ('+unit+')':''}</th><th>% Neraca</th>`;
   }
   hd += '</tr>';
-  $('#tableHead').html(hd);
+  $('#tableHead').innerHTML = hd;
 
   let rows = ''; let num = 1;
   const regAgg = getRegionalAgg();
@@ -628,7 +636,7 @@ function rebuildTable() {
   }
   ntr += '</tr>';
   rows += ntr;
-  $('#tableBody').html(rows);
+  $('#tableBody').innerHTML = rows;
 }
 
 // ═══════════════════════════════════════════════════════
@@ -636,62 +644,62 @@ function rebuildTable() {
 // ═══════════════════════════════════════════════════════
 function setMode(mode) {
   appMode = mode;
-  $('#tabTunggal').toggleClass('active', mode==='tunggal');
-  $('#tabNeraca').toggleClass('active', mode==='neraca');
+  $('#tabTunggal').classList.toggle('active', mode==='tunggal');
+  $('#tabNeraca').classList.toggle('active', mode==='neraca');
   if (mode === 'tunggal') {
-    $('#modeDesc').text('Tampilkan satu nilai per provinsi dengan persentase terhadap total nasional.');
-    $('#csvFormatHint').text('Kolom: Provinsi, Nilai');
-    $('#neracaMapBy').addClass('hidden');
+    $('#modeDesc').textContent = 'Tampilkan satu nilai per provinsi dengan persentase terhadap total nasional.';
+    $('#csvFormatHint').textContent = 'Kolom: Provinsi, Nilai';
+    $('#neracaMapBy').classList.add('hidden');
   } else {
-    $('#modeDesc').text('Input produksi & kebutuhan per provinsi. Neraca = Produksi − Kebutuhan.');
-    $('#csvFormatHint').text('Kolom: Provinsi, Produksi, Kebutuhan');
-    $('#neracaMapBy').removeClass('hidden');
+    $('#modeDesc').textContent = 'Input produksi & kebutuhan per provinsi. Neraca = Produksi − Kebutuhan.';
+    $('#csvFormatHint').textContent = 'Kolom: Provinsi, Produksi, Kebutuhan';
+    $('#neracaMapBy').classList.remove('hidden');
   }
   onDataChange();
   renderGeoLayer();
 }
 
-$('#mapBySelect').on('change', function() { mapBy = $(this).val(); onDataChange(); renderGeoLayer(); });
+$('#mapBySelect').addEventListener('change', function() { mapBy = this.value; onDataChange(); renderGeoLayer(); });
 
 // ═══════════════════════════════════════════════════════
 // DROPDOWNS
 // ═══════════════════════════════════════════════════════
 const DROPDOWNS = ['#dlDrop', '#tplDrop', '#expDrop'];
 function closeAllDropdowns(except) {
-  DROPDOWNS.forEach(id => { if (id !== except) $(id).addClass('hidden'); });
+  DROPDOWNS.forEach(id => { if (id !== except) $(id).classList.add('hidden'); });
 }
 function toggleDropdown(id) {
-  const isHidden = $(id).hasClass('hidden');
+  const isHidden = $(id).classList.contains('hidden');
   closeAllDropdowns(null);
-  if (isHidden) $(id).removeClass('hidden');
-  else $(id).addClass('hidden');
+  if (isHidden) $(id).classList.remove('hidden');
+  else $(id).classList.add('hidden');
 }
-$('#btnDlToggle').on('click', e => { e.stopPropagation(); toggleDropdown('#dlDrop'); });
-$('#btnTemplate').on('click', e => { e.stopPropagation(); toggleDropdown('#tplDrop'); });
-$('#btnExportTable').on('click', e => { e.stopPropagation(); toggleDropdown('#expDrop'); });
-$(document).on('click', () => closeAllDropdowns(null));
-$(DROPDOWNS.join(',')).on('click', e => e.stopPropagation());
+$('#btnDlToggle').addEventListener('click', e => { e.stopPropagation(); toggleDropdown('#dlDrop'); });
+$('#btnTemplate').addEventListener('click', e => { e.stopPropagation(); toggleDropdown('#tplDrop'); });
+$('#btnExportTable').addEventListener('click', e => { e.stopPropagation(); toggleDropdown('#expDrop'); });
+document.addEventListener('click', () => closeAllDropdowns(null));
+DROPDOWNS.forEach(id => $(id).addEventListener('click', e => e.stopPropagation()));
 
 // ═══════════════════════════════════════════════════════
 // TEMPLATE
 // ═══════════════════════════════════════════════════════
 function getTemplateData() {
-  const label = $('#dataLabel').val() || 'Nilai';
+  const label = $('#dataLabel').value || 'Nilai';
   if (appMode === 'tunggal') {
     return { headers: ['Provinsi', label], rows: PROVINCE_NAMES.map(p => [p, '']) };
   } else {
     return { headers: ['Provinsi', 'Produksi', 'Kebutuhan'], rows: PROVINCE_NAMES.map(p => [p, '', '']) };
   }
 }
-$('#btnTplCSV').on('click', function() {
-  $('#tplDrop').addClass('hidden');
+$('#btnTplCSV').addEventListener('click', function() {
+  $('#tplDrop').classList.add('hidden');
   const {headers, rows} = getTemplateData();
   const csv = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
   dlBlob(new Blob([csv], {type:'text/csv;charset=utf-8;'}), 'template_peta_indonesia.csv');
   showToast('Template CSV diunduh!', 'success');
 });
-$('#btnTplXLSX').on('click', function() {
-  $('#tplDrop').addClass('hidden');
+$('#btnTplXLSX').addEventListener('click', function() {
+  $('#tplDrop').classList.add('hidden');
   const {headers, rows} = getTemplateData();
   const ws = XLSX.utils.aoa_to_sheet([headers, ...rows]);
   ws['!cols'] = headers.map(h => ({wch: Math.max(h.length+4, 18)}));
@@ -704,7 +712,7 @@ $('#btnTplXLSX').on('click', function() {
 // ═══════════════════════════════════════════════════════
 // UPLOAD
 // ═══════════════════════════════════════════════════════
-$('#csvUpload').on('change', function(e) {
+$('#csvUpload').addEventListener('change', function(e) {
   const file = e.target.files[0]; if (!file) return;
   const name = file.name.toLowerCase();
   if (name.endsWith('.xlsx') || name.endsWith('.xls')) {
@@ -740,16 +748,17 @@ $('#csvUpload').on('change', function(e) {
   this.value = '';
 });
 
-$('.upload-area')
-  .on('dragover', e => { e.preventDefault(); $(e.currentTarget).css('border-color','var(--accent)'); })
-  .on('dragleave', e => $(e.currentTarget).css('border-color',''))
-  .on('drop', function(e) {
+$$('.upload-area').forEach(function(area) {
+  area.addEventListener('dragover', e => { e.preventDefault(); e.currentTarget.style.borderColor = 'var(--accent)'; });
+  area.addEventListener('dragleave', e => { e.currentTarget.style.borderColor = ''; });
+  area.addEventListener('drop', function(e) {
     e.preventDefault();
-    $(this).css('border-color','');
-    const file = e.originalEvent.dataTransfer.files[0];
+    this.style.borderColor = '';
+    const file = e.dataTransfer.files[0];
     if (!file) return;
     Papa.parse(file, {header:true, skipEmptyLines:true, complete: r => processCSV(r.data, r.meta.fields)});
   });
+});
 
 function processCSV(rows, fields) {
   if (!fields || fields.length < 2) { showToast('Format tidak valid: minimal 2 kolom.', 'error'); return; }
@@ -798,13 +807,13 @@ function processCSV(rows, fields) {
 // ═══════════════════════════════════════════════════════
 function buildManualTable() {
   const isN = appMode === 'neraca';
-  $('#modalTitle').text(isN ? 'Edit Produksi & Kebutuhan' : 'Edit Data Manual');
-  $('#modalSubtitle').text(isN ? 'Isi produksi dan kebutuhan per provinsi' : 'Isi nilai untuk setiap provinsi');
+  $('#modalTitle').textContent = isN ? 'Edit Produksi & Kebutuhan' : 'Edit Data Manual';
+  $('#modalSubtitle').textContent = isN ? 'Isi produksi dan kebutuhan per provinsi' : 'Isi nilai untuk setiap provinsi';
   let head = '<tr><th style="width:28px;">#</th><th>Provinsi</th><th>Regional</th>';
   if (isN) head += '<th>Produksi</th><th>Kebutuhan</th>';
   else head += '<th>Nilai</th>';
   head += '</tr>';
-  $('#miHead').html(head);
+  $('#miHead').innerHTML = head;
   let body = '';
   PROVINCE_NAMES.forEach((p, i) => {
     const reg = PROV_REGION[p] || '—';
@@ -820,61 +829,61 @@ function buildManualTable() {
     }
     body += '</tr>';
   });
-  $('#miBody').html(body);
+  $('#miBody').innerHTML = body;
 }
 
-$('#btnManualEdit').on('click', () => { buildManualTable(); $('#modalEdit').addClass('active'); });
-$('#btnCloseModal,#btnCancelModal').on('click', () => $('#modalEdit').removeClass('active'));
-$('#modalEdit').on('click', function(e) { if (e.target === this) $(this).removeClass('active'); });
+$('#btnManualEdit').addEventListener('click', () => { buildManualTable(); $('#modalEdit').classList.add('active'); });
+$$('#btnCloseModal,#btnCancelModal').forEach(el => el.addEventListener('click', () => $('#modalEdit').classList.remove('active')));
+$('#modalEdit').addEventListener('click', function(e) { if (e.target === this) this.classList.remove('active'); });
 
-$('#btnApplyManual').on('click', () => {
+$('#btnApplyManual').addEventListener('click', () => {
   if (appMode === 'tunggal') {
     provinceVal = {};
-    $('.mi-val').each(function() {
-      const p = $(this).data('prov'), v = $(this).val();
+    $$('.mi-val').forEach(function(el) {
+      const p = el.dataset.prov, v = el.value;
       if (v !== '' && !isNaN(parseFloat(v))) provinceVal[p] = parseFloat(v);
     });
   } else {
     provinceProd = {}; provinceNeed = {};
-    $('.mi-prod').each(function() {
-      const p = $(this).data('prov'), v = $(this).val();
+    $$('.mi-prod').forEach(function(el) {
+      const p = el.dataset.prov, v = el.value;
       if (v !== '' && !isNaN(parseFloat(v))) provinceProd[p] = parseFloat(v);
     });
-    $('.mi-need').each(function() {
-      const p = $(this).data('prov'), v = $(this).val();
+    $$('.mi-need').forEach(function(el) {
+      const p = el.dataset.prov, v = el.value;
       if (v !== '' && !isNaN(parseFloat(v))) provinceNeed[p] = parseFloat(v);
     });
   }
   onDataChange();
   renderGeoLayer();
-  $('#modalEdit').removeClass('active');
+  $('#modalEdit').classList.remove('active');
   showToast('Data diterapkan!', 'success');
 });
 
-$('#btnFillSample').on('click', () => {
+$('#btnFillSample').addEventListener('click', () => {
   const samples = [5274871,14799361,5534472,6394087,3548228,8467432,1934269,9007848,1455678,2028169,
                    10770487,48683861,36516035,3668719,41151353,12448696,4317404,5261085,5456186,5414390,
                    2660209,4119794,3553143,697485,2621923,3020276,9073509,2702473,1171681,1419229,
                    1848923,1274273,1134068,4303707,450000,600000,900000,350000];
   if (appMode === 'tunggal') {
-    $('.mi-val').each(function(i) { $(this).val(samples[i] || Math.floor(Math.random()*5000000+100000)); });
+    $$('.mi-val').forEach(function(el, i) { el.value = samples[i] || Math.floor(Math.random()*5000000+100000); });
   } else {
-    $('.mi-prod').each(function(i) { $(this).val(samples[i] || Math.floor(Math.random()*5000000+100000)); });
-    $('.mi-need').each(function(i) { $(this).val(Math.floor((samples[i]||3000000) * (0.7+Math.random()*0.6))); });
+    $$('.mi-prod').forEach(function(el, i) { el.value = samples[i] || Math.floor(Math.random()*5000000+100000); });
+    $$('.mi-need').forEach(function(el, i) { el.value = Math.floor((samples[i]||3000000) * (0.7+Math.random()*0.6)); });
   }
 });
 
-$('#btnClearAll').on('click', () => $('.mi-val,.mi-prod,.mi-need').val(''));
+$('#btnClearAll').addEventListener('click', () => $$('.mi-val,.mi-prod,.mi-need').forEach(el => el.value = ''));
 
 // ═══════════════════════════════════════════════════════
 // COLOR CONTROLS
 // ═══════════════════════════════════════════════════════
 function setColorMode(mode) {
   colorMode = mode;
-  $('#tabGradient').toggleClass('active', mode==='gradient');
-  $('#tabPerClass').toggleClass('active', mode==='perclass');
-  $('#gradientMode').toggleClass('hidden', mode==='perclass');
-  $('#perclassMode').toggleClass('hidden', mode==='gradient');
+  $('#tabGradient').classList.toggle('active', mode==='gradient');
+  $('#tabPerClass').classList.toggle('active', mode==='perclass');
+  $('#gradientMode').classList.toggle('hidden', mode==='perclass');
+  $('#perclassMode').classList.toggle('hidden', mode==='gradient');
   if (mode === 'perclass') {
     classColors = [];
     const vals = getAllMapValues();
@@ -884,7 +893,7 @@ function setColorMode(mode) {
   renderGeoLayer();
 }
 
-$('#btnSyncFromGradient').on('click', function() {
+$('#btnSyncFromGradient').addEventListener('click', function() {
   classColors = [];
   const vals = getAllMapValues();
   const n = getBreaks(vals.length?Math.min(...vals):0, vals.length?Math.max(...vals):100).length - 1;
@@ -894,26 +903,26 @@ $('#btnSyncFromGradient').on('click', function() {
 
 function toggleLegendOverlay() {
   legendVisible = !legendVisible;
-  $('#btnToggleLegend').text(legendVisible ? 'Sembunyikan ▴' : 'Tampil di Peta ▾');
+  $('#btnToggleLegend').textContent = legendVisible ? 'Sembunyikan ▴' : 'Tampil di Peta ▾';
   updateMapLegendOverlay();
 }
 
-$('#colorMin').on('input', function() {
-  colorMin = this.value; $('#colorMinHex').text(colorMin);
+$('#colorMin').addEventListener('input', function() {
+  colorMin = this.value; $('#colorMinHex').textContent = colorMin;
   classColors = []; updateGP(); renderGeoLayer();
-  $('.color-preset').removeClass('active');
+  $$('.color-preset').forEach(el => el.classList.remove('active'));
 });
-$('#colorMax').on('input', function() {
-  colorMax = this.value; $('#colorMaxHex').text(colorMax);
+$('#colorMax').addEventListener('input', function() {
+  colorMax = this.value; $('#colorMaxHex').textContent = colorMax;
   classColors = []; updateGP(); renderGeoLayer();
-  $('.color-preset').removeClass('active');
+  $$('.color-preset').forEach(el => el.classList.remove('active'));
 });
-$('#colorNoData').on('input', function() {
+$('#colorNoData').addEventListener('input', function() {
   colorNoData = this.value; renderGeoLayer(); updateMapLegendOverlay();
 });
-$('#colorSteps').on('input', function() {
+$('#colorSteps').addEventListener('input', function() {
   numSteps = parseInt(this.value);
-  $('#stepsLabel').text(numSteps);
+  $('#stepsLabel').textContent = numSteps;
   classColors = [];
   if (intervalMode === 'custom') autoFillBreaks();
   renderGeoLayer();
@@ -927,32 +936,34 @@ function onDataChange() {
   }
 }
 
-$('.color-preset').on('click', function() {
-  colorMin = $(this).data('min');
-  colorMax = $(this).data('max');
-  $('#colorMin').val(colorMin); $('#colorMax').val(colorMax);
-  $('#colorMinHex').text(colorMin); $('#colorMaxHex').text(colorMax);
-  classColors = []; updateGP(); renderGeoLayer();
-  $('.color-preset').removeClass('active'); $(this).addClass('active');
+$$('.color-preset').forEach(function(preset) {
+  preset.addEventListener('click', function() {
+    colorMin = this.dataset.min;
+    colorMax = this.dataset.max;
+    $('#colorMin').value = colorMin; $('#colorMax').value = colorMax;
+    $('#colorMinHex').textContent = colorMin; $('#colorMaxHex').textContent = colorMax;
+    classColors = []; updateGP(); renderGeoLayer();
+    $$('.color-preset').forEach(el => el.classList.remove('active')); this.classList.add('active');
+  });
 });
 
 function updateGP() {
-  $('#gradientPreview').css('background', `linear-gradient(to right,${colorMin},${colorMax})`);
+  $('#gradientPreview').style.background = `linear-gradient(to right,${colorMin},${colorMax})`;
 }
 
-$('#dataLabel,#dataUnit').on('input', () => {
+$$('#dataLabel,#dataUnit').forEach(el => el.addEventListener('input', () => {
   const v = getAllMapValues();
   if (v.length) updateLegend(Math.min(...v), Math.max(...v));
   rebuildTable();
   updateMapLegendOverlay();
-});
+}));
 
 // ═══════════════════════════════════════════════════════
 // EXPORT
 // ═══════════════════════════════════════════════════════
 function buildTableMatrix() {
-  const unit = $('#dataUnit').val();
-  const label = $('#dataLabel').val() || 'Data';
+  const unit = $('#dataUnit').value;
+  const label = $('#dataLabel').value || 'Data';
   const natVal = getTotalNational('val');
   const natProd = getTotalNational('prod'), natNeed = getTotalNational('need');
   const natNer = natProd - natNeed;
@@ -998,16 +1009,16 @@ function dlBlob(blob, name) {
   setTimeout(() => URL.revokeObjectURL(url), 3000);
 }
 
-$('#btnExpCSV').on('click', function() {
-  $('#expDrop').addClass('hidden');
+$('#btnExpCSV').addEventListener('click', function() {
+  $('#expDrop').classList.add('hidden');
   const rows = buildTableMatrix();
   const csv = rows.map(r => r.map(c => c===null||c===undefined ? '' : String(c)).join(',')).join('\n');
   dlBlob(new Blob([csv], {type:'text/csv;charset=utf-8;'}), 'tabel_peta_indonesia.csv');
   showToast('Tabel CSV diekspor!', 'success');
 });
 
-$('#btnExpXLSX').on('click', function() {
-  $('#expDrop').addClass('hidden');
+$('#btnExpXLSX').addEventListener('click', function() {
+  $('#expDrop').classList.add('hidden');
   const rows = buildTableMatrix();
   const ws = XLSX.utils.aoa_to_sheet(rows);
   const numCols = rows[0].length;
@@ -1021,8 +1032,8 @@ $('#btnExpXLSX').on('click', function() {
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, 'Data Provinsi');
 
-  const unit = $('#dataUnit').val();
-  const label = $('#dataLabel').val() || 'Data';
+  const unit = $('#dataUnit').value;
+  const label = $('#dataLabel').value || 'Data';
   const regAgg = getRegionalAgg();
   const sumRows = [['Kawasan','Provinsi (jml)']];
   if (appMode === 'tunggal') sumRows[0].push(label+(unit?' ('+unit+')':''), '% Nasional');
@@ -1053,9 +1064,11 @@ $('#btnExpXLSX').on('click', function() {
 // ═══════════════════════════════════════════════════════
 // DOWNLOAD MAP (SVG/PNG)
 // ═══════════════════════════════════════════════════════
-$('#dlDrop').on('click', '.dl-opt', function() {
-  const fmt = $(this).data('fmt');
-  $('#dlDrop').addClass('hidden');
+$('#dlDrop').addEventListener('click', function(e) {
+  const opt = e.target.closest('.dl-opt');
+  if (!opt || !this.contains(opt)) return;
+  const fmt = opt.dataset.fmt;
+  $('#dlDrop').classList.add('hidden');
   if (!geoJsonData) { showToast('Peta belum dimuat.', 'error'); return; }
   showToast('Menyiapkan ekspor ' + fmt.toUpperCase() + '…');
   setTimeout(() => exportMap(fmt), 100);
@@ -1117,7 +1130,7 @@ function featurePathD(feature, project) {
 }
 
 function buildSVG(W, H, PAD, SCALE, project, minVal, maxVal) {
-  const unit = $('#dataUnit').val(), label = $('#dataLabel').val() || 'Data';
+  const unit = $('#dataUnit').value, label = $('#dataLabel').value || 'Data';
   const stroke = themeColor('--border-strong') || '#14213d';
   const bg = themeColor('--surface') || '#ffffff';
   const border = themeColor('--border') || '#e6dfce';
@@ -1173,7 +1186,7 @@ function buildPNG(W, H, PAD, SCALE, project, minVal, maxVal) {
     ctx.fillStyle = `rgba(${r},${g},${b},${alpha})`; ctx.fill();
     ctx.strokeStyle = borderStrong; ctx.lineWidth = .8*SCALE; ctx.stroke();
   });
-  const unit = $('#dataUnit').val(), label = $('#dataLabel').val() || 'Data';
+  const unit = $('#dataUnit').value, label = $('#dataLabel').value || 'Data';
   const pngBreaks = getBreaks(minVal, maxVal);
   const pngN = pngBreaks.length - 1;
   syncClassColors(pngN);
@@ -1232,10 +1245,10 @@ function dlFile(url, name) {
 // ═══════════════════════════════════════════════════════
 function setIntervalMode(mode) {
   intervalMode = mode;
-  $('#tabEqual').toggleClass('active', mode==='equal');
-  $('#tabCustom').toggleClass('active', mode==='custom');
-  $('#equalSection').toggleClass('hidden', mode==='custom');
-  $('#customSection').toggleClass('hidden', mode==='equal');
+  $('#tabEqual').classList.toggle('active', mode==='equal');
+  $('#tabCustom').classList.toggle('active', mode==='custom');
+  $('#equalSection').classList.toggle('hidden', mode==='custom');
+  $('#customSection').classList.toggle('hidden', mode==='equal');
   if (mode === 'custom') {
     if (customBreaks.length !== numSteps - 1) autoFillBreaks();
     else renderBreakInputs();
@@ -1270,24 +1283,28 @@ function renderBreakInputs() {
     html += `<input class="br-input" type="number" step="any" data-idx="${i}" value="${customBreaks[i]}">`;
   }
   html += `<span class="br-arrow">›</span><span class="br-fixed">${fmtNum(mx)}</span>`;
-  $('#breaksWrap').html(html);
+  $('#breaksWrap').innerHTML = html;
 
-  $('#breaksWrap .br-input').on('input change', function() {
-    const idx = parseInt($(this).data('idx'));
-    const v = parseFloat($(this).val());
-    const prev = idx === 0 ? mn : customBreaks[idx-1];
-    const next = idx === customBreaks.length-1 ? mx : customBreaks[idx+1];
-    if (isNaN(v) || v <= prev || v >= next) {
-      $(this).addClass('invalid');
-    } else {
-      $(this).removeClass('invalid');
-      customBreaks[idx] = v;
-      renderGeoLayer();
-    }
+  $$('#breaksWrap .br-input').forEach(function(el) {
+    const handler = function() {
+      const idx = parseInt(this.dataset.idx);
+      const v = parseFloat(this.value);
+      const prev = idx === 0 ? mn : customBreaks[idx-1];
+      const next = idx === customBreaks.length-1 ? mx : customBreaks[idx+1];
+      if (isNaN(v) || v <= prev || v >= next) {
+        this.classList.add('invalid');
+      } else {
+        this.classList.remove('invalid');
+        customBreaks[idx] = v;
+        renderGeoLayer();
+      }
+    };
+    el.addEventListener('input', handler);
+    el.addEventListener('change', handler);
   });
 }
 
-$('#btnAutoBreaks').on('click', function() {
+$('#btnAutoBreaks').addEventListener('click', function() {
   autoFillBreaks();
   renderGeoLayer();
 });
@@ -1295,7 +1312,7 @@ $('#btnAutoBreaks').on('click', function() {
 // ═══════════════════════════════════════════════════════
 // BOOT
 // ═══════════════════════════════════════════════════════
-$(document).ready(async () => {
+document.addEventListener('DOMContentLoaded', async () => {
   initMap();
   await loadAndRenderMap();
 });
