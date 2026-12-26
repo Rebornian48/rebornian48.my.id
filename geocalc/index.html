@@ -4,7 +4,6 @@
 <meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
 <title>GeoCalc — Kalkulator Geometri</title>
 <link rel="stylesheet" href="/geocalc/tw.css">
-<script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha384-1H217gwSVyLSIfaLxHbE7dRb3v4mYCKbpQvzx0cegeju1MVsGrX5xXxAvs/HgeFs" crossorigin="anonymous"></script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" integrity="sha512-SnH5WK+bZxgPHs44uWIX+LLJAJ9/2PkPKZ5QiAj6Ta86w+fsb2TkcmfRyVX3pBnMFcV7oQPJkl9QevSCWr3W6A==" crossorigin="anonymous" referrerpolicy="no-referrer"/>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -756,45 +755,48 @@ const shapes3d=[
 ];
 
 /* ═══ LOGIC ═══ */
+const $=s=>document.querySelector(s);
+const $$=s=>document.querySelectorAll(s);
 let cur=null;
 function renderCards(list,cid){
-  const $c=$(`#${cid}`).empty();
-  list.forEach(s=>$c.append(`<div class="scard" data-id="${s.id}" onclick="selectShape('${s.id}','${cid==='shapes2d'?'2d':'3d'}')"><div class="si"><i class="fa-solid ${s.icon}"></i></div><p class="sn">${s.name}</p></div>`));
+  const c=document.getElementById(cid);c.innerHTML='';
+  list.forEach(s=>c.insertAdjacentHTML('beforeend',`<div class="scard" data-id="${s.id}" onclick="selectShape('${s.id}','${cid==='shapes2d'?'2d':'3d'}')"><div class="si"><i class="fa-solid ${s.icon}"></i></div><p class="sn">${s.name}</p></div>`));
 }
 function selectShape(id,dim){
   const list=dim==='2d'?shapes2d:shapes3d;
   cur=list.find(s=>s.id===id);if(!cur)return;
-  $(`#shapes${dim} .scard`).removeClass('active');
-  $(`#shapes${dim} .scard[data-id="${id}"]`).addClass('active');
-  $('#emptyState').hide();$('#calcArea').show().addClass('fade-up');
-  $('#calcIcon').attr('class',`fa-solid ${cur.icon}`);
-  $('#calcTitle').text(cur.name);
-  $('#calcSub').text(dim==='2d'?'2 Dimensi':'3 Dimensi');
-  $('#svgPreview').html(cur.svgFn());
-  const $f=$('#inputFields').empty();
-  cur.inputs.forEach(inp=>$f.append(`<div><label class="f-label">${inp.label}</label><input type="number" id="inp_${inp.id}" class="f-input" placeholder="${inp.ph}" min="0" step="any"/></div>`));
-  const $fc=$('#formulaContent').empty();
-  cur.formulas.forEach(f=>$fc.append(`<p style="color:var(--accent);font-weight:700;margin-bottom:3px">${f}</p>`));
-  $('#resultsContainer').html(`<div style="text-align:center;color:var(--muted);padding:20px 0"><i class="fa-regular fa-circle-question" style="font-size:36px;display:block;margin-bottom:10px;opacity:.25"></i><p style="font-family:'JetBrains Mono',monospace;font-size:11px">Masukkan nilai & tekan hitung</p></div>`);
-  setTimeout(()=>$(`#inp_${cur.inputs[0].id}`).focus(),100);
+  $$(`#shapes${dim} .scard`).forEach(el=>el.classList.remove('active'));
+  $(`#shapes${dim} .scard[data-id="${id}"]`)?.classList.add('active');
+  $('#emptyState').style.display='none';
+  const area=$('#calcArea');area.style.display='';area.classList.add('fade-up');
+  $('#calcIcon').setAttribute('class',`fa-solid ${cur.icon}`);
+  $('#calcTitle').textContent=cur.name;
+  $('#calcSub').textContent=dim==='2d'?'2 Dimensi':'3 Dimensi';
+  $('#svgPreview').innerHTML=cur.svgFn();
+  const f=$('#inputFields');f.innerHTML='';
+  cur.inputs.forEach(inp=>f.insertAdjacentHTML('beforeend',`<div><label class="f-label">${inp.label}</label><input type="number" id="inp_${inp.id}" class="f-input" placeholder="${inp.ph}" min="0" step="any"/></div>`));
+  const fc=$('#formulaContent');fc.innerHTML='';
+  cur.formulas.forEach(ff=>fc.insertAdjacentHTML('beforeend',`<p style="color:var(--accent);font-weight:700;margin-bottom:3px">${ff}</p>`));
+  $('#resultsContainer').innerHTML=`<div style="text-align:center;color:var(--muted);padding:20px 0"><i class="fa-regular fa-circle-question" style="font-size:36px;display:block;margin-bottom:10px;opacity:.25"></i><p style="font-family:'JetBrains Mono',monospace;font-size:11px">Masukkan nilai & tekan hitung</p></div>`;
+  setTimeout(()=>$(`#inp_${cur.inputs[0].id}`)?.focus(),100);
 }
 function calculate(){
   if(!cur)return;
   const v={};let ok=true;
   cur.inputs.forEach(inp=>{
-    const n=parseFloat($(`#inp_${inp.id}`).val());
-    const $el=$(`#inp_${inp.id}`);
-    if(isNaN(n)||n<=0){$el.addClass('err');ok=false;}
-    else{$el.removeClass('err');v[inp.id]=n;}
+    const el=$(`#inp_${inp.id}`);
+    const n=parseFloat(el.value);
+    if(isNaN(n)||n<=0){el.classList.add('err');ok=false;}
+    else{el.classList.remove('err');v[inp.id]=n;}
   });
-  if(!ok){$('#resultsContainer').html(`<div style="text-align:center;padding:20px"><i class="fa-solid fa-triangle-exclamation" style="font-size:32px;color:var(--accent);display:block;margin-bottom:10px"></i><p style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted)">Semua nilai harus angka positif!</p></div>`);return;}
+  if(!ok){$('#resultsContainer').innerHTML=`<div style="text-align:center;padding:20px"><i class="fa-solid fa-triangle-exclamation" style="font-size:32px;color:var(--accent);display:block;margin-bottom:10px"></i><p style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted)">Semua nilai harus angka positif!</p></div>`;return;}
   const res=cur.calc(v);
   let html=`<div class="fade-up">`;
   res.forEach(r=>{
     const disp=fmt(r.value);
     html+=`<div class="res-card" style="border-left:5px solid ${r.c}"><p class="res-lbl">${r.label}</p><p class="res-val" style="color:${r.c}">${disp}</p><span class="res-unit">${r.unit}</span></div>`;
   });
-  html+=`</div>`;$('#resultsContainer').html(html);
+  html+=`</div>`;$('#resultsContainer').innerHTML=html;
 }
 function fmt(val){
   const n=parseFloat(val);
@@ -804,27 +806,25 @@ function fmt(val){
   return clean.toLocaleString('id-ID',{minimumFractionDigits:2,maximumFractionDigits:6});
 }
 function switchDim(dim){
-  $('#tab2d,#tab3d').removeClass('active');$(`#tab${dim}`).addClass('active');
-  $('.panel').removeClass('active');$(`#panel${dim}`).addClass('active');
-  cur=null;$('#calcArea').hide().removeClass('fade-up');$('#emptyState').show();
+  $$('#tab2d,#tab3d').forEach(el=>el.classList.remove('active'));$(`#tab${dim}`)?.classList.add('active');
+  $$('.panel').forEach(el=>el.classList.remove('active'));$(`#panel${dim}`)?.classList.add('active');
+  cur=null;const area=$('#calcArea');area.style.display='none';area.classList.remove('fade-up');$('#emptyState').style.display='';
+}
+function syncThemeUI(t){
+  $('#themeIcon')?.setAttribute('class',t==='dark'?'fa-solid fa-moon':'fa-solid fa-sun');
+  const l=$('#themeLabel');if(l)l.textContent=t==='dark'?'Dark':'Light';
+  if(cur)$('#svgPreview').innerHTML=cur.svgFn();
 }
 function applyTheme(t){
-  $('html').attr('data-theme',t);localStorage.setItem('rebornian.theme',t);
-  if(t==='dark'){$('#themeIcon').attr('class','fa-solid fa-moon');$('#themeLabel').text('Dark');}
-  else{$('#themeIcon').attr('class','fa-solid fa-sun');$('#themeLabel').text('Light');}
-  if(cur){$('#svgPreview').html(cur.svgFn());}
+  document.documentElement.setAttribute('data-theme',t);localStorage.setItem('rebornian.theme',t);
+  syncThemeUI(t);
 }
-$('#themeToggle').on('click',()=>applyTheme($('html').attr('data-theme')==='dark'?'light':'dark'));
 // sync with brand bar toggle
-window.addEventListener('r48:theme',e=>{
-  const t=e.detail.theme;
-  if(t==='dark'){$('#themeIcon').attr('class','fa-solid fa-moon');$('#themeLabel').text('Dark');}
-  else{$('#themeIcon').attr('class','fa-solid fa-sun');$('#themeLabel').text('Light');}
-  if(cur){$('#svgPreview').html(cur.svgFn());}
-});
-$(document).on('keydown','#inputFields input',function(e){if(e.key==='Enter')calculate();});
-$(function(){
-  applyTheme($('html').attr('data-theme')||'light');
+window.addEventListener('r48:theme',e=>syncThemeUI(e.detail.theme));
+document.addEventListener('keydown',e=>{if(e.target.matches('#inputFields input')&&e.key==='Enter')calculate();});
+document.addEventListener('DOMContentLoaded',()=>{
+  $('#themeToggle')?.addEventListener('click',()=>applyTheme(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark'));
+  applyTheme(document.documentElement.getAttribute('data-theme')||'light');
   renderCards(shapes2d,'shapes2d');
   renderCards(shapes3d,'shapes3d');
 });
