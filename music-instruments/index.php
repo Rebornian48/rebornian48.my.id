@@ -7,7 +7,6 @@
 <link rel="stylesheet" href="/assets/brand.css">
 <script src="/assets/brand.js" data-app="music" data-theme-lock="dark" defer></script>
 <link rel="stylesheet" href="/music-instruments/tw.css">
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js" integrity="sha384-1H217gwSVyLSIfaLxHbE7dRb3v4mYCKbpQvzx0cegeju1MVsGrX5xXxAvs/HgeFs" crossorigin="anonymous"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js" integrity="sha384-c6Uo4N9c3SOEigMVzP6IshUG1wQ5uMp3xeoQFiHWAQ86joWdgyajkvopySyKy/Z6" crossorigin="anonymous"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" integrity="sha512-SnH5WK+bZxgPHs44uWIX+LLJAJ9/2PkPKZ5QiAj6Ta86w+fsb2TkcmfRyVX3pBnMFcV7oQPJkl9QevSCWr3W6A==" crossorigin="anonymous" referrerpolicy="no-referrer">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -369,7 +368,16 @@
   <canvas id="visualizer"></canvas>
 
 <script>
-$(function() {
+document.addEventListener('DOMContentLoaded', function() {
+  const $ = s => document.querySelector(s);
+  const $$ = s => document.querySelectorAll(s);
+  // delegated listener supporting multiple space-separated event types
+  function delegate(container, events, selector, handler) {
+    events.split(' ').forEach(ev => container.addEventListener(ev, function(e) {
+      const t = e.target.closest(selector);
+      if (t && container.contains(t)) handler.call(t, e);
+    }));
+  }
   // ─── Audio Context & Globals ───────────────────────────
   let audioStarted = false;
   let masterVol;
@@ -377,19 +385,19 @@ $(function() {
   let currentInstrument = 'piano';
 
   // Splash screen
-  $('#splash').on('click', async function() {
+  $('#splash').addEventListener('click', async function() {
     await Tone.start();
     audioStarted = true;
     masterVol = new Tone.Volume(-6).toDestination();
     setupVisualizer();
-    $(this).addClass('hidden');
-    setTimeout(() => $(this).remove(), 600);
+    this.classList.add('hidden');
+    setTimeout(() => this.remove(), 600);
   });
 
   // Master volume
-  $('#masterVolume').on('input', function() {
+  $('#masterVolume').addEventListener('input', function() {
     if (masterVol) {
-      const val = parseInt($(this).val());
+      const val = parseInt(this.value);
       masterVol.volume.value = val === 0 ? -Infinity : Tone.gainToDb(val / 100);
     }
   });
@@ -402,7 +410,7 @@ $(function() {
     masterVol.connect(analyser);
     resizeCanvas();
     drawVisualizer();
-    $(window).on('resize', resizeCanvas);
+    window.addEventListener('resize', resizeCanvas);
   }
 
   function resizeCanvas() {
@@ -440,20 +448,20 @@ $(function() {
   }
 
   // ─── Tab Switching ─────────────────────────────────────
-  $('.tab-btn').on('click', function() {
-    const inst = $(this).data('instrument');
+  $$('.tab-btn').forEach(btn => btn.addEventListener('click', function() {
+    const inst = this.dataset.instrument;
     currentInstrument = inst;
-    $('.tab-btn').removeClass('active');
-    $(this).addClass('active');
-    $('.instrument-panel').removeClass('active');
-    $(`#panel-${inst}`).addClass('active');
-  });
+    $$('.tab-btn').forEach(el => el.classList.remove('active'));
+    this.classList.add('active');
+    $$('.instrument-panel').forEach(el => el.classList.remove('active'));
+    const panel = $(`#panel-${inst}`); if (panel) panel.classList.add('active');
+  }));
 
   function showNote(name) {
-    $('#noteDisplay').text(name).css('color', glowColors[currentInstrument]);
+    const nd = $('#noteDisplay'); nd.textContent = name; nd.style.color = glowColors[currentInstrument];
     clearTimeout(window._noteTimer);
     window._noteTimer = setTimeout(() => {
-      $('#noteDisplay').text('—').css('color', '');
+      const n = $('#noteDisplay'); n.textContent = '—'; n.style.color = '';
     }, 1200);
   }
 
@@ -489,7 +497,7 @@ $(function() {
     let whiteIndex = 0;
     pianoNotes.forEach((n) => {
       if (n.type === 'white') {
-        container.append(
+        container.insertAdjacentHTML('beforeend',
           `<div class="white-key" data-note="${n.note}" data-key="${n.key}">
             <span class="key-label">${n.key.toUpperCase()}</span>
           </div>`
@@ -502,22 +510,22 @@ $(function() {
     pianoNotes.forEach((n) => {
       if (n.type === 'white') { wIdx++; return; }
       const offset = (wIdx * 52) - 16;
-      container.append(
+      container.insertAdjacentHTML('beforeend',
         `<div class="black-key" data-note="${n.note}" data-key="${n.key}" style="left:${offset}px">
           <span class="key-label">${n.key.toUpperCase()}</span>
         </div>`
       );
     });
 
-    container.on('mousedown touchstart', '.white-key, .black-key', function(e) {
+    delegate(container, 'mousedown touchstart', '.white-key, .black-key', function(e) {
       e.preventDefault();
       if (!audioStarted) return;
-      const note = $(this).data('note');
+      const note = this.dataset.note;
       playPiano(note);
-      $(this).addClass('pressed');
+      this.classList.add('pressed');
     });
-    container.on('mouseup mouseleave touchend', '.white-key, .black-key', function() {
-      $(this).removeClass('pressed');
+    delegate(container, 'mouseup mouseleave touchend', '.white-key, .black-key', function() {
+      this.classList.remove('pressed');
     });
   }
 
@@ -563,7 +571,7 @@ $(function() {
   function buildViolin() {
     const container = $('#violinStrings');
     violinNotes.forEach((n, i) => {
-      container.append(`
+      container.insertAdjacentHTML('beforeend', `
         <div class="sound-pad rounded-xl border border-amber-500/20 bg-amber-900/10 p-4 text-center hover:border-amber-400/40 hover:bg-amber-900/20" data-note="${n.note}" data-idx="${i}">
           <div class="text-amber-300 text-2xl mb-2"><i class="fa-solid fa-music"></i></div>
           <div class="font-semibold text-amber-100 text-sm">${n.name}</div>
@@ -573,13 +581,13 @@ $(function() {
       `);
     });
 
-    container.on('mousedown touchstart', '.sound-pad', function(e) {
+    delegate(container, 'mousedown touchstart', '.sound-pad', function(e) {
       e.preventDefault();
       if (!audioStarted) return;
-      const note = $(this).data('note');
+      const note = this.dataset.note;
       playViolin(note);
-      $(this).addClass('pressed');
-      setTimeout(() => $(this).removeClass('pressed'), 200);
+      this.classList.add('pressed');
+      setTimeout(() => this.classList.remove('pressed'), 200);
     });
   }
 
@@ -616,7 +624,7 @@ $(function() {
   function buildTrumpet() {
     const container = $('#trumpetPads');
     trumpetNotes.forEach((n) => {
-      container.append(`
+      container.insertAdjacentHTML('beforeend', `
         <div class="sound-pad rounded-xl border border-red-500/20 bg-red-900/10 p-4 text-center hover:border-red-400/40 hover:bg-red-900/20" data-note="${n.note}">
           <div class="text-red-300 text-2xl mb-2"><i class="fa-solid fa-trumpet"></i></div>
           <div class="font-semibold text-red-100 text-sm">${n.name}</div>
@@ -626,13 +634,13 @@ $(function() {
       `);
     });
 
-    container.on('mousedown touchstart', '.sound-pad', function(e) {
+    delegate(container, 'mousedown touchstart', '.sound-pad', function(e) {
       e.preventDefault();
       if (!audioStarted) return;
-      const note = $(this).data('note');
+      const note = this.dataset.note;
       playTrumpet(note);
-      $(this).addClass('pressed');
-      setTimeout(() => $(this).removeClass('pressed'), 200);
+      this.classList.add('pressed');
+      setTimeout(() => this.classList.remove('pressed'), 200);
     });
   }
 
@@ -677,7 +685,7 @@ $(function() {
     const strContainer = $('#guitarStrings');
     guitarStrings.forEach((s, i) => {
       const thickness = 6 - i;
-      strContainer.append(`
+      strContainer.insertAdjacentHTML('beforeend', `
         <div class="sound-pad flex items-center gap-4 rounded-lg border border-emerald-500/15 bg-emerald-900/5 px-4 py-3 hover:border-emerald-400/30 hover:bg-emerald-900/15" data-note="${s.note}">
           <div class="key-hint text-emerald-300/40 border-emerald-500/20">${s.key}</div>
           <span class="text-emerald-200/60 text-sm font-mono w-16">${s.name}</span>
@@ -689,18 +697,18 @@ $(function() {
       `);
     });
 
-    strContainer.on('mousedown touchstart', '.sound-pad', function(e) {
+    delegate(strContainer, 'mousedown touchstart', '.sound-pad', function(e) {
       e.preventDefault();
       if (!audioStarted) return;
-      const note = $(this).data('note');
+      const note = this.dataset.note;
       playGuitar(note);
-      $(this).addClass('pressed');
-      setTimeout(() => $(this).removeClass('pressed'), 200);
+      this.classList.add('pressed');
+      setTimeout(() => this.classList.remove('pressed'), 200);
     });
 
     const chContainer = $('#guitarChords');
     guitarChords.forEach((c) => {
-      chContainer.append(`
+      chContainer.insertAdjacentHTML('beforeend', `
         <div class="sound-pad rounded-xl border border-emerald-500/20 bg-emerald-900/10 p-3 text-center hover:border-emerald-400/40 hover:bg-emerald-900/20" data-chord='${JSON.stringify(c.notes)}'>
           <div class="font-bold text-emerald-200 text-lg">${c.name}</div>
           <div class="text-emerald-400/30 text-[10px] font-mono mt-1">Chord</div>
@@ -709,13 +717,13 @@ $(function() {
       `);
     });
 
-    chContainer.on('mousedown touchstart', '.sound-pad', function(e) {
+    delegate(chContainer, 'mousedown touchstart', '.sound-pad', function(e) {
       e.preventDefault();
       if (!audioStarted) return;
-      const chord = JSON.parse($(this).attr('data-chord'));
+      const chord = JSON.parse(this.dataset.chord);
       playGuitarChord(chord);
-      $(this).addClass('pressed');
-      setTimeout(() => $(this).removeClass('pressed'), 200);
+      this.classList.add('pressed');
+      setTimeout(() => this.classList.remove('pressed'), 200);
     });
   }
 
@@ -763,7 +771,7 @@ $(function() {
   function buildDrums() {
     const container = $('#drumPads');
     drumKit.forEach((d) => {
-      container.append(`
+      container.insertAdjacentHTML('beforeend', `
         <div class="sound-pad rounded-xl border-2 ${d.cls} p-5 text-center" data-drum="${d.id}">
           <div class="text-3xl mb-2 opacity-80"><i class="fa-solid ${d.icon}"></i></div>
           <div class="font-bold text-sm">${d.name}</div>
@@ -772,13 +780,13 @@ $(function() {
       `);
     });
 
-    container.on('mousedown touchstart', '.sound-pad', function(e) {
+    delegate(container, 'mousedown touchstart', '.sound-pad', function(e) {
       e.preventDefault();
       if (!audioStarted) return;
-      const drumId = $(this).data('drum');
+      const drumId = this.dataset.drum;
       playDrum(drumId);
-      $(this).addClass('pressed');
-      setTimeout(() => $(this).removeClass('pressed'), 150);
+      this.classList.add('pressed');
+      setTimeout(() => this.classList.remove('pressed'), 150);
     });
   }
 
@@ -802,7 +810,7 @@ $(function() {
   // ═══════════════════════════════════════════════════════
   const pressedKeys = new Set();
 
-  $(document).on('keydown', function(e) {
+  document.addEventListener('keydown', function(e) {
     if (!audioStarted || pressedKeys.has(e.key.toLowerCase())) return;
     const key = e.key.toLowerCase();
     pressedKeys.add(key);
@@ -811,53 +819,50 @@ $(function() {
       const note = pianoKeyMap[key];
       if (note) {
         playPiano(note);
-        $(`.white-key[data-key="${key}"], .black-key[data-key="${key}"]`).addClass('pressed');
+        document.querySelectorAll(`.white-key[data-key="${key}"], .black-key[data-key="${key}"]`).forEach(el => el.classList.add('pressed'));
       }
     } else if (currentInstrument === 'violin') {
       const vn = violinNotes.find(n => n.key === key);
       if (vn) {
         playViolin(vn.note);
-        $(`#violinStrings .sound-pad`).eq(violinNotes.indexOf(vn)).addClass('pressed');
-        setTimeout(() => $(`#violinStrings .sound-pad`).eq(violinNotes.indexOf(vn)).removeClass('pressed'), 200);
+        const pad = document.querySelectorAll('#violinStrings .sound-pad')[violinNotes.indexOf(vn)];
+        if (pad) { pad.classList.add('pressed'); setTimeout(() => pad.classList.remove('pressed'), 200); }
       }
     } else if (currentInstrument === 'trumpet') {
       const tn = trumpetNotes.find(n => n.key === key);
       if (tn) {
         playTrumpet(tn.note);
-        const idx = trumpetNotes.indexOf(tn);
-        $(`#trumpetPads .sound-pad`).eq(idx).addClass('pressed');
-        setTimeout(() => $(`#trumpetPads .sound-pad`).eq(idx).removeClass('pressed'), 200);
+        const pad = document.querySelectorAll('#trumpetPads .sound-pad')[trumpetNotes.indexOf(tn)];
+        if (pad) { pad.classList.add('pressed'); setTimeout(() => pad.classList.remove('pressed'), 200); }
       }
     } else if (currentInstrument === 'guitar') {
       const gs = guitarStrings.find(s => s.key === key);
       if (gs) {
         playGuitar(gs.note);
-        const idx = guitarStrings.indexOf(gs);
-        $(`#guitarStrings .sound-pad`).eq(idx).addClass('pressed');
-        setTimeout(() => $(`#guitarStrings .sound-pad`).eq(idx).removeClass('pressed'), 200);
+        const pad = document.querySelectorAll('#guitarStrings .sound-pad')[guitarStrings.indexOf(gs)];
+        if (pad) { pad.classList.add('pressed'); setTimeout(() => pad.classList.remove('pressed'), 200); }
       }
       const gc = guitarChords.find(c => c.key === key);
       if (gc) {
         playGuitarChord(gc.notes);
-        const idx = guitarChords.indexOf(gc);
-        $(`#guitarChords .sound-pad`).eq(idx).addClass('pressed');
-        setTimeout(() => $(`#guitarChords .sound-pad`).eq(idx).removeClass('pressed'), 200);
+        const pad = document.querySelectorAll('#guitarChords .sound-pad')[guitarChords.indexOf(gc)];
+        if (pad) { pad.classList.add('pressed'); setTimeout(() => pad.classList.remove('pressed'), 200); }
       }
     } else if (currentInstrument === 'drum') {
       const dk = drumKit.find(d => d.key === key);
       if (dk) {
         playDrum(dk.id);
-        $(`#drumPads .sound-pad[data-drum="${dk.id}"]`).addClass('pressed');
-        setTimeout(() => $(`#drumPads .sound-pad[data-drum="${dk.id}"]`).removeClass('pressed'), 150);
+        const pad = document.querySelector(`#drumPads .sound-pad[data-drum="${dk.id}"]`);
+        if (pad) { pad.classList.add('pressed'); setTimeout(() => pad.classList.remove('pressed'), 150); }
       }
     }
   });
 
-  $(document).on('keyup', function(e) {
+  document.addEventListener('keyup', function(e) {
     const key = e.key.toLowerCase();
     pressedKeys.delete(key);
     if (currentInstrument === 'piano') {
-      $(`.white-key[data-key="${key}"], .black-key[data-key="${key}"]`).removeClass('pressed');
+      document.querySelectorAll(`.white-key[data-key="${key}"], .black-key[data-key="${key}"]`).forEach(el => el.classList.remove('pressed'));
     }
   });
 
