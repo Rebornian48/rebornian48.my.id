@@ -15,9 +15,6 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
 
-  <!-- jQuery 3.7 -->
-  <script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha384-1H217gwSVyLSIfaLxHbE7dRb3v4mYCKbpQvzx0cegeju1MVsGrX5xXxAvs/HgeFs" crossorigin="anonymous"></script>
-
   <!-- Chart.js via cdnjs (primary) with jsdelivr fallback -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js" integrity="sha384-DhxhYObIMeMNGyAG7iK11OHzBIKyEIeRL0ad1iFPAOwZB8iirUlTT0O/WJJUk8+o" crossorigin="anonymous"></script>
   <script>
@@ -419,7 +416,14 @@
      JAVASCRIPT
 ════════════════════════════════════════ -->
 <script>
-$(function () {
+document.addEventListener('DOMContentLoaded', function () {
+  const $ = s => document.querySelector(s);
+  const $$ = s => document.querySelectorAll(s);
+  function fadeOut(el, dur) {
+    el.style.transition = 'opacity ' + dur + 'ms';
+    el.style.opacity = '0';
+    setTimeout(() => { el.style.display = 'none'; el.style.transition = ''; el.style.opacity = ''; }, dur);
+  }
 
   // ──────────────────────────────────────
   // CONSTANTS & STATE
@@ -494,10 +498,10 @@ $(function () {
   // ──────────────────────────────────────
   function renderHero() {
     const total = grandTotal();
-    $('#total-net-worth').text(formatRp(total));
-    $('#asset-count-label').text(assets.length + ' aset tercatat');
+    $('#total-net-worth').textContent = formatRp(total);
+    $('#asset-count-label').textContent = assets.length + ' aset tercatat';
     const now = new Date();
-    $('#last-updated').text(now.toLocaleString('id-ID', { day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' }));
+    $('#last-updated').textContent = now.toLocaleString('id-ID', { day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' });
   }
 
   function renderStatCards() {
@@ -521,7 +525,7 @@ $(function () {
         </div>`;
     });
 
-    $('#stat-cards').html(html);
+    $('#stat-cards').innerHTML = html;
   }
 
   // ──────────────────────────────────────
@@ -561,7 +565,7 @@ $(function () {
           </tr>`;
       });
     }
-    $('#category-summary-body').html(html);
+    $('#category-summary-body').innerHTML = html;
   }
 
   // ──────────────────────────────────────
@@ -574,7 +578,7 @@ $(function () {
       const meta = CATEGORY_META[cat] || { icon:'📦' };
       html += `<button class="filter-btn${activeFilter===cat?' active':''} text-xs font-semibold px-3 py-1.5 rounded-lg border border-brand-800/60 text-brand-500 hover:text-brand-300 hover:border-brand-600 transition-all" data-filter="${cat}">${meta.icon} ${cat}</button>`;
     });
-    $('#filter-btns').html(html);
+    $('#filter-btns').innerHTML = html;
   }
 
   // ──────────────────────────────────────
@@ -589,8 +593,8 @@ $(function () {
       const msg = assets.length === 0
         ? 'Belum ada aset. Klik "Tambah Aset" untuk memulai.'
         : 'Tidak ada aset di kategori ini.';
-      $('#assets-table-body').html(`<tr><td colspan="6" class="px-6 py-8 text-center text-brand-700 text-sm">${msg}</td></tr>`);
-      $('#assets-table-footer').addClass('hidden');
+      $('#assets-table-body').innerHTML = `<tr><td colspan="6" class="px-6 py-8 text-center text-brand-700 text-sm">${msg}</td></tr>`;
+      $('#assets-table-footer').classList.add('hidden');
       return;
     }
 
@@ -621,9 +625,9 @@ $(function () {
     });
 
     const filtTotal = filtered.reduce((s, a) => s + Number(a.value), 0);
-    $('#assets-table-body').html(html);
-    $('#footer-total').text(formatRp(filtTotal));
-    $('#assets-table-footer').removeClass('hidden');
+    $('#assets-table-body').innerHTML = html;
+    $('#footer-total').textContent = formatRp(filtTotal);
+    $('#assets-table-footer').classList.remove('hidden');
   }
 
   // ──────────────────────────────────────
@@ -649,14 +653,10 @@ $(function () {
   function renderCharts() {
     // Guard: Chart.js must be loaded
     if (typeof Chart === 'undefined') {
-      $('#pie-chart').hide();
-      $('#bar-chart').hide();
-      $('#pie-empty').removeClass('hidden').html(
-        '<p class="text-xs text-red-400 mt-2">Chart.js gagal dimuat.<br>Pastikan Anda terhubung ke internet.</p>'
-      );
-      $('#bar-empty').removeClass('hidden').html(
-        '<p class="text-xs text-red-400 mt-2">Chart.js gagal dimuat.<br>Pastikan Anda terhubung ke internet.</p>'
-      );
+      $('#pie-chart').style.display = 'none';
+      $('#bar-chart').style.display = 'none';
+      { const e = $('#pie-empty'); e.classList.remove('hidden'); e.innerHTML = '<p class="text-xs text-red-400 mt-2">Chart.js gagal dimuat.<br>Pastikan Anda terhubung ke internet.</p>'; }
+      { const e = $('#bar-empty'); e.classList.remove('hidden'); e.innerHTML = '<p class="text-xs text-red-400 mt-2">Chart.js gagal dimuat.<br>Pastikan Anda terhubung ke internet.</p>'; }
       return;
     }
 
@@ -669,9 +669,9 @@ $(function () {
     if (cats.length === 0) {
       const oldPie = document.getElementById('pie-chart');
       if (oldPie) oldPie.style.display = 'none';
-      $('#pie-empty').removeClass('hidden');
+      $('#pie-empty').classList.remove('hidden');
     } else {
-      $('#pie-empty').addClass('hidden');
+      $('#pie-empty').classList.add('hidden');
       const pieCanvas = resetCanvas('pie-chart');
       if (pieCanvas) {
         pieChart = new Chart(pieCanvas.getContext('2d'), {
@@ -720,9 +720,9 @@ $(function () {
     if (cats.length === 0) {
       const oldBar = document.getElementById('bar-chart');
       if (oldBar) oldBar.style.display = 'none';
-      $('#bar-empty').removeClass('hidden');
+      $('#bar-empty').classList.remove('hidden');
     } else {
-      $('#bar-empty').addClass('hidden');
+      $('#bar-empty').classList.add('hidden');
       const barCanvas = resetCanvas('bar-chart');
       if (barCanvas) {
         barChart = new Chart(barCanvas.getContext('2d'), {
@@ -788,29 +788,29 @@ $(function () {
   function openModal(asset) {
     if (asset) {
       editingId = asset.id;
-      $('#modal-title').text('Edit Aset');
-      $('#form-id').val(asset.id);
-      $('#form-name').val(asset.name);
-      $('#form-category').val(asset.category);
-      $('#form-value').val(asset.value);
-      $('#form-date').val(asset.date || '');
-      $('#form-notes').val(asset.notes || '');
+      $('#modal-title').textContent = 'Edit Aset';
+      $('#form-id').value = asset.id;
+      $('#form-name').value = asset.name;
+      $('#form-category').value = asset.category;
+      $('#form-value').value = asset.value;
+      $('#form-date').value = asset.date || '';
+      $('#form-notes').value = asset.notes || '';
     } else {
       editingId = null;
-      $('#modal-title').text('Tambah Aset');
-      $('#form-id').val('');
-      $('#form-name').val('');
-      $('#form-category').val('');
-      $('#form-value').val('');
-      $('#form-date').val(new Date().toISOString().split('T')[0]);
-      $('#form-notes').val('');
+      $('#modal-title').textContent = 'Tambah Aset';
+      $('#form-id').value = '';
+      $('#form-name').value = '';
+      $('#form-category').value = '';
+      $('#form-value').value = '';
+      $('#form-date').value = new Date().toISOString().split('T')[0];
+      $('#form-notes').value = '';
     }
-    $('#form-error').addClass('hidden').text('');
-    $('#modal-overlay').addClass('open');
+    { const e = $('#form-error'); e.classList.add('hidden'); e.textContent = ''; }
+    $('#modal-overlay').classList.add('open');
   }
 
   function closeModal() {
-    $('#modal-overlay').removeClass('open');
+    $('#modal-overlay').classList.remove('open');
     editingId = null;
   }
 
@@ -821,10 +821,11 @@ $(function () {
   function showToast(msg, type) {
     clearTimeout(toastTimer);
     const icons = { success:'✓', error:'✕', info:'ℹ' };
-    $('#toast-icon').text(icons[type] || '✓');
-    $('#toast-msg').text(msg);
-    $('#toast').show();
-    toastTimer = setTimeout(() => $('#toast').fadeOut(300), 3000);
+    $('#toast-icon').textContent = icons[type] || '✓';
+    $('#toast-msg').textContent = msg;
+    const t = $('#toast');
+    t.style.transition = ''; t.style.opacity = '1'; t.style.display = 'block';
+    toastTimer = setTimeout(() => fadeOut(t, 300), 3000);
   }
 
   // ──────────────────────────────────────
@@ -842,11 +843,11 @@ $(function () {
   // SAVE ASSET (add or edit)
   // ──────────────────────────────────────
   function saveAsset() {
-    const name     = $.trim($('#form-name').val());
-    const category = $('#form-category').val();
-    const value    = parseFloat($('#form-value').val());
-    const date     = $('#form-date').val();
-    const notes    = $.trim($('#form-notes').val());
+    const name     = $('#form-name').value.trim();
+    const category = $('#form-category').value;
+    const value    = parseFloat($('#form-value').value);
+    const date     = $('#form-date').value;
+    const notes    = $('#form-notes').value.trim();
 
     if (!name)            { showFormError('Nama aset tidak boleh kosong.'); return; }
     if (!category)        { showFormError('Pilih kategori aset.'); return; }
@@ -869,7 +870,7 @@ $(function () {
   }
 
   function showFormError(msg) {
-    $('#form-error').text(msg).removeClass('hidden');
+    { const e = $('#form-error'); e.textContent = msg; e.classList.remove('hidden'); }
   }
 
   // ──────────────────────────────────────
@@ -922,68 +923,74 @@ $(function () {
   // ──────────────────────────────────────
 
   // Open/close modal
-  $('#btn-open-modal').on('click', () => openModal(null));
-  $('#btn-close-modal').on('click', closeModal);
-  $('#modal-overlay').on('click', function(e) {
-    if ($(e.target).is('#modal-overlay')) closeModal();
+  $('#btn-open-modal').addEventListener('click', () => openModal(null));
+  $('#btn-close-modal').addEventListener('click', closeModal);
+  $('#modal-overlay').addEventListener('click', function(e) {
+    if (e.target.id === 'modal-overlay') closeModal();
   });
 
   // Save asset
-  $('#btn-save-asset').on('click', saveAsset);
+  $('#btn-save-asset').addEventListener('click', saveAsset);
 
   // Enter key in form
-  $('#form-name, #form-value').on('keydown', function(e) {
+  $$('#form-name, #form-value').forEach(el => el.addEventListener('keydown', function(e) {
     if (e.key === 'Enter') saveAsset();
-  });
+  }));
 
   // Export
-  $('#btn-export').on('click', exportJson);
+  $('#btn-export').addEventListener('click', exportJson);
 
   // Import
-  $('#import-input').on('change', function() {
+  $('#import-input').addEventListener('change', function() {
     if (this.files && this.files[0]) { importJson(this.files[0]); this.value = ''; }
   });
 
   // Reset
-  $('#btn-reset').on('click', () => {
-    $('#confirm-overlay').css('display','flex');
+  $('#btn-reset').addEventListener('click', () => {
+    $('#confirm-overlay').style.display = 'flex';
   });
-  $('#btn-cancel-reset').on('click', () => { $('#confirm-overlay').hide(); });
-  $('#btn-confirm-reset').on('click', () => {
+  $('#btn-cancel-reset').addEventListener('click', () => { $('#confirm-overlay').style.display = 'none'; });
+  $('#btn-confirm-reset').addEventListener('click', () => {
     assets = [];
     saveAssets();
     renderAll();
-    $('#confirm-overlay').hide();
+    $('#confirm-overlay').style.display = 'none';
     showToast('Semua data telah direset.', 'info');
   });
 
   // Tabs
-  $(document).on('click', '.tab-btn', function() {
-    const tab = $(this).data('tab');
-    $('.tab-btn').removeClass('active').addClass('text-brand-600').removeClass('text-surface-900');
-    $(this).addClass('active').removeClass('text-brand-600');
-    $('.tab-content').addClass('hidden');
-    $(`#tab-${tab}`).removeClass('hidden');
+  document.addEventListener('click', function(e) {
+    const btn = e.target.closest('.tab-btn');
+    if (!btn) return;
+    const tab = btn.dataset.tab;
+    $$('.tab-btn').forEach(el => { el.classList.remove('active'); el.classList.add('text-brand-600'); el.classList.remove('text-surface-900'); });
+    btn.classList.add('active'); btn.classList.remove('text-brand-600');
+    $$('.tab-content').forEach(el => el.classList.add('hidden'));
+    const pane = $(`#tab-${tab}`); if (pane) pane.classList.remove('hidden');
   });
 
   // Filter buttons
-  $(document).on('click', '.filter-btn', function() {
-    activeFilter = $(this).data('filter');
+  document.addEventListener('click', function(e) {
+    const btn = e.target.closest('.filter-btn');
+    if (!btn) return;
+    activeFilter = btn.dataset.filter;
     renderFilterBtns();
     renderAssetsTable();
   });
 
   // Edit button
-  $(document).on('click', '.btn-edit', function() {
-    const id = $(this).data('id');
-    const asset = assets.find(a => a.id === id);
+  document.addEventListener('click', function(e) {
+    const btn = e.target.closest('.btn-edit');
+    if (!btn) return;
+    const asset = assets.find(a => a.id === btn.dataset.id);
     if (asset) openModal(asset);
   });
 
   // Delete button
-  $(document).on('click', '.btn-delete', function() {
-    const id = $(this).data('id');
-    if (confirm('Hapus aset ini?')) deleteAsset(id);
+  document.addEventListener('click', function(e) {
+    const btn = e.target.closest('.btn-delete');
+    if (!btn) return;
+    if (confirm('Hapus aset ini?')) deleteAsset(btn.dataset.id);
   });
 
   // ──────────────────────────────────────
