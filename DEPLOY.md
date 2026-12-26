@@ -5,6 +5,7 @@ Repo ini adalah **monorepo statis** — root = landing site, tiap subfolder = mi
 ```
 rebornian48/
 ├── index.html                 → https://rebornian48.my.id/
+├── sitemap.xml, robots.txt     # SEO: 32 URL kanonik + pointer sitemap
 ├── assets/
 │   ├── theme.css              # tokens shared (light + dark)
 │   ├── favicon.svg, og-default.png  # favicon + gambar share OG (dipakai semua halaman)

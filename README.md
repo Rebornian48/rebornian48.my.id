@@ -4,6 +4,8 @@ Monorepo static site untuk `rebornian48.my.id` di Hostinger shared hosting.
 
 ```
 ├── index.html               # landing rebornian48.my.id/
+├── sitemap.xml              # 32 URL kanonik (perbarui saat nambah/hapus app)
+├── robots.txt               # allow all + pointer ke sitemap.xml
 ├── assets/
 │   ├── theme.css            # DESIGN TOKENS SHARED (light + dark + view transition)
 │   ├── favicon.svg          # favicon situs (mark petir brand) — dipakai semua halaman
