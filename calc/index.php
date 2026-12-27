@@ -569,10 +569,14 @@
      ================================================================ */
   @media (max-width: 820px) {
     body { align-items: stretch; justify-content: stretch; background: #141414; }
+    /* Fill the brand-bar wrapper (viewport minus the sticky r48 bar), not the
+       whole viewport — 100dvh here overflowed and pushed the bottom nav off
+       screen on mobile. */
+    .r48-appwrap { align-items: stretch; justify-content: stretch; }
     .app-container {
       width: 100%;
-      height: 100vh;height: 100dvh;
-      height: 100dvh;
+      height: 100%;
+      max-height: 100%;
       border-radius: 0;
       box-shadow: none;
       flex-direction: column;
