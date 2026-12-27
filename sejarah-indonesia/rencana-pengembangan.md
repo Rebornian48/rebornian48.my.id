@@ -95,6 +95,12 @@ penandaan `perkiraan?`, dan kehati-hatian karena sumber penggemar belum terverif
 **animasi titik yang berjalan** dari satu lokasi ke lokasi berikutnya, dan membuat
 pengalaman membaca narasi lebih menarik.
 
+> **Status:** Rancangan **2.1 (titik berjalan + jejak) sudah diimplementasikan** —
+> lihat `CHANGELOG.md`. Yang **masih di rencana**: penghalusan kamera-mengikuti
+> saat putar (sekarang kamera hanya bergeser bila titik keluar layar lewat
+> `keTitik()`), opsi jejak menumpuk sepanjang sesi, dan seluruh **Rancangan 2.2
+> (narasi lebih menarik / mode baca + TTS)**.
+
 **Kondisi saat ini (kenapa terasa "berkedip").**
 - `#putar` menjalankan `setInterval(... langkah(1), 2600/laju)`.
 - `langkah(d)` → `tunjuk(e)` yang: ganti sorotan daftar, perbarui `#kini`, gambar
@@ -146,18 +152,18 @@ function berjalan(a,b){ /* transisi cx/cy #denyut a→b + gambar jejak; hormati 
   instan) — sinkron dengan tempo baca.
 
 ### 2.3 Tahapan
-1. Marker berjalan + easing untuk perpindahan sederhana (tanpa jejak), hormati `tenang`.
-2. Jejak lintasan yang memudar + kamera mengikuti saat putar.
+1. ~~Marker berjalan + easing untuk perpindahan sederhana, hormati `tenang`.~~ **Selesai.**
+2. ~~Jejak lintasan yang memudar~~ **(selesai)** + kamera mengikuti penuh saat putar *(kamera masih sebatas geser bila titik keluar layar — belum)*.
 3. Panel narasi + reveal bertahap + durasi adaptif.
 4. (Opsional) narasi suara TTS.
-5. Uji Playwright: putar berjalan mulus, `prefers-reduced-motion` = perilaku lama, 0 error JS.
+5. ~~Uji Playwright: putar berjalan mulus, `prefers-reduced-motion` = perilaku lama, 0 error JS.~~ **Selesai untuk 2.1.**
 
 ---
 
 ## Catatan & prioritas
-- **Prioritas jalan dulu:** Rancangan 2.1 (titik berjalan) relatif mandiri dan
-  langsung terasa; bisa dikerjakan lebih dulu. Fitur 1 (pahlawan) menunggu
-  pengumpulan data.
+- **Prioritas jalan dulu:** Rancangan 2.1 (titik berjalan) **sudah dikerjakan**.
+  Berikutnya yang mandiri & terasa: Rancangan 2.2 (narasi/mode baca). Fitur 1
+  (pahlawan) menunggu pengumpulan data.
 - **Konsisten dengan nilai app:** semua animasi harus patuh `prefers-reduced-motion`,
   kontras WCAG AA, dan titik perkiraan ditandai.
 - **Jaga ukuran:** app ini satu halaman tanpa cache-busting; tambah file data baru
