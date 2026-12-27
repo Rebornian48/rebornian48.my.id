@@ -45,25 +45,20 @@
 body{background:var(--bg);color:var(--text);font-family:'Syne',sans-serif;min-height:100vh;min-height:100dvh;overflow-x:hidden;}
 body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(0,245,255,0.02) 1px,transparent 1px),linear-gradient(90deg,rgba(0,245,255,0.02) 1px,transparent 1px);background-size:40px 40px;pointer-events:none;z-index:0;}
 
-/* SIDEBAR */
-.sidebar{position:fixed;left:0;top:0;bottom:0;width:var(--sidebar-w);background:var(--surface);border-right:1px solid var(--border);z-index:100;display:flex;flex-direction:column;overflow:hidden;}
-.sidebar-logo{padding:24px 20px 20px;border-bottom:1px solid var(--border);}
-.logo-title{font-family:'Bebas Neue',sans-serif;font-size:1.8rem;letter-spacing:.12em;color:var(--accent);text-shadow:0 0 20px rgba(201,168,76,.4);line-height:1;}
-.logo-sub{font-family:'DM Mono',monospace;font-size:.55rem;letter-spacing:.3em;color:var(--muted);margin-top:3px;}
-.sidebar-nav{flex:1;padding:12px 0;overflow-y:auto;}
-.sidebar-nav::-webkit-scrollbar{width:3px;}
-.sidebar-nav::-webkit-scrollbar-thumb{background:var(--border);}
-.nav-section{padding:16px 20px 6px;font-family:'DM Mono',monospace;font-size:.52rem;letter-spacing:.3em;color:var(--muted);text-transform:uppercase;}
-.nav-item{display:flex;align-items:center;gap:12px;padding:10px 20px;cursor:pointer;transition:all .2s;border-left:2px solid transparent;font-size:.85rem;font-weight:600;color:var(--muted);position:relative;}
-@media (hover:hover) and (pointer:fine){.nav-item:hover{background:rgba(255,255,255,.03);color:var(--text);border-left-color:rgba(201,168,76,.3);}}
-.nav-item.active{background:rgba(201,168,76,.08);color:var(--accent);border-left-color:var(--accent);}
-.nav-icon{font-size:1.1rem;width:22px;text-align:center;flex-shrink:0;}
-.nav-badge{margin-left:auto;font-family:'DM Mono',monospace;font-size:.5rem;padding:2px 6px;border-radius:10px;background:rgba(0,245,255,.1);color:var(--accent2);border:1px solid rgba(0,245,255,.2);}
-.sidebar-footer{padding:16px 20px;border-top:1px solid var(--border);}
-.footer-text{font-family:'DM Mono',monospace;font-size:.55rem;letter-spacing:.1em;color:var(--muted);line-height:1.6;}
+/* TOP TABS */
+.topnav{position:sticky;top:var(--r48-bar-h,51px);z-index:40;display:flex;align-items:center;gap:10px;background:rgba(13,15,28,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--border);padding:8px 14px;}
+.topnav-logo{display:flex;flex-direction:column;flex-shrink:0;padding-right:12px;border-right:1px solid var(--border);}
+.logo-title{font-family:'Bebas Neue',sans-serif;font-size:1.5rem;letter-spacing:.12em;color:var(--accent);text-shadow:0 0 20px rgba(201,168,76,.4);line-height:1;}
+.logo-sub{font-family:'DM Mono',monospace;font-size:.5rem;letter-spacing:.25em;color:var(--muted);margin-top:2px;white-space:nowrap;}
+.topnav-tabs{flex:1;min-width:0;display:flex;align-items:center;gap:6px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;}
+.topnav-tabs::-webkit-scrollbar{height:0;display:none;}
+.tab-item{display:inline-flex;align-items:center;gap:8px;flex-shrink:0;padding:8px 14px;border-radius:9px;cursor:pointer;white-space:nowrap;font-size:.82rem;font-weight:600;color:var(--muted);border:1px solid transparent;transition:background .2s,color .2s,border-color .2s;}
+.tab-icon{font-size:1rem;line-height:1;}
+@media (hover:hover) and (pointer:fine){.tab-item:hover{background:rgba(255,255,255,.04);color:var(--text);}}
+.tab-item.active{background:rgba(201,168,76,.12);color:var(--accent);border-color:rgba(201,168,76,.3);box-shadow:0 0 14px rgba(201,168,76,.12);}
 
 /* MAIN */
-.main{margin-left:var(--sidebar-w);min-height:100vh;min-height:100dvh;position:relative;z-index:1;}
+.main{margin-left:0;min-height:100vh;min-height:100dvh;position:relative;z-index:1;}
 .page{display:none;min-height:100vh;min-height:100dvh;}
 .page.active{display:block;}
 
@@ -95,7 +90,7 @@ body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(
 
 /* ── SECTION HEADERS ── */
 .page-header{padding:36px 48px 28px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:16px;}
-.page-back{width:36px;height:36px;border:1px solid var(--border);border-radius:8px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .2s;font-size:1rem;color:var(--muted);flex-shrink:0;}
+.page-back{display:none;}
 @media (hover:hover) and (pointer:fine){.page-back:hover{border-color:var(--accent);color:var(--accent);}}
 .page-title-wrap{}
 .page-eyebrow{font-family:'DM Mono',monospace;font-size:.58rem;letter-spacing:.25em;color:var(--muted);margin-bottom:4px;}
@@ -591,18 +586,15 @@ body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(
 
 /* RESPONSIVE */
 @media(max-width:900px){
-  :root{--sidebar-w:64px;}
-  .logo-title,.logo-sub,.nav-item span:not(.nav-icon){display:none;}
-  .nav-item{padding:14px;justify-content:center;}
-  .sidebar-footer,.nav-section,.nav-badge{display:none;}
-  .home-hero,.page-content{padding:24px 20px;}
-  .features-grid{padding:24px 20px;grid-template-columns:1fr 1fr;}
+  .page-header{padding:24px 20px 18px;}
+  .page-content{padding:24px 20px;}
   #page-coin .inner,.seat-layout{grid-template-columns:1fr;}
   .quote-card{padding:28px 24px 24px;}
 }
 @media(max-width:600px){
-  .features-grid{grid-template-columns:1fr;}
-  .feature-list-about{grid-template-columns:1fr;}
+  .topnav{gap:8px;padding:7px 10px;}
+  .topnav-logo{display:none;}
+  .tab-item{padding:8px 12px;font-size:.78rem;}
   .pwd-btn-row{flex-direction:column;}
   .quote-actions{flex-direction:column;}
 }
@@ -643,137 +635,51 @@ body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(
 <div class="particle-container" id="particles"></div>
 <div class="toast-bar" id="toast"></div>
 
-<!-- SIDEBAR -->
-<nav class="sidebar">
-  <div class="sidebar-logo">
-    <div class="logo-title">R48</div>
-    <div class="logo-sub">// Game Suite</div>
+<!-- TOP TABS -->
+<nav class="topnav" id="topnav">
+  <div class="topnav-logo">
+    <span class="logo-title">R48</span>
+    <span class="logo-sub">// Game Suite</span>
   </div>
-  <div class="sidebar-nav">
-    <div class="nav-section">Menu</div>
-    <div class="nav-item active" data-page="home">
-      <span class="nav-icon">🏠</span><span>Beranda</span>
+  <div class="topnav-tabs" id="topnavTabs">
+    <div class="tab-item active" data-page="card">
+      <span class="tab-icon">🃏</span><span class="tab-label">Card Draw</span>
     </div>
-    <div class="nav-section">Tools</div>
-    <div class="nav-item" data-page="card">
-      <span class="nav-icon">🃏</span><span>Royal Card Draw</span>
+    <div class="tab-item" data-page="coin">
+      <span class="tab-icon">🪙</span><span class="tab-label">Coin Flip</span>
     </div>
-    <div class="nav-item" data-page="coin">
-      <span class="nav-icon">🪙</span><span>Coin Flip</span>
+    <div class="tab-item" data-page="pigment">
+      <span class="tab-icon">🎨</span><span class="tab-label">Pigment</span>
     </div>
-    <div class="nav-item" data-page="pigment">
-      <span class="nav-icon">🎨</span><span>Pigment Studio</span>
+    <div class="tab-item" data-page="dice">
+      <span class="tab-icon">🎲</span><span class="tab-label">Dadu</span>
     </div>
-    <div class="nav-item" data-page="dice">
-      <span class="nav-icon">🎲</span><span>Dadu</span>
+    <div class="tab-item" data-page="rng">
+      <span class="tab-icon">🔢</span><span class="tab-label">Random Number</span>
     </div>
-    <div class="nav-item" data-page="rng">
-      <span class="nav-icon">🔢</span><span>Random Number</span>
+    <div class="tab-item" data-page="rps">
+      <span class="tab-icon">⚔️</span><span class="tab-label">Battle Clash</span>
     </div>
-    <div class="nav-item" data-page="rps">
-      <span class="nav-icon">⚔️</span><span>Battle Clash</span>
+    <div class="tab-item" data-page="seat">
+      <span class="tab-icon">💺</span><span class="tab-label">Seat Picker</span>
     </div>
-    <div class="nav-item" data-page="seat">
-      <span class="nav-icon">💺</span><span>Seat Picker</span>
+    <div class="tab-item" data-page="pwd">
+      <span class="tab-icon">🔐</span><span class="tab-label">Password</span>
     </div>
-    <div class="nav-item" data-page="pwd">
-      <span class="nav-icon">🔐</span><span>Password Gen</span>
-      <span class="nav-badge">NEW</span>
+    <div class="tab-item" data-page="quote">
+      <span class="tab-icon">💬</span><span class="tab-label">Quote</span>
     </div>
-    <div class="nav-item" data-page="quote">
-      <span class="nav-icon">💬</span><span>Quote Generator</span>
-      <span class="nav-badge" style="background:rgba(255,159,67,.1);color:#ff9f43;border-color:rgba(255,159,67,.3);">NEW</span>
+    <div class="tab-item" data-page="qr">
+      <span class="tab-icon">📱</span><span class="tab-label">QR Code</span>
     </div>
-    <div class="nav-item" data-page="qr">
-      <span class="nav-icon">📱</span><span>QR Code Gen</span>
-      <span class="nav-badge" style="background:rgba(167,139,250,.1);color:#a78bfa;border-color:rgba(167,139,250,.3);">NEW</span>
-    </div>
-    <div class="nav-section">Info</div>
-    <div class="nav-item" data-page="about">
-      <span class="nav-icon">ℹ️</span><span>Tentang</span>
-    </div>
-  </div>
-  <div class="sidebar-footer">
-    <div class="footer-text">Rebornian48<br/>Game Suite v1.3</div>
   </div>
 </nav>
 
 <!-- MAIN CONTENT -->
 <main class="main">
 
-  <!-- ══ HOME ══ -->
-  <section class="page active" id="page-home">
-    <div class="home-hero">
-      <div class="hero-eyebrow">// Rebornian48 — Game Suite</div>
-      <div class="hero-title">Semua<br/>Tools<br/>Randommu</div>
-      <p class="hero-desc">Koleksi lengkap 10 tools randomizer dan mini-game interaktif dalam satu platform yang elegan. Pilih fitur dari sidebar atau klik kartu di bawah.</p>
-    </div>
-    <div class="features-grid">
-      <div class="feature-card fc-gold" data-page="card">
-        <span class="card-emoji">🃏</span>
-        <div class="card-title">Royal Card Draw</div>
-        <div class="card-desc">Tarik 1 hingga 4 kartu dari deck standar 52 kartu dengan animasi reveal yang mewah.</div>
-        <span class="card-tag" style="background:rgba(201,168,76,.1);color:var(--accent);border:1px solid rgba(201,168,76,.2);">CARDS</span>
-      </div>
-      <div class="feature-card fc-cyan" data-page="coin">
-        <span class="card-emoji">🪙</span>
-        <div class="card-title">Coin Flip</div>
-        <div class="card-desc">Lempar koin dengan animasi 3D realistis. Lacak statistik, streak, dan riwayat pelemparan.</div>
-        <span class="card-tag" style="background:rgba(0,245,255,.1);color:var(--accent2);border:1px solid rgba(0,245,255,.2);">FLIP</span>
-      </div>
-      <div class="feature-card fc-pink" data-page="pigment">
-        <span class="card-emoji">🎨</span>
-        <div class="card-title">Pigment Studio</div>
-        <div class="card-desc">Generator warna acak dengan nilai HEX, RGB, HSL, dan CMYK yang dapat disalin seketika.</div>
-        <span class="card-tag" style="background:rgba(255,45,120,.1);color:var(--accent3);border:1px solid rgba(255,45,120,.2);">COLOR</span>
-      </div>
-      <div class="feature-card fc-gold" data-page="dice">
-        <span class="card-emoji">🎲</span>
-        <div class="card-title">Pelemparan Dadu</div>
-        <div class="card-desc">Lempar hingga 4 dadu sekaligus dengan animasi rolling dan tampilan meja kasino.</div>
-        <span class="card-tag" style="background:rgba(201,168,76,.1);color:var(--accent);border:1px solid rgba(201,168,76,.2);">DICE</span>
-      </div>
-      <div class="feature-card fc-cyan" data-page="rng">
-        <span class="card-emoji">🔢</span>
-        <div class="card-title">Random Number</div>
-        <div class="card-desc">Generator angka acak dengan tampilan neon retro-futuristik dan riwayat angka terakhir.</div>
-        <span class="card-tag" style="background:rgba(0,245,255,.1);color:var(--accent2);border:1px solid rgba(0,245,255,.2);">RNG</span>
-      </div>
-      <div class="feature-card fc-pink" data-page="rps">
-        <span class="card-emoji">⚔️</span>
-        <div class="card-title">Battle Clash</div>
-        <div class="card-desc">Batu Gunting Kertas bergaya arcade dengan papan skor, streak, dan battle log lengkap.</div>
-        <span class="card-tag" style="background:rgba(255,45,120,.1);color:var(--accent3);border:1px solid rgba(255,45,120,.2);">RPS</span>
-      </div>
-      <div class="feature-card fc-teal" data-page="seat">
-        <span class="card-emoji">💺</span>
-        <div class="card-title">Seat Picker Pro</div>
-        <div class="card-desc">Pilih kursi secara acak dari grid yang dapat dikonfigurasi. Cocok untuk event, kelas, atau pertandingan.</div>
-        <span class="card-tag" style="background:rgba(0,245,196,.1);color:#00f5c4;border:1px solid rgba(0,245,196,.2);">SEAT</span>
-      </div>
-      <div class="feature-card fc-lime" data-page="pwd">
-        <span class="card-emoji">🔐</span>
-        <div class="card-title">Password Generator</div>
-        <div class="card-desc">Generate password acak 4–100 karakter. Pilih huruf besar, kecil, angka, dan simbol. Copy in one click.</div>
-        <span class="card-tag" style="background:rgba(163,230,53,.1);color:#a3e635;border:1px solid rgba(163,230,53,.2);">PASSWORD</span>
-      </div>
-      <div class="feature-card fc-orange" data-page="quote">
-        <span class="card-emoji">💬</span>
-        <div class="card-title">Quote Generator</div>
-        <div class="card-desc">Temukan kata-kata inspiratif bahasa Indonesia dari 980+ quotes. Filter per kategori, salin, dan bagikan.</div>
-        <span class="card-tag" style="background:rgba(255,159,67,.1);color:#ff9f43;border:1px solid rgba(255,159,67,.2);">QUOTE</span>
-      </div>
-      <div class="feature-card fc-violet" data-page="qr">
-        <span class="card-emoji">📱</span>
-        <div class="card-title">QR Code Generator</div>
-        <div class="card-desc">Buat QR code dari teks atau URL apapun. Atur ukuran, koreksi error, warna custom, lalu unduh sebagai PNG.</div>
-        <span class="card-tag" style="background:rgba(167,139,250,.1);color:#a78bfa;border:1px solid rgba(167,139,250,.2);">QR CODE</span>
-      </div>
-    </div>
-  </section>
-
   <!-- ══ CARD DRAW ══ -->
-  <section class="page" id="page-card">
+  <section class="page active" id="page-card">
     <div class="page-header">
       <div class="page-back" data-page="home">←</div>
       <div class="page-title-wrap">
@@ -1322,143 +1228,6 @@ body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(
       </div>
     </div>
   </section>
-
-  <!-- ══ ABOUT ══ -->
-  <section class="page" id="page-about">
-    <div class="page-header">
-      <div class="page-back" data-page="home">←</div>
-      <div class="page-title-wrap">
-        <div class="page-eyebrow">// Info</div>
-        <div class="page-title">Tentang</div>
-      </div>
-    </div>
-    <div class="page-content">
-      <div class="about-wrap" style="padding:0;">
-        <div class="about-badge">✦ GAME SUITE v1.3</div>
-        <div class="about-title">Koleksi Tools<br/>oleh <span>Rebornian48</span></div>
-        <div class="about-body">
-          Platform ini menggabungkan 10 tools randomizer dan mini-game interaktif dalam satu antarmuka yang unified dan elegan. Setiap fitur dirancang untuk memberikan pengalaman yang menyenangkan dengan animasi dan desain premium.
-        </div>
-        <div class="about-credit">
-          <div class="credit-ai">✦</div>
-          <div class="credit-text">
-            <div class="credit-main">Dibuat dengan menggunakan Claude AI</div>
-            <div class="credit-sub">oleh Rebornian48 · 2025</div>
-          </div>
-        </div>
-        <div class="about-divider"></div>
-        <div style="font-family:'DM Mono',monospace;font-size:.6rem;letter-spacing:.2em;color:var(--muted);margin-bottom:18px;text-transform:uppercase;">// Changelog</div>
-
-        <!-- v1.3 -->
-        <div style="margin-bottom:22px;">
-          <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">
-            <div style="font-family:'Bebas Neue',sans-serif;font-size:1.1rem;letter-spacing:.12em;color:#a78bfa;">v1.3</div>
-            <div style="font-family:'DM Mono',monospace;font-size:.55rem;letter-spacing:.15em;padding:2px 8px;border:1px solid rgba(167,139,250,.3);border-radius:10px;color:#a78bfa;">LATEST</div>
-            <div style="flex:1;height:1px;background:linear-gradient(to right,rgba(167,139,250,.3),transparent);"></div>
-          </div>
-          <div style="display:flex;flex-direction:column;gap:7px;padding-left:12px;border-left:2px solid rgba(167,139,250,.25);">
-            <div style="display:flex;gap:10px;align-items:flex-start;">
-              <span style="font-family:'DM Mono',monospace;font-size:.55rem;color:#a78bfa;margin-top:1px;flex-shrink:0;">NEW</span>
-              <span style="font-family:'DM Mono',monospace;font-size:.68rem;color:var(--muted);line-height:1.5;">📱 <b style="color:var(--text);">QR Code Generator</b> — generate QR dari teks atau URL bebas menggunakan library QRCodeJS</span>
-            </div>
-            <div style="display:flex;gap:10px;align-items:flex-start;">
-              <span style="font-family:'DM Mono',monospace;font-size:.55rem;color:#a78bfa;margin-top:1px;flex-shrink:0;">NEW</span>
-              <span style="font-family:'DM Mono',monospace;font-size:.68rem;color:var(--muted);line-height:1.5;">Pengaturan ukuran (128–512px), Error Correction Level (L/M/Q/H), render type Canvas/SVG, warna foreground & background custom</span>
-            </div>
-            <div style="display:flex;gap:10px;align-items:flex-start;">
-              <span style="font-family:'DM Mono',monospace;font-size:.55rem;color:#a78bfa;margin-top:1px;flex-shrink:0;">NEW</span>
-              <span style="font-family:'DM Mono',monospace;font-size:.68rem;color:var(--muted);line-height:1.5;">Download PNG/JPG, salin gambar ke clipboard, riwayat 8 QR terakhir dengan thumbnail yang bisa di-load ulang</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- v1.2 -->
-        <div style="margin-bottom:22px;">
-          <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">
-            <div style="font-family:'Bebas Neue',sans-serif;font-size:1.1rem;letter-spacing:.12em;color:#ff9f43;">v1.2</div>
-            <div style="flex:1;height:1px;background:linear-gradient(to right,rgba(255,159,67,.3),transparent);"></div>
-          </div>
-          <div style="display:flex;flex-direction:column;gap:7px;padding-left:12px;border-left:2px solid rgba(255,159,67,.25);">
-            <div style="display:flex;gap:10px;align-items:flex-start;">
-              <span style="font-family:'DM Mono',monospace;font-size:.55rem;color:#ff9f43;margin-top:1px;flex-shrink:0;">NEW</span>
-              <span style="font-family:'DM Mono',monospace;font-size:.68rem;color:var(--muted);line-height:1.5;">💬 <b style="color:var(--text);">Quote Generator</b> — embed quotes.liupurnomo.com via iframe (980+ quotes inspiratif bahasa Indonesia)</span>
-            </div>
-            <div style="display:flex;gap:10px;align-items:flex-start;">
-              <span style="font-family:'DM Mono',monospace;font-size:.55rem;color:#ff9f43;margin-top:1px;flex-shrink:0;">FIX</span>
-              <span style="font-family:'DM Mono',monospace;font-size:.68rem;color:var(--muted);line-height:1.5;">Pendekatan custom API fetch + CORS proxy diganti dengan iframe langsung agar lebih stabil dan tanpa error</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- v1.1 -->
-        <div style="margin-bottom:22px;">
-          <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">
-            <div style="font-family:'Bebas Neue',sans-serif;font-size:1.1rem;letter-spacing:.12em;color:#a3e635;">v1.1</div>
-            <div style="flex:1;height:1px;background:linear-gradient(to right,rgba(163,230,53,.3),transparent);"></div>
-          </div>
-          <div style="display:flex;flex-direction:column;gap:7px;padding-left:12px;border-left:2px solid rgba(163,230,53,.25);">
-            <div style="display:flex;gap:10px;align-items:flex-start;">
-              <span style="font-family:'DM Mono',monospace;font-size:.55rem;color:#a3e635;margin-top:1px;flex-shrink:0;">NEW</span>
-              <span style="font-family:'DM Mono',monospace;font-size:.68rem;color:var(--muted);line-height:1.5;">🔐 <b style="color:var(--text);">Password Generator</b> — panjang 4–100 karakter, pilih kombinasi angka, huruf kecil/besar, dan simbol</span>
-            </div>
-            <div style="display:flex;gap:10px;align-items:flex-start;">
-              <span style="font-family:'DM Mono',monospace;font-size:.55rem;color:#a3e635;margin-top:1px;flex-shrink:0;">NEW</span>
-              <span style="font-family:'DM Mono',monospace;font-size:.68rem;color:var(--muted);line-height:1.5;">Indikator kekuatan password real-time (Very Weak → Very Strong), copy satu klik, riwayat 6 password terakhir</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- v1.0 -->
-        <div style="margin-bottom:22px;">
-          <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">
-            <div style="font-family:'Bebas Neue',sans-serif;font-size:1.1rem;letter-spacing:.12em;color:var(--accent);">v1.0</div>
-            <div style="font-family:'DM Mono',monospace;font-size:.55rem;letter-spacing:.15em;padding:2px 8px;border:1px solid rgba(201,168,76,.3);border-radius:10px;color:var(--accent);">INITIAL</div>
-            <div style="flex:1;height:1px;background:linear-gradient(to right,rgba(201,168,76,.3),transparent);"></div>
-          </div>
-          <div style="display:flex;flex-direction:column;gap:7px;padding-left:12px;border-left:2px solid rgba(201,168,76,.25);">
-            <div style="display:flex;gap:10px;align-items:flex-start;">
-              <span style="font-family:'DM Mono',monospace;font-size:.55rem;color:var(--accent);margin-top:1px;flex-shrink:0;">NEW</span>
-              <span style="font-family:'DM Mono',monospace;font-size:.68rem;color:var(--muted);line-height:1.5;">🃏 <b style="color:var(--text);">Royal Card Draw</b> — tarik 1–4 kartu dari deck 52, animasi reveal flip, statistik suit favorit</span>
-            </div>
-            <div style="display:flex;gap:10px;align-items:flex-start;">
-              <span style="font-family:'DM Mono',monospace;font-size:.55rem;color:var(--accent);margin-top:1px;flex-shrink:0;">NEW</span>
-              <span style="font-family:'DM Mono',monospace;font-size:.68rem;color:var(--muted);line-height:1.5;">🪙 <b style="color:var(--text);">Coin Flip</b> — animasi koin 3D, statistik heads/tails, streak tracker, shortcut SPACE</span>
-            </div>
-            <div style="display:flex;gap:10px;align-items:flex-start;">
-              <span style="font-family:'DM Mono',monospace;font-size:.55rem;color:var(--accent);margin-top:1px;flex-shrink:0;">NEW</span>
-              <span style="font-family:'DM Mono',monospace;font-size:.68rem;color:var(--muted);line-height:1.5;">🎨 <b style="color:var(--text);">Pigment Studio</b> — warna acak dengan nilai HEX, RGB, HSL, CMYK, klik untuk salin, riwayat 10 warna</span>
-            </div>
-            <div style="display:flex;gap:10px;align-items:flex-start;">
-              <span style="font-family:'DM Mono',monospace;font-size:.55rem;color:var(--accent);margin-top:1px;flex-shrink:0;">NEW</span>
-              <span style="font-family:'DM Mono',monospace;font-size:.68rem;color:var(--muted);line-height:1.5;">🎲 <b style="color:var(--text);">Dadu</b> — lempar 1–4 dadu sekaligus, animasi rolling, total otomatis, riwayat lemparan</span>
-            </div>
-            <div style="display:flex;gap:10px;align-items:flex-start;">
-              <span style="font-family:'DM Mono',monospace;font-size:.55rem;color:var(--accent);margin-top:1px;flex-shrink:0;">NEW</span>
-              <span style="font-family:'DM Mono',monospace;font-size:.68rem;color:var(--muted);line-height:1.5;">🔢 <b style="color:var(--text);">Random Number</b> — tampilan neon retro-futuristik, batas maksimum custom, riwayat 8 angka terakhir</span>
-            </div>
-            <div style="display:flex;gap:10px;align-items:flex-start;">
-              <span style="font-family:'DM Mono',monospace;font-size:.55rem;color:var(--accent);margin-top:1px;flex-shrink:0;">NEW</span>
-              <span style="font-family:'DM Mono',monospace;font-size:.68rem;color:var(--muted);line-height:1.5;">⚔️ <b style="color:var(--text);">Battle Clash</b> — Batu Gunting Kertas vs CPU, papan skor, streak, battle log 20 ronde, shortcut R/P/S</span>
-            </div>
-            <div style="display:flex;gap:10px;align-items:flex-start;">
-              <span style="font-family:'DM Mono',monospace;font-size:.55rem;color:var(--accent);margin-top:1px;flex-shrink:0;">NEW</span>
-              <span style="font-family:'DM Mono',monospace;font-size:.68rem;color:var(--muted);line-height:1.5;">💺 <b style="color:var(--text);">Seat Picker Pro</b> — grid kursi konfigurasi bebas (maks 26 baris × 50 kolom), random pick, riwayat pilihan manual & acak</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="about-divider"></div>
-        <div style="font-family:'DM Mono',monospace;font-size:.58rem;letter-spacing:.15em;color:var(--muted);line-height:2;">
-          Powered by Anthropic Claude AI<br/>
-          Interface: HTML + CSS + JavaScript<br/>
-          Library: jQuery · Tailwind CSS · QRCodeJS<br/>
-          Fonts: Google Fonts<br/>
-          Quotes: quotes.liupurnomo.com
-        </div>
-      </div>
-    </div>
-  </section>
-
 </main>
 
 <script>
@@ -1469,18 +1238,18 @@ $(function(){
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 function showPage(pageId){
   $('.page').removeClass('active');
-  $('.nav-item').removeClass('active');
+  $('.tab-item').removeClass('active');
   $('#page-'+pageId).addClass('active');
-  $(`.nav-item[data-page="${pageId}"]`).addClass('active');
+  const $tab=$(`.tab-item[data-page="${pageId}"]`).addClass('active');
   window.scrollTo(0,0);
+  // keep the chosen tab visible in the horizontal tab strip (mobile)
+  if($tab.length && $tab[0].scrollIntoView){ try{ $tab[0].scrollIntoView({inline:'center',block:'nearest'}); }catch(e){} }
   if(pageId==='pigment' && pigCount===0) pigGenerate();
   if(pageId==='seat' && !seatBuilt) seatBuildGrid();
   if(pageId==='qr' && !qrInitialized) qrInit();
 }
 
-$(document).on('click','.nav-item',function(){ showPage($(this).data('page')); });
-$(document).on('click','.feature-card,.fla-item',function(){ showPage($(this).data('page')); });
-$(document).on('click','.page-back',function(){ showPage($(this).data('page')); });
+$(document).on('click','.tab-item',function(){ showPage($(this).data('page')); });
 
 // Toast
 function showToast(msg){
@@ -2124,6 +1893,23 @@ $(document).on('keydown',function(e){
 });
 
 });
+</script>
+<script>
+/* Keep the sticky top-tab bar docked right below the shared r48 brand bar,
+   whatever its height (it is injected by brand.js with defer, so measure and
+   track it). */
+(function(){
+  var root=document.documentElement;
+  function sync(){
+    var b=document.querySelector('.r48-bar');
+    root.style.setProperty('--r48-bar-h',(b?Math.round(b.getBoundingClientRect().height):0)+'px');
+  }
+  document.addEventListener('DOMContentLoaded',sync);
+  window.addEventListener('load',sync);
+  window.addEventListener('resize',sync);
+  if(document.readyState!=='loading')sync();
+  var n=0,t=setInterval(function(){sync();if(document.querySelector('.r48-bar')||++n>25)clearInterval(t);},100);
+})();
 </script>
 </body>
 </html>
