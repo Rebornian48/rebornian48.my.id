@@ -15,10 +15,10 @@ TEMPAT.kuningan[0]="Kuningan";
 // Penyesuaian peristiwa yang sudah ada: judul lama → [judul, tanggal, uraian, sumber, tahun] (null = tetap)
 const SESUAI={
 "Homo erectus menghuni Sangiran":[,,,W+"Sangiran;N"],
-"Prasasti Yupa, awal zaman sejarah":[,,,"W;N"],"Prasasti Tugu Raja Purnawarman":[,,,"W;N"],"I-Tsing singgah di Sriwijaya":[,,,"W;N"],"Pertempuran Genter, lahirnya Singhasari":[,,,"W;N"],"Serbuan Chola ke Sriwijaya":[,,,"W;N"],
-"Kakawin Nagarakretagama":[,,"Mpu Prapanca menggambarkan Majapahit pada masa Hayam Wuruk. Nama “Makasar” ikut disebut dalam daftar wilayahnya. Naskahnya baru ditemukan Belanda di Lombok pada 1894.","W;G:1;N"],
+"Prasasti Yupa, awal zaman sejarah":[,,,"W;N"],"Prasasti Tugu Raja Purnawarman":[,,,"W;N"],"I-Tsing singgah di Sriwijaya":[,,,"W;N;Q:sriwijaya"],"Pertempuran Genter, lahirnya Singhasari":[,,,"W;N"],"Serbuan Chola ke Sriwijaya":[,,,"W;N;Q:sriwijaya"],
+"Kakawin Nagarakretagama":[,,"Mpu Prapanca menggambarkan Majapahit pada masa Hayam Wuruk. Nama “Makasar” ikut disebut dalam daftar wilayahnya. Naskahnya baru ditemukan Belanda di Lombok pada 1894.","W;G:1;N;Q:majapahit"],
 "Kesultanan Demak":["Kesultanan Demak dideklarasikan","1478","Raden Patah dan Walisanga menyatakan Demak merdeka, menyusul kudeta di Majapahit. Peta Nusantara memakai tahun 1475.","C:4;N",1478.1],
-"Portugis tiba di Maluku":[,,,"W;N"],
+"Portugis tiba di Maluku":[,,,"W;N;Q:ternate"],
 "Perjanjian Sunda–Portugis":[,"21 Agustus 1522","Raja Surawisesa mengizinkan Portugis membangun benteng di Sunda Kelapa, pelabuhan terbesar Kerajaan Sunda.","W;C:8;T:15",1522.64],
 "Fatahillah merebut Sunda Kelapa":[,,"Pasukan Demak-Cirebon mengalahkan pasukan Sunda dan menghalau armada Portugis. Kota itu diganti nama menjadi Jayakarta dan diperintah di bawah Cirebon. 22 Juni diperingati sebagai hari jadi Jakarta.",W+"History_of_Jakarta;C:9;N"],
 "Mataram Islam tumbuh di Kotagede":["Lahirnya Kerajaan Mataram Islam","1588","Danang Sutawijaya memakai gelar Panembahan Senapati dan menegaskan diri sebagai penguasa merdeka. Setahun sebelumnya ia sudah menganeksasi Pajang.","M:3",1588],
@@ -34,22 +34,23 @@ const SESUAI={
 "Jalan Raya Pos Daendels":[,,,"W;N"],"Inggris merebut Jawa":[,,,"W;G:49;N"],
 "Perang Aceh dimulai":[,"1873","Pasukan Belanda pimpinan J. H. R. Köhler mendarat di dekat Ulee Lheue dan membakar Masjid Raya Baiturrahman. Köhler tewas ditembak dan serangan pertama gagal.","W;A:34;N",1873.3],
 "Operasi Westerling":[,,"Pasukan khusus Belanda mengeksekusi warga di Sulawesi Selatan. Perkiraan korban sangat berbeda: 3.000–6.500 jiwa menurut kajian yang dirangkum Wikipedia, dan sekitar 40.000 jiwa menurut kronologi Gowa.",W+"Indonesian_National_Revolution;G:54"],
-"Pemilu pertama":[,,,"W;N"],"Proklamasi Kemerdekaan":[,,,"W;N"],"Soeharto mundur":[,,,"W;N"],"Perdamaian Aceh":[,,,"W;N"],"Pilpres langsung pertama":[,,,"W;N"],"Invasi Timor Timur":[,,,"W;N"],"Referendum Timor Timur":[,,,"W;N"],
-"Pembunuhan massal 1965–1966":[,,"Orang-orang yang dituduh komunis dibunuh, terutama di Jawa Tengah, Jawa Timur, dan Bali. Perkiraan korban berkisar 500.000 hingga lebih dari satu juta jiwa. Titik ini mewakili wilayah yang luas.",W+"Indonesian_mass_killings_of_1965–66;N"]};
+"Pemilu pertama":[,,,"W;N"],"Proklamasi Kemerdekaan":[,,,"W;N;Q:petaid"],"Soeharto mundur":[,,,"W;N"],"Perdamaian Aceh":[,,,"W;N"],"Pilpres langsung pertama":[,,,"W;N"],"Invasi Timor Timur":[,,,"W;N"],"Referendum Timor Timur":[,,,"W;N"],
+"Pembunuhan massal 1965–1966":[,,"Orang-orang yang dituduh komunis dibunuh, terutama di Jawa Tengah, Jawa Timur, dan Bali. Perkiraan korban berkisar 500.000 hingga lebih dari satu juta jiwa. Titik ini mewakili wilayah yang luas.",W+"Indonesian_mass_killings_of_1965–66;N"],
+"Prasasti Kedukan Bukit":[,,,"W;Q:sriwijaya"],"Kerajaan Ternate berdiri":[,,,"W;Q:ternate"],"Majapahit berdiri":[,,,"W;Q:majapahit"],"Sumpah Palapa Gajah Mada":[,,,"W;Q:majapahit"],"Ternate mengusir Portugis":[,,,"W;Q:ternate"],"Kerajaan Negara Dipa":[,,,"W;Q:kalimantan"],"Kesultanan Banjar berdiri":[,,,"W;Q:kalimantan"],"Gerakan 30 September":[,,,"W;Q:petaid"]};
 const TAMBAHAN=[
 // — Peta Nusantara
 [-700000,"± 700.000–50.000 tahun lalu","Homo floresiensis di Liang Bua","liangbua","a","Spesies manusia bertubuh kerdil yang diumumkan pada 2004. Statusnya sebagai spesies tersendiri masih diperdebatkan.","N"],
 [-2000,"± 2000 SM","Migrasi penutur Austronesia","manado","a","Mereka datang dari Taiwan lewat Filipina dengan perahu bercadik dan menyebar ke barat dan timur. Titik ini mewakili pintu masuk utara.","N",1],
 [1082,"1082","Nisan Fatimah binti Maimun","gresik","a","Nisan di Leran ini adalah bukti bertanggal paling awal tentang kehadiran Muslim di Jawa.","N"],
-[1297,"1297","Sultan Malik as-Saleh wafat","pasai","k","Ia memimpin Samudera Pasai, kesultanan Islam pertama di Nusantara.","N"],
-[1345,"1345","Ibnu Battuta singgah di Pasai","pasai","a","Penjelajah Maroko ini mencatat istana yang sudah mapan dan bermazhab Syafi‘i.","N"],
+[1297,"1297","Sultan Malik as-Saleh wafat","pasai","k","Ia memimpin Samudera Pasai, kesultanan Islam pertama di Nusantara.","N;Q:sumatra"],
+[1345,"1345","Ibnu Battuta singgah di Pasai","pasai","a","Penjelajah Maroko ini mencatat istana yang sudah mapan dan bermazhab Syafi‘i.","N;Q:sumatra"],
 [1799.9,"1799","VOC dibubarkan","jakarta","c","Kongsi dagang itu bangkrut. Utang dan wilayahnya diambil alih negara Belanda.","N;G:49"],
 [1830.6,"1830","Tanam Paksa dimulai","jakarta","c","Desa-desa di Jawa diwajibkan menanam komoditas ekspor. Titik ini menandai pusat pemerintahannya.","N",1],
 [1959.5,"5 Juli 1959","Dekrit Presiden","jakarta","p","Soekarno memberlakukan kembali UUD 1945 dan membuka masa Demokrasi Terpimpin.","N"],
 [2001.05,"2001","Otonomi daerah berlaku","jakarta","p","Kewenangan dan anggaran berpindah dari Jakarta ke kabupaten dan kota.","N",1],
 [2022.5,"2022–2023","Papua dimekarkan","jayapura","p","Papua menjadi enam provinsi dan jumlah provinsi Indonesia menjadi 38.","N",1],
 // — Gowa
-[1320,"1320","Kerajaan Gowa berdiri","gowa","k","Sembilan negeri yang tergabung dalam Kasuwiang Salapang sepakat mengangkat Tumanurung Bainea sebagai penguasa pertama. Kisah awalnya bercampur legenda.","G:1"],
+[1320,"1320","Kerajaan Gowa berdiri","gowa","k","Sembilan negeri yang tergabung dalam Kasuwiang Salapang sepakat mengangkat Tumanurung Bainea sebagai penguasa pertama. Kisah awalnya bercampur legenda.","G:1;Q:sulawesi"],
 [1460,"± 1460","Gowa terbelah, Tallo berdiri","makassar","k","Setelah Tunatangkalopi wafat, Karaeng Loe ri Sero memisahkan diri dari Gowa dan mendirikan Kerajaan Tallo.","G:3"],
 [1470,"± 1470","Ekspedisi laut Karaeng Samarluka","melaka","v","Pangeran Tallo ini menyerang pelabuhan di barat Nusantara dengan 200 kapal, tetapi dikalahkan armada Melaka. Kisahnya berasal dari Sulalatus Salatin.","G:3"],
 [1511.9,"1511–1512","Gowa menguasai Tanah Makassar","gowa","k","Karaeng Tumaparisi Kallonna menaklukkan Garassi, lalu Siang, Bantaeng, Selayar, Maros, dan negeri sekitarnya.","G:4"],
@@ -229,7 +230,15 @@ const TAMBAHAN=[
 [1629.6,"Juli–Desember 1629","Serangan besar Iskandar Muda ke Melaka","melaka","v","Armada Aceh hancur setelah bantuan Portugis tiba dari Goa. Aceh kehilangan sekitar 15.000 prajurit dan kapal raksasa Cakra Dunia.","T:97;A:15"],
 [1636.98,"Desember 1636","Iskandar Muda wafat","aceh","k","Menantunya dari Pahang menggantikannya sebagai Iskandar Tsani.","T:105;A:16"],
 [1641.04,"14 Januari 1641","Melaka jatuh ke VOC dan Johor","melaka","v","Garnisun Portugis menyerah setelah lima bulan pengepungan. Kekuasaan Portugis hampir 130 tahun berakhir.","T:111;A:17"],
-[1641.13,"Februari 1641","Aceh dipimpin sultanah pertama","aceh","k","Safiatuddin Tajul Alam, putri Iskandar Muda, naik takhta. Pada Agustus, Aceh dan Johor berdamai.","T:112;A:17"]
+[1641.13,"Februari 1641","Aceh dipimpin sultanah pertama","aceh","k","Safiatuddin Tajul Alam, putri Iskandar Muda, naik takhta. Pada Agustus, Aceh dan Johor berdamai.","T:112;A:17"],
+// — alanqasaharica (blog sejarah): era kerajaan
+[860,"± 860","Prasasti Nalanda, Sriwijaya di puncak","palembang","k","Maharaja Balaputradewa mendirikan biara di Universitas Nalanda, India, atas kerja sama dengan Kerajaan Pala. Prasastinya menandai masa kejayaan Sriwijaya sebagai kekuatan maritim dan pusat agama Buddha.","Q:sriwijaya"],
+[1019,"1019","Airlangga mendirikan Kahuripan","jombang","k","Setelah pusat Medang runtuh, Airlangga membangun kembali kerajaan di Jawa Timur. Menjelang akhir hayatnya negeri itu dibagi menjadi Janggala dan Panjalu (Kediri).","Q:jawa",1],
+[1088,"± 1088","Sriwijaya terpecah","jambi","k","Melemah setelah serbuan Chola, kemaharajaan Sriwijaya yang bersatu berakhir. Pusat kekuasaan bergeser ke Melayu di Jambi, yang kelak dikenal sebagai Dharmasraya.","Q:sriwijaya",1],
+[1389,"1389","Hayam Wuruk wafat","trowulan","k","Wafatnya raja terbesar Majapahit mengawali kemunduran kerajaan. Perebutan takhta sesudahnya memicu Perang Paregreg.","Q:majapahit"],
+[1400,"± 1400","Parameswara mendirikan Malaka","melaka","k","Pangeran dari Palembang berdarah Sriwijaya ini mendirikan Kesultanan Malaka, yang tumbuh menjadi pusat dagang dan penyebaran Islam terbesar di Selat Malaka.","Q:sumatra"],
+[1527,"± 1527","Keruntuhan Majapahit","trowulan","k","Serangan Demak mengakhiri Majapahit, kerajaan besar Hindu-Buddha terakhir di Nusantara. Tradisi Jawa menandainya dengan sengkalan tahun 1400 Saka (1478), tetapi penaklukan terakhir diperkirakan sekitar 1527.","Q:majapahit"],
+[1580,"± 1580","Puncak kekuasaan Ternate","ternate","k","Di bawah Sultan Baabullah, Ternate menguasai jalur cengkih dari Mindanao sampai Nusa Tenggara, kerajaan terkuat di kawasan timur setelah mengusir Portugis.","Q:ternate"]
 ];
 // Kekuasaan: [nama, mulai, akhir (null = sekarang), pusat (null = seluruh Indonesia), jari-jari pengaruh, keyakinan t/s/r, sumber]
 const KUASA=[["Kutai Martadipura",350,1635,"muarakaman",34,"s","N"],["Tarumanagara",358,669,"bogor",26,"s","N"],["Kalingga (Holing)",594,752,"jepara",20,"r","N"],["Sriwijaya",671,1025,"palembang",95,"t","N"],["Mataram Kuno (Medang)",732,1016,"prambanan",34,"t","N"],["Dinasti Sailendra",750,850,"magelang",24,"s","N"],["Kediri",1042,1222,"kediri",32,"t","N"],["Singhasari",1222,1292,"malang",36,"t","N"],["Kesultanan Ternate",1257,1683,"ternate",50,"s","N"],["Samudera Pasai",1267,1524,"pasai",22,"s","N;T:16"],["Majapahit",1293,1527,"trowulan",80,"s","N;C:9"],["Kutai Kartanegara",1300,1960,"kutai",30,"s","N"],["Gowa-Tallo (Makassar)",1320,1669,"gowa",58,"t","G:1;N"],["Kesultanan Demak",1478,1554,"demak",38,"s","C:4;N"],["Kesultanan Aceh",1480,1903,"aceh",56,"t","A:1;N"],["Kesultanan Cirebon",1482,1679,"cirebon",24,"t","C:5"],["Sunda Pajajaran",1482,1579,"bogor",30,"s","C:5"],["Kesultanan Tidore",1495,1650,"tidore",34,"r","N"],["Portugis di Melaka",1511,1641,"melaka",16,"t","T:4"],["Portugis di Maluku",1512,1605,"ambon",28,"t","N"],["Kesultanan Banten",1552,1684,"banten",28,"t","C:12"],["Kesultanan Pajang",1554,1587,"solo",20,"r","C:12;M:3"],["Mataram Islam",1582,1755,"bantul",62,"t","M:2;N"],["VOC",1602,1799,null,0,"t","N"],["Kasunanan Surakarta",1755,null,"solo",18,"t","M:52;N"],["Kesultanan Yogyakarta",1755,null,"yogya",18,"t","M:52;N"],["Hindia Belanda",1800,1942,null,0,"t","N"],["Pendudukan Jepang",1942,1945,null,0,"t","N"],["Republik Indonesia",1945,null,null,0,"t","N"]];
