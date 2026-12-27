@@ -45,80 +45,49 @@
 html,body{height:100%;overflow:hidden}
 body{font-family:'Manrope',sans-serif;background:var(--bg);color:var(--text);display:flex}
 
-/* ── Sidebar ─────────────────────────────────── */
-.sidebar{
-  width:var(--sidebar-w);flex-shrink:0;background:var(--sidebar);
-  border-right:1px solid var(--border);display:flex;flex-direction:column;
-  height:100vh;height:100dvh;position:relative;z-index:50;
-}
-.sidebar-logo{
-  padding:28px 24px 20px;
-  border-bottom:1px solid var(--border);
-}
-.logo-mark{
-  display:flex;align-items:center;gap:10px;
-}
+/* ── Logo + badges (shared) ───────────────────── */
 .logo-icon{
-  width:36px;height:36px;border-radius:10px;
+  width:34px;height:34px;border-radius:10px;
   background:linear-gradient(135deg,var(--accent),var(--accent2));
-  display:flex;align-items:center;justify-content:center;font-size:18px;
-  box-shadow:0 4px 20px rgba(79,141,255,0.35);
+  display:flex;align-items:center;justify-content:center;font-size:17px;
+  box-shadow:0 4px 20px rgba(79,141,255,0.35);flex-shrink:0;
 }
 .logo-text{
-  font-family:'Syne',sans-serif;font-weight:800;font-size:18px;
-  letter-spacing:-0.03em;
+  font-family:'Syne',sans-serif;font-weight:800;font-size:15px;
+  letter-spacing:-0.03em;line-height:1.05;
 }
-.logo-sub{font-size:10px;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase;margin-top:1px}
-
-.nav{padding:16px 12px;flex:1;display:flex;flex-direction:column;gap:2px}
-.nav-section-label{
-  font-size:9.5px;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted);
-  padding:12px 12px 6px;font-weight:700;
-}
-.nav-item{
-  display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;
-  cursor:pointer;font-size:13.5px;font-weight:500;color:var(--muted);
-  transition:all .2s;user-select:none;border:1px solid transparent;
-  text-decoration:none;
-}
-.nav-item svg{flex-shrink:0;opacity:0.7;transition:opacity .2s}
-@media (hover:hover) and (pointer:fine){.nav-item:hover{color:var(--text);background:rgba(255,255,255,0.05);border-color:var(--border)}}
-.nav-item:hover svg{opacity:1}
-.nav-item.active{
-  color:#fff;background:rgba(79,141,255,0.12);border-color:rgba(79,141,255,0.25);
-}
-.nav-item.active svg{opacity:1}
+.logo-sub{font-size:9px;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase;margin-top:1px}
 .nav-badge{
-  margin-left:auto;font-size:9px;font-weight:700;letter-spacing:0.08em;
-  text-transform:uppercase;padding:2px 7px;border-radius:100px;
+  font-size:9px;font-weight:700;letter-spacing:0.08em;
+  text-transform:uppercase;padding:2px 7px;border-radius:100px;flex-shrink:0;
 }
 .badge-new{background:rgba(34,211,160,0.15);color:var(--green);border:1px solid rgba(34,211,160,0.3)}
 .badge-api{background:rgba(167,139,250,0.12);color:var(--accent2);border:1px solid rgba(167,139,250,0.25)}
 
-.sidebar-footer{
-  padding:16px;border-top:1px solid var(--border);
-}
-.version-pill{
-  display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:8px;
-  background:rgba(255,255,255,0.03);border:1px solid var(--border);
-  font-size:11px;color:var(--muted);
-}
-.status-dot{width:6px;height:6px;background:var(--green);border-radius:50%;box-shadow:0 0 6px var(--green);animation:pulse 2s infinite}
-@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
-
 /* ── Main ────────────────────────────────────── */
-.main{flex:1;display:flex;flex-direction:column;overflow:hidden;position:relative}
+.main{flex:1;min-width:0;display:flex;flex-direction:column;overflow:hidden;position:relative}
 .topbar{
-  padding:0 32px;height:60px;display:flex;align-items:center;justify-content:space-between;
+  padding:0 20px;height:62px;display:flex;align-items:center;gap:18px;
   border-bottom:1px solid var(--border);flex-shrink:0;
   background:rgba(7,7,16,0.8);backdrop-filter:blur(12px);
 }
-.topbar-title{font-family:'Syne',sans-serif;font-weight:700;font-size:16px;letter-spacing:-0.01em}
-.topbar-meta{display:flex;align-items:center;gap:16px}
-.topbar-chip{
-  font-size:11px;color:var(--muted);font-weight:500;
-  padding:4px 10px;border-radius:100px;background:rgba(255,255,255,0.04);border:1px solid var(--border);
+.topbar-logo{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.topnav-tabs{
+  flex:1;min-width:0;display:flex;align-items:center;gap:6px;
+  overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;
 }
+.topnav-tabs::-webkit-scrollbar{height:0;display:none}
+.tab-item{
+  display:inline-flex;align-items:center;gap:9px;flex-shrink:0;
+  padding:9px 15px;border-radius:10px;cursor:pointer;white-space:nowrap;
+  font-size:13.5px;font-weight:600;color:var(--muted);text-decoration:none;
+  border:1px solid transparent;transition:all .2s;user-select:none;
+}
+.tab-item svg{flex-shrink:0;opacity:0.7;transition:opacity .2s}
+@media (hover:hover) and (pointer:fine){.tab-item:hover{color:var(--text);background:rgba(255,255,255,0.05);border-color:var(--border)}}
+.tab-item:hover svg{opacity:1}
+.tab-item.active{color:#fff;background:rgba(79,141,255,0.12);border-color:rgba(79,141,255,0.25)}
+.tab-item.active svg{opacity:1}
 .page{flex:1;overflow-y:auto;display:none;animation:fadeIn .3s ease}
 .page.active{display:block}
 @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
@@ -344,27 +313,16 @@ body{font-family:'Manrope',sans-serif;background:var(--bg);color:var(--text);dis
   font-size:13px;color:#fca5a5;animation:slideUp .3s ease;
 }
 
-/* ── Mobile Hamburger ────────────────────────── */
-.ham{display:none;align-items:center;justify-content:center;width:38px;height:38px;border-radius:8px;
-  background:rgba(255,255,255,.06);border:1px solid var(--border);cursor:pointer;flex-shrink:0}
-.ham svg{width:18px;height:18px}
-
 @media(max-width:720px){
-  :root{--sidebar-w:240px}
-  .sidebar{position:fixed;left:0;top:0;height:100vh;height:100dvh;transform:translateX(-100%);transition:transform .3s}
-  .sidebar.open{transform:translateX(0)}
   .main{width:100%}
-  .ham{display:flex}
   .page-inner{padding:24px 20px}
   .app-grid{grid-template-columns:1fr}
   .about-info-grid{grid-template-columns:1fr}
-  .topbar{padding:0 16px}
+  .topbar{padding:0 12px;gap:10px}
+  .topbar-logo .logo-sub{display:none}
+  .tab-item{padding:9px 13px;font-size:13px}
+  .page-title{font-size:27px}
   .nik-form-row{flex-direction:column}
-  .overlay{display:block !important}
-}
-.overlay{
-  display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:40;
-  backdrop-filter:blur(4px);
 }
 </style>
 <link rel="stylesheet" href="/assets/theme.css">
@@ -400,130 +358,37 @@ body{font-family:'Manrope',sans-serif;background:var(--bg);color:var(--text);dis
 </head>
 <body>
 
-<div class="overlay" id="overlay" onclick="closeSidebar()"></div>
-
-<!-- ── SIDEBAR ── -->
-<aside class="sidebar" id="sidebar">
-  <div class="sidebar-logo">
-    <div class="logo-mark">
+<!-- ── MAIN ── -->
+<div class="main">
+  <!-- ── TOP TABS ── -->
+  <div class="topbar">
+    <div class="topbar-logo">
       <div class="logo-icon">⚡</div>
       <div>
         <div class="logo-text">DevKit ID</div>
         <div class="logo-sub">Tools Suite</div>
       </div>
     </div>
-  </div>
-
-  <nav class="nav">
-    <div class="nav-section-label">Menu</div>
-    <a class="nav-item active" data-page="beranda" onclick="navigate('beranda',this)">
-      <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="m2.25 12 8.954-8.955a1.126 1.126 0 0 1 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25"/></svg>
-      Beranda
-    </a>
-
-    <div class="nav-section-label" style="margin-top:8px">Aplikasi</div>
-    <a class="nav-item" data-page="gender" onclick="navigate('gender',this)">
-      <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0"/></svg>
-      GenderSense
-      <span class="nav-badge badge-api">API</span>
-    </a>
-    <a class="nav-item" data-page="nik" onclick="navigate('nik',this)">
-      <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 9h3.75M15 12h3.75M15 15h3.75M4.5 19.5h15a2.25 2.25 0 0 0 2.25-2.25V6.75A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25v10.5A2.25 2.25 0 0 0 4.5 19.5Zm6-10.125a1.875 1.875 0 1 1-3.75 0 1.875 1.875 0 0 1 3.75 0Zm1.294 6.336a6.721 6.721 0 0 1-3.17.789 6.721 6.721 0 0 1-3.168-.789 3.376 3.376 0 0 1 6.338 0Z"/></svg>
-      Cek NIK
-      <span class="nav-badge badge-new">New</span>
-    </a>
-
-    <div class="nav-section-label" style="margin-top:8px">Info</div>
-    <a class="nav-item" data-page="tentang" onclick="navigate('tentang',this)">
-      <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="m11.25 11.25.041-.02a.75.75 0 0 1 1.063.852l-.708 2.836a.75.75 0 0 0 1.063.853l.041-.021M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9-3.75h.008v.008H12V8.25Z"/></svg>
-      Tentang
-    </a>
-  </nav>
-
-  <div class="sidebar-footer">
-    <div class="version-pill">
-      <span class="status-dot"></span>
-      <span>v1.2.0 — Semua sistem aktif</span>
-    </div>
-  </div>
-</aside>
-
-<!-- ── MAIN ── -->
-<div class="main">
-  <div class="topbar">
-    <div style="display:flex;align-items:center;gap:12px">
-      <div class="ham" id="ham" onclick="openSidebar()">
-        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"/></svg>
-      </div>
-      <span class="topbar-title" id="topbar-title">Beranda</span>
-    </div>
-    <div class="topbar-meta">
-      <span class="topbar-chip">2 Aplikasi Aktif</span>
-      <span class="topbar-chip" id="topbar-date"></span>
-    </div>
-  </div>
-
-  <!-- ── PAGE: BERANDA ── -->
-  <div class="page active" id="page-beranda">
-    <div class="page-inner">
-      <div class="home-hero">
-        <div class="page-eyebrow"><span></span> Platform Utilitas<span></span></div>
-        <div class="page-title">Selamat Datang di<br>DevKit <span style="background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">Indonesia</span></div>
-        <p style="margin-top:10px;font-size:14px;color:var(--muted);line-height:1.7;max-width:480px">Kumpulan alat bantu berbasis data dan AI untuk kebutuhan sehari-hari. Ringan, cepat, dan selalu tersedia.</p>
-        <div class="hero-kpi">
-          <div class="kpi">
-            <span class="kpi-num" style="color:var(--accent)">2</span>
-            <span class="kpi-label">Aplikasi</span>
-          </div>
-          <div class="kpi">
-            <span class="kpi-num" style="color:var(--green)">100%</span>
-            <span class="kpi-label">Free to Use</span>
-          </div>
-          <div class="kpi">
-            <span class="kpi-num" style="color:var(--accent2)">2</span>
-            <span class="kpi-label">API Terintegrasi</span>
-          </div>
-        </div>
-      </div>
-
-      <div style="margin-bottom:14px;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)">Daftar Aplikasi</div>
-      <div class="app-grid">
-        <!-- GenderSense -->
-        <div class="app-card" onclick="navigate('gender',null)">
-          <div class="app-icon" style="background:linear-gradient(135deg,rgba(26,111,255,.2),rgba(124,58,237,.15))">🧬</div>
-          <div class="app-card-name">GenderSense</div>
-          <div class="app-card-desc">Deteksi jenis kelamin dari nama menggunakan data global dari jutaan sampel. Mendukung nama Indonesia, Asia, dan internasional.</div>
-          <div class="app-card-tag" style="color:var(--accent)">
-            <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M13.19 8.688a4.5 4.5 0 0 1 1.242 7.244l-4.5 4.5a4.5 4.5 0 0 1-6.364-6.364l1.757-1.757m13.35-.622 1.757-1.757a4.5 4.5 0 0 0-6.364-6.364l-4.5 4.5a4.5 4.5 0 0 0 1.242 7.244"/>
-            </svg> Genderize.io API
-          </div>
-        </div>
-
-        <!-- NIK Checker -->
-        <div class="app-card" onclick="navigate('nik',null)">
-          <div class="app-icon" style="background:linear-gradient(135deg,rgba(220,38,38,.2),rgba(251,113,133,.1))">🪪</div>
-          <div class="app-card-name">Cek NIK Indonesia</div>
-          <div class="app-card-desc">Parse dan validasi 16 digit NIK. Ekstrak data kependudukan: provinsi, kabupaten, kecamatan, tanggal lahir, dan jenis kelamin beserta visualisasi peta.</div>
-          <div class="app-card-tag" style="color:#f87171">
-            <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z"/></svg>
-            Data Wilayah Indonesia
-          </div>
-        </div>
-      </div>
-
-      <!-- Info strip -->
-      <div style="margin-top:8px;padding:16px 20px;background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:12px;display:flex;align-items:center;gap:12px">
-        <span style="font-size:18px">💡</span>
-        <div>
-          <div style="font-size:13px;font-weight:600;margin-bottom:2px">Tentang Platform</div>
-          <div style="font-size:12.5px;color:var(--muted);line-height:1.6">Semua aplikasi berjalan langsung di browser tanpa data tersimpan. Klik <strong style="color:var(--text)">Tentang</strong> untuk melihat catatan perubahan lengkap.</div>
-        </div>
-      </div>
-    </div>
+    <nav class="topnav-tabs" id="devkitTabs">
+      <a class="tab-item active" data-page="gender" onclick="navigate('gender',this)">
+        <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0"/></svg>
+        GenderSense
+        <span class="nav-badge badge-api">API</span>
+      </a>
+      <a class="tab-item" data-page="nik" onclick="navigate('nik',this)">
+        <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 9h3.75M15 12h3.75M15 15h3.75M4.5 19.5h15a2.25 2.25 0 0 0 2.25-2.25V6.75A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25v10.5A2.25 2.25 0 0 0 4.5 19.5Zm6-10.125a1.875 1.875 0 1 1-3.75 0 1.875 1.875 0 0 1 3.75 0Zm1.294 6.336a6.721 6.721 0 0 1-3.17.789 6.721 6.721 0 0 1-3.168-.789 3.376 3.376 0 0 1 6.338 0Z"/></svg>
+        Cek NIK
+        <span class="nav-badge badge-new">New</span>
+      </a>
+      <a class="tab-item" data-page="tentang" onclick="navigate('tentang',this)">
+        <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="m11.25 11.25.041-.02a.75.75 0 0 1 1.063.852l-.708 2.836a.75.75 0 0 0 1.063.853l.041-.021M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9-3.75h.008v.008H12V8.25Z"/></svg>
+        Tentang
+      </a>
+    </nav>
   </div>
 
   <!-- ── PAGE: GENDER ── -->
-  <div class="page" id="page-gender">
+  <div class="page active" id="page-gender">
     <div class="gender-bg" id="gender-bg">
       <div class="gender-orb go1"></div>
       <div class="gender-orb go2"></div>
@@ -715,32 +580,16 @@ body{font-family:'Manrope',sans-serif;background:var(--bg);color:var(--text);dis
 // ── HTML escape (prevent injection when building markup from fetched/typed data) ──
 const escHtml = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-// ── Router ────────────────────────────────────────
-const titles = {beranda:'Beranda',gender:'GenderSense',nik:'Cek NIK',tentang:'Tentang'};
-
+// ── Router (top tabs) ─────────────────────────────
 function navigate(page, el) {
   document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.querySelectorAll('.tab-item').forEach(n => n.classList.remove('active'));
   document.getElementById('page-'+page).classList.add('active');
-  if(el) el.classList.add('active');
-  else document.querySelector(`[data-page="${page}"]`).classList.add('active');
-  document.getElementById('topbar-title').textContent = titles[page];
-  closeSidebar();
+  const tab = el || document.querySelector(`.tab-item[data-page="${page}"]`);
+  if(tab){ tab.classList.add('active'); if(tab.scrollIntoView){ try{ tab.scrollIntoView({inline:'center',block:'nearest'}); }catch(e){} } }
+  const pg = document.getElementById('page-'+page);
+  if(pg) pg.scrollTop = 0;
 }
-
-function openSidebar(){
-  document.getElementById('sidebar').classList.add('open');
-  document.getElementById('overlay').style.display='block';
-}
-function closeSidebar(){
-  document.getElementById('sidebar').classList.remove('open');
-  document.getElementById('overlay').style.display='none';
-}
-
-// Date in topbar
-const d = new Date();
-document.getElementById('topbar-date').textContent =
-  d.toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'});
 
 // ── GenderSense ───────────────────────────────────
 document.getElementById('g-name').addEventListener('keydown', e => { if(e.key==='Enter') checkGender(); });
