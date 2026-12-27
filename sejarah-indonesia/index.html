@@ -76,6 +76,9 @@ h1{font-size:32px;line-height:1.05;font-weight:800;margin:0 0 8px;letter-spacing
 .pulau{font-size:15px;font-weight:600;fill:light-dark(#d2eef1,#79a5ac);text-anchor:middle;pointer-events:none}
 #denyut{fill:none;stroke:var(--red);stroke-width:3;animation:d 1.6s ease-out infinite;pointer-events:none}
 @keyframes d{from{r:8px;opacity:1}to{r:30px;opacity:0}}
+#denyut.pergi{animation:none;fill:var(--red);stroke:light-dark(#fff,#06303a);stroke-width:1.5;opacity:.97}
+.jejak{pointer-events:none}.jejak line{stroke:var(--red);stroke-width:2.5;stroke-linecap:round;opacity:.42}
+.jejak.pudar line{opacity:0;transition:opacity .7s ease}
 #balon{position:absolute;left:0;top:0;width:max-content;max-width:min(270px,70%);background:var(--bg);color:var(--ink);border-radius:8px;padding:8px 12px;pointer-events:none;box-shadow:0 3px 14px #0005;line-height:1.3}
 #balon small{display:block;font-size:13px;color:var(--mute)}#balon b{font-size:16px}
 .kuasa{pointer-events:none}.kuasa text{font-size:14px;font-weight:800;text-anchor:middle;fill:light-dark(#6b4300,#ffe3a0);paint-order:stroke;stroke:light-dark(#fff6dc,#06303a);stroke-width:4px;stroke-linejoin:round}
@@ -159,7 +162,7 @@ const pakai=new Set(EV.map(e=>e.t)),TP=SEMUA.filter(t=>pakai.has(t.id));
 const KU=KUASA.map(([n,a,b,t,r,y,s])=>({n,a,b:b??9999,t,r,y,s:sumber(s)}));let dok='',lapis=true;
 const dlm=(t,b)=>b%1?t<b:Math.floor(t)<=b;
 const aktif=()=>cur?KU.filter(k=>cur.th>=k.a-.002&&dlm(cur.th,k.b)):[];
-const mati=new Set();let kota=null,cari='',lihat=EV,cur=EV.find(e=>e.jd==='Proklamasi Kemerdekaan'),jam=null,tr=d3.zoomIdentity;
+const mati=new Set();let kota=null,cari='',lihat=EV,cur=EV.find(e=>e.jd==='Proklamasi Kemerdekaan'),jam=null,jalan=null,tr=d3.zoomIdentity;
 const kecil=matchMedia('(max-width:860px)'),tenang=matchMedia('(prefers-reduced-motion:reduce)');
 $('ringkas').textContent=`${EV.length} peristiwa di ${TP.length} tempat, dari manusia purba Sangiran sampai Desember 2026.`;
 
@@ -167,7 +170,7 @@ $('ringkas').textContent=`${EV.length} peristiwa di ${TP.length} tempat, dari ma
 const svg=d3.select('#svg');
 const gd=svg.append('g');gd.append('path').attr('class','dst o').attr('d',TETANGGA);gd.append('path').attr('class','dst').attr('d',DARAT);
 svg.append('defs').html('<radialGradient id="pgr"><stop offset="0" stop-color="var(--k)" stop-opacity=".62"/><stop offset=".55" stop-color="var(--k)" stop-opacity=".3"/><stop offset="1" stop-color="var(--k)" stop-opacity="0"/></radialGradient>');
-const gz=svg.append('g').attr('class','kuasa');
+const gz=svg.append('g').attr('class','kuasa');const gj=svg.append('g').attr('class','jejak');
 const gp=svg.append('g'),gk=svg.append('g'),gn=svg.append('g').attr('class','kuasa');const den=svg.append('circle').attr('id','denyut').attr('r',8);
 const PULAU=[['Samudra Hindia',101,-8.6],['Laut Natuna',107.6,2.6],['Laut Banda',127.6,-6.7],['Laut Sulawesi',123.6,4.6],['Samudra Pasifik',134,3.6],['Laut Arafura',134.5,-8.8]];
 const pl=gp.selectAll('text').data(PULAU).join('text').attr('class','pulau').text(d=>d[0]);
@@ -184,7 +187,7 @@ function tata(){
   const kena=[];const P=TP.map(t=>({t,x:tr.applyX(t.x),y:tr.applyY(t.y),n:n[t.id]||0}));
   // balon
   const c=cur&&P.find(p=>p.t.id===cur.t),bl=$('balon');bl.hidden=!c;den.style('display',c?null:'none');
-  if(c){den.attr('cx',c.x).attr('cy',c.y);bl.innerHTML=`<small>${esc(cur.tgl)}, ${esc(c.t.n)}</small><b>${esc(cur.jd)}</b>`;const bw=bl.offsetWidth,bh=bl.offsetHeight,vis=c.x>-10&&c.x<w+10&&c.y>-10&&c.y<h+10;
+  if(c){if(!jalan)den.attr('cx',c.x).attr('cy',c.y);bl.innerHTML=`<small>${esc(cur.tgl)}, ${esc(c.t.n)}</small><b>${esc(cur.jd)}</b>`;const bw=bl.offsetWidth,bh=bl.offsetHeight,vis=c.x>-10&&c.x<w+10&&c.y>-10&&c.y<h+10;
     bl.style.visibility=vis?'':'hidden';let x=Math.max(8,Math.min(w-bw-8,c.x-bw/2)),y=c.y-bh-18;if(y<8)y=c.y+20;if(x+bw>w-62&&y<160)x=Math.max(8,Math.min(x,w-62-bw));bl.style.transform=`translate(${x}px,${y}px)`;if(vis)kena.push([x,y,x+bw,y+bh])}
   for(const p of P)if(p.n){const r=3+2.2*Math.sqrt(p.n);kena.push([p.x-r,p.y-r,p.x+r,p.y+r,p.t.id])}
   const ak=lapis?aktif().filter(k=>k.t):[];
@@ -211,7 +214,7 @@ function saring(jaga){const q=cari.toLowerCase().trim();lihat=EV.filter(e=>!mati
   const per=d3.groups(lihat,e=>e.t).sort((a,b)=>b[1].length-a[1].length),m=per[0]?.[1].length||1;
   $('kotaan').innerHTML=per.map(([t,l])=>`<li><button data-t="${t}"><span>${esc(tp[t].n)}</span><span>${l.length}</span><i style="--m:${m}">${l.map(e=>`<u style="--w:var(--${e.k})"></u>`).join('')}</i></button></li>`).join('');
   tunjuk(cur,false)}
-function tunjuk(e,gulung=true){cur=e;const d=$('daftar');d.querySelectorAll('[aria-current]').forEach(l=>{l.removeAttribute('aria-current');l.querySelector('.urai')?.remove()});
+function tunjuk(e,gulung=true,luncur=false){const dari=cur?.t;cur=e;const d=$('daftar');d.querySelectorAll('[aria-current]').forEach(l=>{l.removeAttribute('aria-current');l.querySelector('.urai')?.remove()});
   const ix=lihat.indexOf(cur);$('geser').value=Math.max(0,ix);$('geser').disabled=!cur;[...$('garis').children].forEach((x,i)=>x.classList.toggle('lewat',i<=ix));
   $('mundur').disabled=ix<=0;$('maju').disabled=ix<0||ix>=lihat.length-1;
   gambarKuasa();
@@ -219,27 +222,40 @@ function tunjuk(e,gulung=true){cur=e;const d=$('daftar');d.querySelectorAll('[ar
   $('zaman').querySelectorAll('button').forEach((b,i)=>{const p=cur?.z===i;b.setAttribute('aria-pressed',p);b.disabled=!lihat.some(e=>e.z===i);b.style.opacity=b.disabled?.4:1;if(p){const z=$('zaman');z.scrollLeft=b.offsetLeft-z.offsetLeft-z.clientWidth/2+b.offsetWidth/2}});
   if(cur){const li=d.querySelector(`[data-i="${cur.i}"]`);li.setAttribute('aria-current','true');li.insertAdjacentHTML('beforeend',`<div class="urai"><p>${esc(cur.ur)}</p>${cur.ap?'<em>Titik di peta hanya perkiraan atau mewakili wilayah yang lebih luas.</em>':''}<div class="smb">Sumber: ${cur.s.map(x=>x.u?`<a href="${esc(x.u)}" target="_blank" rel="noopener">${esc(x.t)}</a>`:`<span>${esc(x.t)}</span>`).join('; ')}</div></div>`);
     if(!kecil.matches){const b=$('isi');b.scrollTop=li.offsetTop-b.offsetTop-b.clientHeight/3}else if(gulung&&!$('daftar').hidden)li.scrollIntoView({block:'start',behavior:'instant'})}
-  tata();if(gulung)keTitik()}
+  tata();if(gulung)keTitik();
+  if(luncur&&dari&&cur&&dari!==cur.t&&!tenang.matches)berjalan(dari,cur.t,jam?Math.min(1000,Math.max(360,2600/laju*.7)):560);else cancelJalan()}
 const px=y=>Math.max(0,Math.min(100,(y-300)/(2026-300)*100));
 $('kuasaan').innerHTML=[...KU.keys()].sort((a,b)=>KU[a].a-KU[b].a).map(i=>{const k=KU[i];return`<li><button data-n="${i}"><span>${esc(k.n)}</span><small>${Math.floor(k.a)}–${k.b===9999?'kini':Math.floor(k.b)}</small><i><u style="left:${px(k.a)}%;width:${Math.max(.6,px(Math.min(k.b,2026))-px(k.a))}%"></u><s></s></i></button></li>`}).join('');
 function gambarKuasa(){const ak=new Set(aktif()),y=cur?px(cur.th):0;$('kuasaan').querySelectorAll('button').forEach(b=>{b.classList.toggle('ya',ak.has(KU[b.dataset.n]));b.querySelector('s').style.left=y+'%'})}
 function pilihKota(id){henti();kota=kota===id?null:id;if(kota){cari='';$('cari').value='';mati.clear();tema();dok='';$('dok').value=''}tab(false);saring(true);if(kota&&kecil.matches)$('daftar').querySelector('[aria-current]')?.scrollIntoView({block:'start'});keTitik()}
-function langkah(d){const e=lihat[lihat.indexOf(cur)+d];if(e)tunjuk(e);return!!e}
-function henti(){clearInterval(jam);jam=null;$('putar').textContent='Putar'}
+function langkah(d){const e=lihat[lihat.indexOf(cur)+d];if(e)tunjuk(e,true,true);return!!e}
+function henti(){clearInterval(jam);jam=null;cancelJalan();$('putar').textContent='Putar'}
+function snapDen(){const t=cur&&tp[cur.t];if(t)den.attr('cx',tr.applyX(t.x)).attr('cy',tr.applyY(t.y))}
+function cancelJalan(){if(jalan){cancelAnimationFrame(jalan.r);jalan=null;den.classed('pergi',false);gj.classed('pudar',true)}snapDen()}
+function berjalan(a,b,dur){const pa=tp[a],pb=tp[b];if(!pa||!pb){cancelJalan();return}
+  cancelAnimationFrame(jalan?.r);den.classed('pergi',true);gj.classed('pudar',false);
+  const x0=pa.x,y0=pa.y,x1=pb.x,y1=pb.y,t0=performance.now();
+  gj.selectAll('line').data([0]).join('line').attr('x1',tr.applyX(x0)).attr('y1',tr.applyY(y0)).attr('x2',tr.applyX(x0)).attr('y2',tr.applyY(y0));
+  jalan={a,b,r:0};
+  const tik=now=>{let u=(now-t0)/dur;if(u>1)u=1;const e=u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2,wx=x0+(x1-x0)*e,wy=y0+(y1-y0)*e;
+    den.attr('cx',tr.applyX(wx)).attr('cy',tr.applyY(wy));
+    gj.select('line').attr('x1',tr.applyX(x0)).attr('y1',tr.applyY(y0)).attr('x2',tr.applyX(wx)).attr('y2',tr.applyY(wy));
+    if(u<1)jalan.r=requestAnimationFrame(tik);else{den.classed('pergi',false);gj.classed('pudar',true);jalan=null}};
+  jalan.r=requestAnimationFrame(tik)}
 function tab(k){for(const[b,l,n]of[['tabw','daftar',0],['tabk','kotaan',1],['tabr','kuasaan',2]]){$(b).setAttribute('aria-pressed',+k===n);$(l).hidden=+k!==n}$('ktk').hidden=+k!==2}
 function tema(){$('tema').innerHTML=Object.entries(TEMA).map(([k,n])=>`<button data-k="${k}" aria-pressed="${!mati.has(k)}" style="--w:var(--${k})">${n}</button>`).join('')}
 $('zaman').innerHTML=ZAMAN.map((z,i)=>`<button data-z="${i}">${z[1]}<small>${z[2]}</small></button>`).join('');
 $('putar').onclick=()=>{if(jam)return henti();if(lihat.indexOf(cur)>=lihat.length-1&&lihat.length)tunjuk(lihat[0]);$('putar').textContent='Jeda';jam=setInterval(()=>{if(!langkah(1))henti()},2600/laju)};
 $('mundur').onclick=()=>{henti();langkah(-1)};$('maju').onclick=()=>{henti();langkah(1)};
 $('geser').oninput=e=>{henti();if(lihat.length)tunjuk(lihat[+e.target.value])};
-$('zaman').onclick=e=>{const b=e.target.closest('button');if(b){henti();tunjuk(lihat.find(x=>x.z===+b.dataset.z))}};
-$('daftar').onclick=e=>{const b=e.target.closest('button');if(b){henti();tunjuk(EV[b.parentNode.dataset.i])}};
+$('zaman').onclick=e=>{const b=e.target.closest('button');if(b){henti();tunjuk(lihat.find(x=>x.z===+b.dataset.z),true,true)}};
+$('daftar').onclick=e=>{const b=e.target.closest('button');if(b){henti();tunjuk(EV[b.parentNode.dataset.i],true,true)}};
 $('kotaan').onclick=e=>{const b=e.target.closest('button');if(b){kota=null;pilihKota(b.dataset.t)}};
 $('tema').onclick=e=>{const k=e.target.closest('button')?.dataset.k;if(!k)return;henti();mati.has(k)?mati.delete(k):mati.add(k);tema();$('tema').querySelector(`[data-k=${k}]`).focus();saring(true)};
 $('cari').oninput=e=>{henti();cari=e.target.value;saring(true)};
 $('lepas').onclick=()=>{kota=null;saring(true)};$('tabw').onclick=()=>{tab(false);tunjuk(cur,false)};$('tabk').onclick=()=>tab(1);$('tabr').onclick=()=>tab(2);
 $('kuasaan').onclick=e=>{const b=e.target.closest('button');if(!b)return;henti();const k=KU[b.dataset.n];if(!lihat.some(x=>x.th>=k.a)||dok||kota||cari||mati.size){dok='';$('dok').value='';kota=null;cari='';$('cari').value='';mati.clear();tema();saring(true)}
-  const m=lihat.filter(x=>x.th>=k.a-.002&&dlm(x.th,k.b));if(m.length)tunjuk((k.t&&m.find(x=>x.t===k.t))||m[0])};
+  const m=lihat.filter(x=>x.th>=k.a-.002&&dlm(x.th,k.b));if(m.length)tunjuk((k.t&&m.find(x=>x.t===k.t))||m[0],true,true)};
 $('dok').innerHTML='<option value="">Semua sumber</option>'+[['A','Kesultanan Aceh'],['T','Perang Tiga Segi'],['C','Kesultanan Cirebon'],['M','Kesultanan Mataram'],['G','Gowa-Tallo'],['N','Peta Nusantara'],['Q','Blog alanqasaharica'],['I','Garis waktu Wikipedia Indonesia'],['R','Republik Indonesia Serikat'],['W','Wikipedia Inggris dan lainnya']].map(([k,n])=>`<option value="${k}">${n} (${EV.filter(e=>e.s.some(x=>x.k===k)).length})</option>`).join('');
 $('dok').onchange=e=>{henti();dok=e.target.value;kota=null;tab(0);saring();if(dok&&lihat.length){tunjuk(lihat[0]);bingkai()}else pas(true)};
 function bingkai(){const[w,h]=uk(),X=lihat.map(e=>tp[e.t].x).sort(d3.ascending),Y=lihat.map(e=>tp[e.t].y).sort(d3.ascending),q=d3.quantile,x0=q(X,.06),x1=q(X,.94),y0=q(Y,.06),y1=q(Y,.94),k=Math.min(8,(w-150)/Math.max(40,x1-x0),(h-130)/Math.max(25,y1-y0));
