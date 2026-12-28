@@ -78,13 +78,40 @@ Dibuat dengan mempelajari langsung isi tiap folder/suite di repo:
 `pdf-2-up`, `crop-pdf`, `pdf-images`, `text-to-pdf`.
 Tidak ada tool PDF di situs saat ini. Butuh pdf-lib + pdf.js + JSZip + fontkit.
 
-### Gambar (18) — 3 🟡, 15 ⚪
-🟡 `compress-image` (↔ studio/imgtool), 🟡 `image-converter`→(di Konverter) , 🟡 `color-picker` (↔ studio/palette), 🟡 `image-filter` (studio belum punya).
-⚪ `resize-image`, `remove-background` (AI, berat), `crop-image`, `circle-crop`,
-`rounded-corners`, `blur-image`, `remove-exif`, `make-favicon`, `mockup-frame`,
-`image-base64`, `rotate-flip-image`, `watermark-image`, `add-border`, `join-images`,
-`split-image`.
-Catatan: `image-base64` beda dari devformat (itu Base64 **teks**, ini gambar⇄dataURI).
+### Gambar (18) — ✅ DIBANGUN (suite `/gambar/`, 15/18; 1 ditunda, 2 di Konverter)
+> **Status:** Fase 4 selesai. **15 alat dibangun native** di `/gambar/` (shell bersama
+> `assets/suite.*`, semua Canvas tanpa unggah; orientasi EXIF dijaga via
+> `createImageBitmap({imageOrientation:'from-image'})`, HEIC via `heic2any`): **Kompres**
+> (JPG/WebP, kualitas atau **target KB** via pencarian biner, batas sisi, ZIP), **Ubah Ukuran**
+> (px/persen, kunci rasio, preset IG/Story/YouTube/WA, downscale bertahap), **Potong & Bentuk**
+> (persegi/**lingkaran**/**sudut bulat**, seret-pilih area + rasio preset — menggabung
+> `crop-image`+`circle-crop`+`rounded-corners`), **Putar & Cermin**, **Filter** (kecerahan/
+> kontras/saturasi/rona/kabur + hitam-putih/balik, pratinjau), **Blur/Pixelate Area**,
+> **Watermark** (teks/logo, 9 posisi/tile), **Tambah Bingkai**, **Gabung Gambar**, **Pecah jadi
+> Grid** (→ZIP), **Bingkai Mockup** (gradasi/bayangan/browser-HP), **Hapus Data EXIF** (buang
+> APP1/APP13/APP14 dari byte JPEG tanpa encode ulang + tampilkan GPS/kamera/tanggal yang dihapus),
+> **Ambil Warna & Palet** (klik → HEX/RGB + palet dominan — menyatukan niat `color-picker`),
+> **Buat Favicon** (`.ico` 16/32/48 ditulis sendiri + PNG 180/192/512 + `site.webmanifest` +
+> snippet HTML, ZIP), **Gambar ⇄ Base64** (dua arah; beda dari devformat yang Base64 **teks**).
+> **Tanpa library vendor baru** (pakai ulang `heic2any` + `JSZip`). `compress-image`/`image-filter`
+> yang tadinya 🟡 dibangun di sini; `studio/imgtool` tetap kompres cepat 1 gambar (tak dobel).
+>
+> **Ditunda:** `remove-background` (hapus latar otomatis) — butuh model AI (onnxruntime-web +
+> bobot U²-Net/RMBG ~50 MB; host model bukan allowlist) & pertimbangan lisensi. Akan diajukan
+> sebagai keputusan tersendiri (pola seperti ffmpeg). **Di kategori lain:** `image-converter`
+> sudah dibangun di `/konverter/` (bukan diduplikasi di Gambar).
+> Diverifikasi Playwright (fixture nyata PNG/JPG + JPEG ber-EXIF buatan): 15 kartu; kompres 2/2,
+> resize→100×75, putar, filter, bingkai, gabung, pecah-grid (ZIP), hapus-EXIF mendeteksi &
+> menghapus `TESTCAM`, ambil-warna HEX+8 chip, favicon ZIP, Base64, potong (persegi+lingkaran) &
+> blur (blur+pixelate) via drag, mockup; pencarian "watermark"→1; **0 error konsol**.
+
+Rincian status asal:
+🟡→✅ `compress-image`, `image-filter`, `color-picker` — dibangun native di `/gambar/`.
+🟡→✅ `image-converter` — dibangun di `/konverter/` (tak diduplikasi di Gambar).
+⚪→✅ `resize-image`, `crop-image`+`circle-crop`+`rounded-corners` (1 alat Potong & Bentuk),
+`blur-image`, `remove-exif`, `make-favicon`, `mockup-frame`, `image-base64`, `rotate-flip-image`,
+`watermark-image`, `add-border`, `join-images`, `split-image`.
+⚪ ditunda: `remove-background` (model AI ~50 MB + lisensi).
 
 ### Video & Audio (17) — semuanya ⚪ BARU
 `compress-video`, `trim-video`, `extract-audio`, `mute-video`, `resize-video`,
