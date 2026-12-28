@@ -97,7 +97,14 @@ Butuh ffmpeg.wasm (~30 MB, lazy) + Web Audio + MediaRecorder. Berat di HP.
 🟡 `image-converter` (↔ studio/imgtool, lihat di atas).
 ⚪ `video-to-gif`, `pdf-to-image`, `image-to-pdf`, `video-to-mp4`, `audio-converter`.
 
-### Teks & Data (22) — 4 🟢, 1 🟡, 17 ⚪
+### Teks & Data (22) — ✅ DIBANGUN (suite `/teks/`)
+> **Status:** Fase 1 selesai. 18 alat baru dibangun native di `/teks/` (peluncur grid +
+> deep-link `#<slug>`); 4 alat 🟢 (JSON, Base64, URL, Diff) ditautkan ke devformat tanpa
+> duplikat. `find-and-replace` dibuat sebagai alat mandiri (notepad hanya editor).
+> Library Markdown (`marked`+`DOMPurify`) di-self-host di `/assets/vendor/`.
+> Diverifikasi Playwright: 22 kartu, 6 grup, semua alat uji benar, 0 error konsol.
+
+Rincian status asal:
 🟢 `json-formatter`, `base64-text`, `url-encode`, `diff-checker` (semua di devformat).
 🟡 `find-and-replace` (↔ notepad).
 ⚪ `word-counter`, `csv-to-json`, `json-to-csv`, `case-converter`,
