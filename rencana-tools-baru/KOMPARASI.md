@@ -1,0 +1,142 @@
+# Komparasi: 95 tools rencana vs. tools yang sudah ada di situs
+
+Dokumen ini membandingkan **95 tools** di `tools-inventory.md` dengan tools/mini-app
+yang **sudah ada** di `rebornian48.my.id` (per 28 Desember 2026). Tujuannya: sebelum
+membangun, tandai mana yang sudah ada supaya tidak membuat duplikat (situs ini memang
+sengaja dirawat bebas-duplikat — lihat `CHANGELOG.md`), dan catat **beda**-nya.
+
+Dibuat dengan mempelajari langsung isi tiap folder/suite di repo:
+`studio`, `wellness`, `asetku`, `basajawatools`, `calc`, `waktu`, `choropleth`,
+`sejarah-indonesia`, `devformat` (+`codevault`), `devkit`, `islamic`, `notepad`,
+`randomizer`, `support`.
+
+## Legenda status
+
+| Tanda | Arti |
+|---|---|
+| 🟢 **ADA** | Fungsi inti sudah ada di suite yang jalan sekarang. Jangan dibangun ulang. |
+| 🟡 **SEBAGIAN** | Ada yang mirip, tapi beda cakupan/fokus. Perlu keputusan: pakai ulang, tautkan, atau lengkapi. |
+| ⚪ **BARU** | Belum ada di situs. Perlu dibangun. |
+
+## Ringkasan angka
+
+| Kategori | Jumlah | 🟢 ADA | 🟡 SEBAGIAN | ⚪ BARU |
+|---|---|---|---|---|
+| PDF | 15 | 0 | 0 | 15 |
+| Gambar | 18 | 0 | 3 | 15 |
+| Video & Audio | 17 | 0 | 0 | 17 |
+| Konverter | 6 | 0 | 1 | 5 |
+| Teks & Data | 22 | 4 | 1 | 17 |
+| Sehari-hari | 17 | 4 | 4 | 9 |
+| **Total** | **95** | **8** | **9** | **78** |
+
+- **8 sudah ada penuh** → jangan duplikat.
+- **9 sebagian** → butuh keputusan de-duplikasi (lihat bagian akhir).
+- **78 benar-benar baru** → inti pekerjaan membangun.
+
+---
+
+## Peta tool yang SUDAH ADA (8 penuh + 9 sebagian)
+
+### 🟢 Sudah ada penuh (8)
+
+| Tool rencana | Sudah ada di | Beda / catatan |
+|---|---|---|
+| `json-formatter` (Rapikan JSON) | **devformat → tab JSON** | devformat sudah rapikan/minify/validasi JSON. Spec baru menambah "tampilan pohon" opsional — itu peningkatan, bukan tool baru. |
+| `base64-text` (Base64 Teks) | **devformat → tab Base64** | Sudah encode/decode Base64. Spec minta varian URL-safe + aman non-Latin — peningkatan kecil. |
+| `url-encode` (Encode/Decode URL) | **devformat → tab URL** | Sudah ada. Spec minta tambahan "urai query jadi tabel" — peningkatan. |
+| `diff-checker` (Cek Perbedaan Teks) | **devformat → tab Diff** (+ `/diff` redirect) | Sudah bandingkan teks (LCS). Spec minta mode per-kata & berdampingan — peningkatan. |
+| `password-generator` (Pembuat Kata Sandi) | **randomizer → Password** | Sudah ada. Spec minta mode frasa-sandi + ukuran entropi — peningkatan. |
+| `random-picker` (Pengacak) | **randomizer** (Coin, Dice, Random Number, Seat Picker, Cards) | Fungsi inti acak sudah lengkap. Spec minta "roda putar" nama + bagi kelompok — peningkatan. |
+| `unit-converter` (Konverter Satuan) | **calc → Unit Converter** (termasuk Data digital) | Sudah ada. Spec minta satuan lokal (ons, kuintal, are, tumbak) — peningkatan. |
+| `age-calculator` (Kalkulator Umur) | **waktu → Kalkulator Usia** (agecalc) | Sudah ada penuh. |
+
+### 🟡 Sebagian — mirip tapi beda fokus (9)
+
+| Tool rencana | Mirip dengan | Beda utama | Usul |
+|---|---|---|---|
+| `compress-image` (Kompres Gambar) | **studio → imgtool** (kompres/konversi) | Spec: batch banyak file + **mode target ukuran (≤200 KB)** + UPNG utk PNG. imgtool belum tentu punya target-size & batch. | Lengkapi di studio, atau bangun di suite Gambar lalu tautkan. |
+| `image-converter` (Konverter Gambar) | **studio → imgtool** (konversi) | Spec: 1 tool banyak format termasuk **HEIC (heic2any)**, AVIF, SVG→raster, deteksi format otomatis. imgtool lebih terbatas. | Lengkapi/ganti mesin imgtool, hindari 2 konverter gambar. |
+| `image-filter` (Filter Gambar) | **studio** (kreatif gambar) | studio belum punya filter kecerahan/kontras/saturasi/HP/invert sebagai 1 tool. | BARU, taruh di studio atau suite Gambar. |
+| `color-picker` (Ambil Warna & Palet) | **studio → palette** | palette = palet & gradient. Spec: klik foto ambil warna + palet dominan dari gambar. Tumpang tindih sebagian. | Satukan ke palette biar tak dobel alat warna. |
+| `color-converter` (Konverter Warna) | **studio → palette** | HEX/RGB/HSL/HSV/CMYK + cek kontras WCAG. palette lebih ke palet visual. | Bisa jadi mode di palette, atau tool kecil di Sehari-hari. |
+| `find-and-replace` (Cari & Ganti) | **notepad** (find/replace) | notepad = editor; spec = tool cari-ganti teks + regex + hitung pengganti. | Pakai ulang modul; atau tool kecil di Teks & Data. |
+| `countdown-timer` (Timer & Stopwatch) | **wellness → pomodoro** | pomodoro = fokus 25/5. Spec: timer bebas + bunyi + stopwatch lap + jalan lintas-tab. | BARU (beda tujuan), taruh di Sehari-hari. |
+| `timezone-converter` (Konverter Zona Waktu) | **waktu → waktukita** (jam/peta) | waktukita = dashboard jam lokal. Spec: 1 waktu di banyak kota (WIB/WITA/WIT + kota lain). | BARU, taruh di Sehari-hari/Waktu. |
+| `date-difference` (Selisih Tanggal) | **waktu → agecalc** (umur) | agecalc = umur dari 1 tanggal. Spec: selisih 2 tanggal + hari kerja + libur nasional. | Satu modul `dateDiff` dipakai bareng agecalc. |
+
+> Catatan QR: dulu ada folder `qr/` tapi **sudah dihapus** (lihat `CHANGELOG.md`/`README.md`).
+> Jadi `qr-code-generator` & `qr-code-reader` sekarang dihitung **BARU**.
+
+---
+
+## Rincian per kategori (status tiap tool)
+
+### PDF (15) — semuanya ⚪ BARU
+`merge-pdf`, `compress-pdf`, `sign-pdf`, `split-pdf`, `organize-pdf`, `watermark-pdf`,
+`number-pdf-pages`, `pdf-to-text`, `flatten-pdf`, `grayscale-pdf`, `remove-pdf-metadata`,
+`pdf-2-up`, `crop-pdf`, `pdf-images`, `text-to-pdf`.
+Tidak ada tool PDF di situs saat ini. Butuh pdf-lib + pdf.js + JSZip + fontkit.
+
+### Gambar (18) — 3 🟡, 15 ⚪
+🟡 `compress-image` (↔ studio/imgtool), 🟡 `image-converter`→(di Konverter) , 🟡 `color-picker` (↔ studio/palette), 🟡 `image-filter` (studio belum punya).
+⚪ `resize-image`, `remove-background` (AI, berat), `crop-image`, `circle-crop`,
+`rounded-corners`, `blur-image`, `remove-exif`, `make-favicon`, `mockup-frame`,
+`image-base64`, `rotate-flip-image`, `watermark-image`, `add-border`, `join-images`,
+`split-image`.
+Catatan: `image-base64` beda dari devformat (itu Base64 **teks**, ini gambar⇄dataURI).
+
+### Video & Audio (17) — semuanya ⚪ BARU
+`compress-video`, `trim-video`, `extract-audio`, `mute-video`, `resize-video`,
+`video-speed`, `rotate-video`, `video-frames`, `reverse-video`, `trim-audio`,
+`join-audio`, `audio-volume`, `audio-speed`, `compress-audio`, `audio-waveform`,
+`voice-recorder`, `screen-recorder`.
+Butuh ffmpeg.wasm (~30 MB, lazy) + Web Audio + MediaRecorder. Berat di HP.
+
+### Konverter (6) — 1 🟡, 5 ⚪
+🟡 `image-converter` (↔ studio/imgtool, lihat di atas).
+⚪ `video-to-gif`, `pdf-to-image`, `image-to-pdf`, `video-to-mp4`, `audio-converter`.
+
+### Teks & Data (22) — 4 🟢, 1 🟡, 17 ⚪
+🟢 `json-formatter`, `base64-text`, `url-encode`, `diff-checker` (semua di devformat).
+🟡 `find-and-replace` (↔ notepad).
+⚪ `word-counter`, `csv-to-json`, `json-to-csv`, `case-converter`,
+`remove-duplicate-lines`, `markdown-to-html`, `markdown-to-pdf`, `regex-tester`,
+`text-to-speech`, `sort-lines`, `clean-text`, `text-to-slug`, `lorem-ipsum`,
+`html-entities`, `hash-generator`, `uuid-generator`, `unix-timestamp`.
+
+### Sehari-hari (17) — 4 🟢, 4 🟡, 9 ⚪
+🟢 `password-generator` (randomizer), `random-picker` (randomizer),
+`unit-converter` (calc), `age-calculator` (waktu).
+🟡 `countdown-timer` (↔ pomodoro), `timezone-converter` (↔ waktukita),
+`color-converter` (↔ studio/palette), `date-difference` (↔ agecalc).
+⚪ `qr-code-generator`, `qr-code-reader`, `invoice-generator`, `zip-files`,
+`unzip-files`, `percentage-calculator`, `loan-calculator`, `aspect-ratio-calculator`,
+`tip-calculator`.
+
+---
+
+## Catatan arsitektur (agar "sesuai dengan desain")
+
+Situs ini **statis** (HTML/PHP + `assets/theme.css` + brand-bar `assets/brand.js`),
+di-host statis, **tanpa build step untuk halaman**. Rencana aslinya menyarankan Astro+React —
+itu **tidak dipakai** karena bertabrakan dengan pola situs. Tools baru dibangun sebagai
+halaman statis vanilla (Canvas/JS + library dari CDN ber-SRI), ikut:
+
+- Token `assets/theme.css` (pink-red `#c2185b`, radius, shadow `4px 4px 0`, dark/light).
+- Brand-bar otomatis: `<link rel="stylesheet" href="/assets/brand.css">` +
+  `<script src="/assets/brand.js" data-app="…" defer>`.
+- LocalStorage pola `rebornian.*`.
+- Pola **suite** (seperti `studio`/`devformat`/`randomizer`): tool sejenis disatukan ke
+  satu halaman dengan peluncur + tampilan per-tool, bukan 95 folder terpisah.
+- Semua proses **di perangkat, tanpa unggah** (sudah jadi nilai jual situs).
+
+## Keputusan de-duplikasi yang perlu diambil sebelum membangun
+
+1. **8 tool 🟢** → jangan dibangun ulang; cukup tautkan dari katalog/kategori.
+2. **9 tool 🟡** → pilih per tool: (a) pakai/tautkan yang ada, (b) lengkapi yang ada
+   sesuai spec, atau (c) bangun baru di suite kategori.
+3. **Konverter gambar & kompres gambar** sebaiknya satu mesin saja (jangan ada 2 di
+   studio dan di suite Gambar/Konverter).
+
+_Dokumen hidup. Diperbarui saat tiap kategori dibangun._
