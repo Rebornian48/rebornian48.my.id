@@ -38,10 +38,11 @@ Monorepo static site untuk `rebornian48.my.id` di Hostinger shared hosting.
 ├── diff/                    # redirect → /devformat/ (diff kini tab di devformat)
 ├── teks/                    # Teks & Data suite — index.html + tools.js, 22 alat, pakai assets/suite.*
 ├── sehari-hari/             # Sehari-hari suite — index.html + tools.js, 17 alat (QR/kalkulator/ZIP/invoice)
+├── konverter/               # Konverter suite — index.html + tools.js, 3 alat (gambar↔PDF, HEIC/AVIF/SVG)
 ├── rencana-tools-baru/      # rencana 95 tools (studi 100tools.live) + KOMPARASI.md — dokumen, bukan kode serve
-├── assets/suite.css         # shell suite bersama (launcher + panel + io) untuk teks & sehari-hari
+├── assets/suite.css         # shell suite bersama (launcher + panel + io) untuk teks/sehari-hari/konverter
 ├── assets/suite.js          # engine suite bersama (window.Suite) — scaffold, router #slug, helper DOM
-├── assets/vendor/           # library self-host (marked, DOMPurify, qrcode-generator, jsQR, JSZip)
+├── assets/vendor/           # library self-host (marked, DOMPurify, qrcode-generator, jsQR, JSZip, pdf-lib, pdf.js, heic2any)
 ├── tools/tailwind/          # build Tailwind kecil (tw.css) untuk halaman PHP — committed, tidak di-serve
 ├── DEPLOY.md                # panduan deploy Hostinger
 ├── CHANGELOG.md             # riwayat rilis
@@ -116,6 +117,7 @@ Isi `theme.css`: variabel CSS `--bg`, `--bg-2`, `--surface`, `--surface-2`, `--t
 | diff | `/diff/` | Dev | **Redirect → `/devformat/`** (tab Diff) |
 | teks | `/teks/` | Teks & Data | **Teks & Data suite** — peluncur grid 22 alat (deep-link `#<slug>`): hitung kata · uji regex · ubah huruf · slug URL · cari & ganti · bersihkan teks · urutkan/hapus baris ganda · Lorem Ipsum · UUID · hash (SHA) · waktu Unix · entitas HTML · CSV↔JSON · Markdown→HTML/PDF · teks ke suara. 4 alat (JSON/Base64/URL/Diff) menautkan ke devformat (tanpa duplikat). Pakai shell bersama `assets/suite.*` + `marked`/`DOMPurify` self-host di `/assets/vendor/`. Fase 1 dari rencana 95 tools (`rencana-tools-baru/`) |
 | sehari-hari | `/sehari-hari/` | Sehari-hari | **Sehari-hari suite** — peluncur grid 17 alat (deep-link `#<slug>`): pembuat kode QR (teks/URL · Wi-Fi · vCard · email · SMS · WhatsApp, warna + logo, PNG/SVG) · pembaca QR · kalkulator persen · bagi tagihan & tip · cicilan (anuitas/flat + tabel CSV) · rasio · selisih tanggal (+ hari kerja) · konverter zona waktu (WIB/WITA/WIT) · timer & stopwatch · konverter warna (HEX/RGB/HSL/HSV/CMYK + kontras WCAG) · kompres/buka ZIP · pembuat invoice (PPN, diskon, terbilang → PDF). 4 alat (password/pengacak/satuan/umur) menautkan ke Randomizer/Calc/Waktu (tanpa duplikat). Pakai `assets/suite.*` + `qrcode-generator`/`jsQR`/`JSZip` self-host. Fase 2 dari rencana 95 tools (`rencana-tools-baru/`) |
+| konverter | `/konverter/` | Konverter | **Konverter suite** — peluncur grid 3 alat (deep-link `#<slug>`): Konverter Gambar (HEIC/HEIF/WebP/AVIF/PNG/JPG/GIF/BMP/SVG → JPG/PNG/WebP, banyak file, kualitas, latar transparan→JPG, skala SVG, output ZIP; HEIC via `heic2any`) · Gambar ke PDF (`pdf-lib`, A4/Letter/sesuai gambar, orientasi, margin, urutan) · PDF ke Gambar (`pdf.js`, JPG/PNG/WebP, 72/150/300 dpi, rentang halaman, ZIP). Semua di browser tanpa unggah; pakai `assets/suite.*` + `pdf-lib`/`pdf.js`/`heic2any` self-host. **Fase 3 (sebagian)** dari rencana 95 tools — 3 alat media (video→MP4, konverter audio, video→GIF) menunggu keputusan infrastruktur ffmpeg.wasm (lihat `rencana-tools-baru/KOMPARASI.md`). Catatan: `/konverter/` dulu stub redirect ke `/calc/` (sudah dihapus); kini jadi suite konverter berkas |
 
 ## Dev lokal
 

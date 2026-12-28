@@ -93,9 +93,27 @@ Catatan: `image-base64` beda dari devformat (itu Base64 **teks**, ini gambar⇄d
 `voice-recorder`, `screen-recorder`.
 Butuh ffmpeg.wasm (~30 MB, lazy) + Web Audio + MediaRecorder. Berat di HP.
 
-### Konverter (6) — 1 🟡, 5 ⚪
-🟡 `image-converter` (↔ studio/imgtool, lihat di atas).
-⚪ `video-to-gif`, `pdf-to-image`, `image-to-pdf`, `video-to-mp4`, `audio-converter`.
+### Konverter (6) — ⏳ SEBAGIAN DIBANGUN (suite `/konverter/`)
+> **Status:** Fase 3 sebagian. 3 alat gambar/PDF dibangun native di `/konverter/`
+> (shell bersama `assets/suite.*`): **Konverter Gambar** (HEIC via `heic2any` + WebP/AVIF/
+> PNG/JPG/GIF/BMP/SVG → JPG/PNG/WebP, batch + ZIP), **Gambar ke PDF** (`pdf-lib`),
+> **PDF ke Gambar** (`pdf.js`, 72/150/300 dpi + ZIP). `image-converter` dibuat native di
+> sini (bukan di imgtool) sebagai konverter format banyak-file + HEIC; `studio/imgtool`
+> tetap sebagai kompres/resize cepat 1 gambar (tidak ada 2 konverter yang sama fungsi).
+> Library `pdf-lib`/`pdf.js`/`heic2any` di-self-host di `/assets/vendor/` (lazy).
+> Diverifikasi Playwright (fixture 2 PNG + PDF 3 hal): 3 kartu, ketiga alat uji benar, 0 error konsol.
+>
+> **Ditunda:** 3 alat media — `video-to-mp4`, `audio-converter`, `video-to-gif` — butuh
+> `ffmpeg.wasm` (~32 MB) yang berbagi infrastruktur dengan kategori **Video & Audio (17)**.
+> Perlu keputusan: (a) muat ffmpeg single-thread dari CDN (tanpa header COEP, lebih lambat,
+> tak nambah ukuran repo) vs (b) self-host 32 MB di git; plus kebijakan situs yang sengaja
+> **tanpa header COEP/COOP** (header itu akan merusak pemuatan aset CDN situs). Dibangun
+> bersama fase Video & Audio.
+
+Rincian status asal:
+🟡→✅ `image-converter` — dibangun native di `/konverter/` (bukan imgtool).
+⚪→✅ `pdf-to-image`, `image-to-pdf` — dibangun native.
+⏳ `video-to-gif`, `video-to-mp4`, `audio-converter` — menunggu infrastruktur ffmpeg.wasm.
 
 ### Teks & Data (22) — ✅ DIBANGUN (suite `/teks/`)
 > **Status:** Fase 1 selesai. 18 alat baru dibangun native di `/teks/` (peluncur grid +
