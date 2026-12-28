@@ -112,14 +112,25 @@ Rincian status asal:
 `text-to-speech`, `sort-lines`, `clean-text`, `text-to-slug`, `lorem-ipsum`,
 `html-entities`, `hash-generator`, `uuid-generator`, `unix-timestamp`.
 
-### Sehari-hari (17) — 4 🟢, 4 🟡, 9 ⚪
+### Sehari-hari (17) — ✅ DIBANGUN (suite `/sehari-hari/`)
+> **Status:** Fase 2 selesai. 13 alat dibangun native di `/sehari-hari/` (peluncur grid +
+> deep-link `#<slug>`, di atas shell bersama `assets/suite.*`); 4 alat 🟢
+> (password/pengacak/satuan/umur) ditautkan ke Randomizer/Calc/Waktu tanpa duplikat.
+> 4 alat yang tadinya 🟡 dibuat native karena beda tujuan: `countdown-timer` (timer bebas +
+> stopwatch lap, bukan pomodoro 25/5), `timezone-converter` (1 waktu di banyak zona, bukan
+> dashboard waktukita), `color-converter` (konverter nilai + kontras WCAG, bukan palet
+> visual palette), `date-difference` (selisih + hari kerja, bukan agecalc umur).
+> Library `qrcode-generator`/`jsQR`/`JSZip` di-self-host di `/assets/vendor/` (lazy).
+> Diverifikasi Playwright: 17 kartu, 13 native build tanpa error, uji fungsional benar, 0 error konsol.
+
+Rincian status asal:
 🟢 `password-generator` (randomizer), `random-picker` (randomizer),
-`unit-converter` (calc), `age-calculator` (waktu).
-🟡 `countdown-timer` (↔ pomodoro), `timezone-converter` (↔ waktukita),
-`color-converter` (↔ studio/palette), `date-difference` (↔ agecalc).
-⚪ `qr-code-generator`, `qr-code-reader`, `invoice-generator`, `zip-files`,
+`unit-converter` (calc), `age-calculator` (waktu) — **ditautkan, tidak diduplikasi**.
+🟡→✅ `countdown-timer`, `timezone-converter`, `color-converter`, `date-difference`
+— dibangun native (beda fokus dari tool yang ada).
+⚪→✅ `qr-code-generator`, `qr-code-reader`, `invoice-generator`, `zip-files`,
 `unzip-files`, `percentage-calculator`, `loan-calculator`, `aspect-ratio-calculator`,
-`tip-calculator`.
+`tip-calculator` — dibangun native.
 
 ---
 

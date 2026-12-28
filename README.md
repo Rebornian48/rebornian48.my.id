@@ -36,9 +36,12 @@ Monorepo static site untuk `rebornian48.my.id` di Hostinger shared hosting.
 ├── zakat/                   # redirect → /islamic/#zakat (kalkulator zakat kini tab Zakat di islamic)
 ├── devformat/               # Dev tools — JSON · Base64 · URL · JWT decoder · Diff · Vault (codevault native)
 ├── diff/                    # redirect → /devformat/ (diff kini tab di devformat)
-├── teks/index.html          # Teks & Data suite — peluncur 22 alat (18 native + 4 tautan ke devformat), vanilla
+├── teks/                    # Teks & Data suite — index.html + tools.js, 22 alat, pakai assets/suite.*
+├── sehari-hari/             # Sehari-hari suite — index.html + tools.js, 17 alat (QR/kalkulator/ZIP/invoice)
 ├── rencana-tools-baru/      # rencana 95 tools (studi 100tools.live) + KOMPARASI.md — dokumen, bukan kode serve
-├── assets/vendor/           # library self-host (marked, DOMPurify) — dipakai alat Markdown di /teks/
+├── assets/suite.css         # shell suite bersama (launcher + panel + io) untuk teks & sehari-hari
+├── assets/suite.js          # engine suite bersama (window.Suite) — scaffold, router #slug, helper DOM
+├── assets/vendor/           # library self-host (marked, DOMPurify, qrcode-generator, jsQR, JSZip)
 ├── tools/tailwind/          # build Tailwind kecil (tw.css) untuk halaman PHP — committed, tidak di-serve
 ├── DEPLOY.md                # panduan deploy Hostinger
 ├── CHANGELOG.md             # riwayat rilis
@@ -111,7 +114,8 @@ Isi `theme.css`: variabel CSS `--bg`, `--bg-2`, `--surface`, `--surface-2`, `--t
 | zakat | `/zakat/` | Islami | **Redirect → `/islamic/#zakat`** — kalkulator zakat mal, penghasilan, emas/perak, perdagangan, fitrah (nisab 85g emas) kini tab **Zakat** di `/islamic/` |
 | devformat | `/devformat/` | Dev | **Dev tools** — JSON · Base64 · URL · JWT decoder · Diff teks (LCS) · **Vault** (codevault snippet manager, native; backend `/codevault/api.php`). Deep-link `?tab=<json\|b64\|url\|jwt\|diff\|vault>` |
 | diff | `/diff/` | Dev | **Redirect → `/devformat/`** (tab Diff) |
-| teks | `/teks/` | Teks & Data | **Teks & Data suite** — peluncur grid 22 alat (deep-link `#<slug>`): hitung kata · uji regex · ubah huruf · slug URL · cari & ganti · bersihkan teks · urutkan/hapus baris ganda · Lorem Ipsum · UUID · hash (SHA) · waktu Unix · entitas HTML · CSV↔JSON · Markdown→HTML/PDF · teks ke suara. 4 alat (JSON/Base64/URL/Diff) menautkan ke devformat (tanpa duplikat). Vanilla + `marked`/`DOMPurify` self-host di `/assets/vendor/`. Fase 1 dari rencana 95 tools (`rencana-tools-baru/`) |
+| teks | `/teks/` | Teks & Data | **Teks & Data suite** — peluncur grid 22 alat (deep-link `#<slug>`): hitung kata · uji regex · ubah huruf · slug URL · cari & ganti · bersihkan teks · urutkan/hapus baris ganda · Lorem Ipsum · UUID · hash (SHA) · waktu Unix · entitas HTML · CSV↔JSON · Markdown→HTML/PDF · teks ke suara. 4 alat (JSON/Base64/URL/Diff) menautkan ke devformat (tanpa duplikat). Pakai shell bersama `assets/suite.*` + `marked`/`DOMPurify` self-host di `/assets/vendor/`. Fase 1 dari rencana 95 tools (`rencana-tools-baru/`) |
+| sehari-hari | `/sehari-hari/` | Sehari-hari | **Sehari-hari suite** — peluncur grid 17 alat (deep-link `#<slug>`): pembuat kode QR (teks/URL · Wi-Fi · vCard · email · SMS · WhatsApp, warna + logo, PNG/SVG) · pembaca QR · kalkulator persen · bagi tagihan & tip · cicilan (anuitas/flat + tabel CSV) · rasio · selisih tanggal (+ hari kerja) · konverter zona waktu (WIB/WITA/WIT) · timer & stopwatch · konverter warna (HEX/RGB/HSL/HSV/CMYK + kontras WCAG) · kompres/buka ZIP · pembuat invoice (PPN, diskon, terbilang → PDF). 4 alat (password/pengacak/satuan/umur) menautkan ke Randomizer/Calc/Waktu (tanpa duplikat). Pakai `assets/suite.*` + `qrcode-generator`/`jsQR`/`JSZip` self-host. Fase 2 dari rencana 95 tools (`rencana-tools-baru/`) |
 
 ## Dev lokal
 
