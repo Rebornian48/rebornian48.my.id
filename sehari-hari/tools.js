@@ -414,6 +414,65 @@
     return { node: wrap, cleanup: () => { stop(); document.title = "Sehari-hari — rebornian48"; } };
   }
 
+  // Kalkulator Ekspresi (evaluator aman, tanpa eval)
+  function mathEval() {
+    // shunting-yard → RPN, mendukung + - * / % ^, kurung, fungsi & konstanta umum
+    const FUN = { sin: Math.sin, cos: Math.cos, tan: Math.tan, asin: Math.asin, acos: Math.acos, atan: Math.atan, sqrt: Math.sqrt, cbrt: Math.cbrt, ln: Math.log, log: x => Math.log10(x), log2: Math.log2, abs: Math.abs, round: Math.round, floor: Math.floor, ceil: Math.ceil, exp: Math.exp, sign: Math.sign };
+    const CON = { pi: Math.PI, e: Math.E, tau: Math.PI * 2 };
+    const OPS = { "+": [2, "L"], "-": [2, "L"], "*": [3, "L"], "/": [3, "L"], "%": [3, "L"], "^": [4, "R"] };
+    function tokenize(s) { const t = []; const re = /\s*([A-Za-z_]\w*|\d+\.?\d*|\.\d+|[()+\-*/%^,])/g; let m, last = null; while ((m = re.exec(s))) { let tok = m[1]; if ((tok === "-" || tok === "+") && (last === null || last === "(" || last === "," || (last in OPS))) { t.push("u" + tok); } else t.push(tok); last = tok; } return t; }
+    function evalExpr(s) {
+      const toks = tokenize(s); const out = [], op = [];
+      const prec = o => o === "u-" || o === "u+" ? 5 : OPS[o][0];
+      for (let i = 0; i < toks.length; i++) { const tk = toks[i];
+        if (/^(\d|\.)/.test(tk)) out.push(parseFloat(tk));
+        else if (tk in CON) out.push(CON[tk]);
+        else if (tk in FUN) op.push(tk);
+        else if (tk === ",") { while (op.length && op[op.length - 1] !== "(") out.push(op.pop()); }
+        else if (tk === "u-" || tk === "u+") op.push(tk);
+        else if (tk in OPS) { while (op.length) { const top = op[op.length - 1]; if (top === "(") break; const tp = top in FUN ? 6 : (top === "u-" || top === "u+") ? 5 : OPS[top][0]; if (tp > OPS[tk][0] || (tp === OPS[tk][0] && OPS[tk][1] === "L")) out.push(op.pop()); else break; } op.push(tk); }
+        else if (tk === "(") op.push(tk);
+        else if (tk === ")") { while (op.length && op[op.length - 1] !== "(") out.push(op.pop()); if (!op.length) throw new Error("Kurung tidak seimbang"); op.pop(); if (op.length && op[op.length - 1] in FUN) out.push(op.pop()); }
+        else throw new Error("Simbol tak dikenal: " + tk);
+      }
+      while (op.length) { const o = op.pop(); if (o === "(") throw new Error("Kurung tidak seimbang"); out.push(o); }
+      const st = []; for (const x of out) {
+        if (typeof x === "number") st.push(x);
+        else if (x === "u-") st.push(-st.pop());
+        else if (x === "u+") { }
+        else if (x in FUN) { const a = st.pop(); st.push(FUN[x](a)); }
+        else { const b = st.pop(), a = st.pop(); st.push(x === "+" ? a + b : x === "-" ? a - b : x === "*" ? a * b : x === "/" ? a / b : x === "%" ? a % b : Math.pow(a, b)); }
+      }
+      if (st.length !== 1) throw new Error("Ekspresi tidak valid"); return st[0];
+    }
+    const inp = h("input", { class: "txt mono", placeholder: "mis. (12 + 8) * 3 / sqrt(16) + 10%", style: "font-size:18px" });
+    const res = h("div", { class: "n mono", style: "font-size:34px;margin-top:10px;word-break:break-all" }, "—");
+    const msg = h("div", { class: "hint" });
+    const run = () => { const s = inp.value.trim(); if (!s) { res.textContent = "—"; msg.textContent = ""; return; } try { const v = evalExpr(s); if (!isFinite(v)) throw new Error("Hasil tak hingga"); res.textContent = nf.format(Math.round(v * 1e10) / 1e10); res.style.color = ""; msg.textContent = ""; } catch (e) { res.textContent = "⚠"; res.style.color = "var(--crit)"; msg.textContent = e.message; } };
+    inp.addEventListener("input", debounce(run, 120));
+    const hints = h("div", { class: "chips", style: "margin-top:12px" }, ...["sqrt", "sin", "cos", "ln", "log", "abs", "^", "pi", "e", "%"].map(x => h("span", { class: "chip mono" }, x)));
+    return h("div", { class: "card" }, h("div", { class: "col" }, h("span", { class: "lbl" }, "Ekspresi"), inp), h("div", { style: "text-align:center" }, res), msg, hints, h("div", { class: "row", style: "margin-top:10px" }, h("button", { class: "btn sm", onclick: () => copyText(res.textContent) }, h("i", { class: "fa-regular fa-copy" }), " Salin hasil")));
+  }
+
+  // Kalkulator Perkiraan Selesai (ETA)
+  function etaCalc() {
+    const done = h("input", { class: "txt", type: "number", min: 0, value: 30, style: "width:120px" });
+    const total = h("input", { class: "txt", type: "number", min: 1, value: 100, style: "width:120px" });
+    const mins = h("input", { class: "txt", type: "number", min: 0, step: "0.1", value: 15, style: "width:120px" });
+    const out = h("div", { class: "col", style: "gap:0;margin-top:14px" });
+    const kv = (k, v) => h("div", { class: "row", style: "gap:8px;align-items:baseline;padding:5px 0;border-bottom:1px solid var(--line)" }, h("span", { class: "lbl", style: "min-width:170px" }, k), h("span", { class: "mono", style: "font-size:14px" }, v));
+    function fmtDur(ms) { if (!isFinite(ms) || ms < 0) return "—"; let s = Math.round(ms / 1000); const d = Math.floor(s / 86400); s %= 86400; const hh = Math.floor(s / 3600); s %= 3600; const mm = Math.floor(s / 60); s %= 60; const p = []; if (d) p.push(d + " hari"); if (hh) p.push(hh + " jam"); if (mm) p.push(mm + " mnt"); if (s && !d) p.push(s + " dtk"); return p.join(" ") || "0 dtk"; }
+    function run() {
+      out.replaceChildren(); const d = +done.value || 0, t = +total.value || 0, m = +mins.value || 0;
+      if (t <= 0 || m <= 0) { out.append(h("p", { class: "hint" }, "Isi total item & waktu per item.")); return; }
+      if (d > t) { out.append(h("p", { class: "hint warn" }, "Item selesai melebihi total.")); return; }
+      const remain = t - d, perMs = m * 60000, leftMs = remain * perMs, eta = new Date(Date.now() + leftMs);
+      out.append(kv("Sisa item", remain + " dari " + t), kv("Progres", (t ? Math.round(d / t * 100) : 0) + "%"), kv("Perkiraan sisa waktu", fmtDur(leftMs)), kv("Total durasi", fmtDur(t * perMs)), kv("Perkiraan selesai", eta.toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" })));
+    }
+    [done, total, mins].forEach(e => e.addEventListener("input", debounce(run, 150))); setTimeout(run, 0);
+    return h("div", { class: "card" }, h("div", { class: "opts" }, h("label", { class: "field", style: "gap:5px" }, h("span", { class: "lbl" }, "Item selesai"), done), h("label", { class: "field", style: "gap:5px" }, h("span", { class: "lbl" }, "Total item"), total), h("label", { class: "field", style: "gap:5px" }, h("span", { class: "lbl" }, "Menit / item"), mins)), out);
+  }
+
   Suite.start({
     app: "Sehari-hari",
     title: ["Alat", "Harian"],
@@ -430,6 +489,8 @@
         { slug: "bagi-tagihan", name: "Bagi Tagihan & Tip", icon: "fa-solid fa-receipt", desc: "Hitung tip, pajak, dan bagian tiap orang.", kw: "tip bill split tagihan", build: tip },
         { slug: "cicilan", name: "Kalkulator Cicilan", icon: "fa-solid fa-building-columns", desc: "Angsuran anuitas/flat + tabel angsuran (CSV).", kw: "loan cicilan kredit bunga", build: loan },
         { slug: "rasio", name: "Kalkulator Rasio", icon: "fa-solid fa-ruler-combined", desc: "Cari sisi yang hilang & rasio sederhana.", kw: "aspect ratio rasio", build: aspect },
+        { slug: "kalkulator-ekspresi", name: "Kalkulator Ekspresi", icon: "fa-solid fa-square-root-variable", desc: "Hitung ekspresi matematika (sqrt, sin, pi, ^, %).", kw: "math expression kalkulator rumus hitung", build: mathEval },
+        { slug: "eta", name: "Perkiraan Selesai (ETA)", icon: "fa-solid fa-hourglass-half", desc: "Hitung sisa waktu & jam selesai dari progres item.", kw: "eta estimasi selesai progress waktu", build: etaCalc },
       ] },
       { g: "Tanggal & waktu", items: [
         { slug: "selisih-tanggal", name: "Selisih Tanggal", icon: "fa-solid fa-calendar-days", desc: "Hari, minggu, rentang, dan hari kerja antar 2 tanggal.", kw: "date difference selisih tanggal", build: dateDiff },

@@ -31,6 +31,12 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://rebornian48.my.id/dev/</loc>
+    <lastmod>2026-12-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://rebornian48.my.id/devkit/</loc>
     <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
@@ -51,6 +57,12 @@
   <url>
     <loc>https://rebornian48.my.id/islamic/</loc>
     <lastmod>2026-12-26</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://rebornian48.my.id/jaringan/</loc>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -80,7 +92,7 @@
   </url>
   <url>
     <loc>https://rebornian48.my.id/sehari-hari/</loc>
-    <lastmod>2026-12-28</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -98,7 +110,7 @@
   </url>
   <url>
     <loc>https://rebornian48.my.id/teks/</loc>
-    <lastmod>2026-12-28</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>

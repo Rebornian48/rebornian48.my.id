@@ -10,6 +10,29 @@ Sumber usulan: `sumber-it-tools.md` (file `Tambahan_tools_developer_ala_IT-Tools
 > **bukan itu** (HTML/PHP statis + JS vanilla + shell suite bersama `assets/suite.*`, tanpa
 > build step). Angka & langkah di sini sudah disesuaikan.
 
+> **Status pembangunan (diperbarui 29 Des 2026).** Gelombang pertama sudah dibangun & lolos uji
+> Playwright (18/18 fungsional, 0 error konsol) — **semua tool yang murni JS / Web Crypto**, tanpa
+> menambah library di `assets/vendor/`:
+> - ✅ Suite **`/dev/`** (20 alat): `encrypt-text`, `rsa-key-generator`, `hmac-generator`,
+>   `otp-generator` (TOTP, reuse `qrcode-generator`), `basic-auth-generator`, `string-obfuscator`,
+>   `url-parser`, `og-meta-generator`, `device-information`, `http-status-codes`, `keycode-info`,
+>   `safelink-decoder`, `email-normalizer`, `mime-types`, `chmod-calculator`, `svg-placeholder`,
+>   `list-converter`, `base64-file`, `git-cheatsheet`, `regex-cheatsheet`.
+> - ✅ Suite **`/jaringan/`** (5 alat): `ipv4-subnet-calculator` (+tab rentang→CIDR),
+>   `ipv4-address-converter`, `ipv6-ula-generator`, `mac-address-generator`, `random-port-generator`.
+> - ✅ **`/teks/`** +5 baru (`base-converter`, `roman-numeral`, `text-encoding`, `text-to-nato`,
+>   `numeronym`) + perluasan UUID ULID, Unix ISO/RFC2822/relatif, Hitung Kata byte.
+> - ✅ **`/sehari-hari/`** +2 (`math-evaluator` evaluator aman tanpa `eval`, `eta-calculator`).
+> - ✅ Katalog beranda (kartu + JSON-LD `ItemList` posisi 19/20, `numberOfItems` 18→20), `sitemap.xml`.
+>
+> **Belum dibangun (butuh library di-self-host dulu di `assets/vendor/`):** `/dev/` → `bcrypt`,
+> `password-strength` (zxcvbn), `data-format-converter`, `code-formatter`, `json-diff`,
+> `crontab-generator`, `user-agent-parser`, `docker-compose-converter`, `html-wysiwyg-editor`,
+> `benchmark-builder`, `pdf-signature-checker`; `/jaringan/` → `mac-address-lookup` (OUI ~1 MB);
+> `/teks/` → `emoji-picker`, `ascii-art` (figlet), `phone-parser`, `iban-validator`, hash
+> MD5/SHA3/RIPEMD (hash-wasm); perluasan tampilan `exp/iat/nbf` di tab JWT `devformat`;
+> `camera-recorder` (menunggu suite Video & Audio).
+
 ---
 
 ## 0. Status repo saat ini (konteks)

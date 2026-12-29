@@ -1,7 +1,7 @@
 /* Teks & Data — definisi alat. Memakai kerangka /assets/suite.js (window.Suite). */
 (function () {
   "use strict";
-  const { h, debounce, toast, copyText, download, esc, actions, ioTool, optChk, optSel,
+  const { h, debounce, toast, copyText, download, esc, actions, ioTool, optChk, optSel, optNum, optTxt,
     chkInline, numInline, selInline, load } = Suite;
 
   // 1. Word & character counter
@@ -16,7 +16,8 @@
       const t = inp.value, w = words(t), chars = [...t].length, noSp = [...t.replace(/\s/g, "")].length;
       const sent = (t.match(/[^.!?…]+[.!?…]+/g) || []).filter(s => s.trim()).length || (t.trim() ? 1 : 0);
       const para = t.split(/\n{2,}/).map(s => s.trim()).filter(Boolean).length;
-      out.replaceChildren(stat(w, "Kata"), stat(chars, "Karakter"), stat(noSp, "Tanpa spasi"), stat(sent, "Kalimat"), stat(para, "Paragraf"), stat(Math.ceil(w / 200) + " mnt", "Waktu baca"), stat(Math.ceil(w / 130) + " mnt", "Waktu bicara"));
+      const bytes = new TextEncoder().encode(t).length, bStr = bytes < 1024 ? bytes + " B" : (bytes / 1024).toFixed(1) + " KB";
+      out.replaceChildren(stat(w, "Kata"), stat(chars, "Karakter"), stat(noSp, "Tanpa spasi"), stat(bStr, "Ukuran (UTF-8)"), stat(sent, "Kalimat"), stat(para, "Paragraf"), stat(Math.ceil(w / 200) + " mnt", "Waktu baca"), stat(Math.ceil(w / 130) + " mnt", "Waktu bicara"));
       const freq = {}; for (const m of t.toLowerCase().matchAll(/[\p{L}\p{N}']{2,}/gu)) freq[m[0]] = (freq[m[0]] || 0) + 1;
       const top = Object.entries(freq).sort((a, b) => b[1] - a[1]).slice(0, 8);
       chips.replaceChildren(top.length ? h("span", { class: "lbl", style: "width:100%" }, "Kata tersering") : "", ...top.map(([k, v]) => h("span", { class: "chip", html: esc(k) + " <b>" + v + "</b>" })));
@@ -134,8 +135,9 @@
     const out = h("textarea", { class: "out mono", readonly: true, style: "min-height:240px" });
     let count = 10, ver = "4", upper = false, nodash = false;
     function v7() { const t = Date.now(), b = crypto.getRandomValues(new Uint8Array(16)), tms = BigInt(t); b[0] = Number((tms >> 40n) & 0xffn); b[1] = Number((tms >> 32n) & 0xffn); b[2] = Number((tms >> 24n) & 0xffn); b[3] = Number((tms >> 16n) & 0xffn); b[4] = Number((tms >> 8n) & 0xffn); b[5] = Number(tms & 0xffn); b[6] = (b[6] & 0x0f) | 0x70; b[8] = (b[8] & 0x3f) | 0x80; const hx = [...b].map(x => x.toString(16).padStart(2, "0")).join(""); return hx.slice(0, 8) + "-" + hx.slice(8, 12) + "-" + hx.slice(12, 16) + "-" + hx.slice(16, 20) + "-" + hx.slice(20); }
-    const run = () => { let a = []; for (let i = 0; i < count; i++) { let u = ver === "7" ? v7() : crypto.randomUUID(); if (upper) u = u.toUpperCase(); if (nodash) u = u.replace(/-/g, ""); a.push(u); } out.value = a.join("\n"); };
-    const opt = h("div", { class: "opts" }, numInline("Jumlah", 10, 1, 500, v => { count = Math.min(500, Math.max(1, v)); run(); }), selInline("Versi", [["4", "v4 (acak)"], ["7", "v7 (berbasis waktu)"]], "4", v => { ver = v; run(); }), chkInline("HURUF BESAR", v => { upper = v; run(); }), chkInline("tanpa tanda hubung", v => { nodash = v; run(); }));
+    function ulid() { const A = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"; let t = Date.now(), ts = ""; for (let i = 0; i < 10; i++) { ts = A[t % 32] + ts; t = Math.floor(t / 32); } const r = crypto.getRandomValues(new Uint8Array(16)); let rand = ""; for (let i = 0; i < 16; i++) rand += A[r[i] % 32]; return ts + rand; }
+    const run = () => { let a = []; for (let i = 0; i < count; i++) { let u = ver === "7" ? v7() : ver === "ulid" ? ulid() : crypto.randomUUID(); if (ver !== "ulid") { if (upper) u = u.toUpperCase(); if (nodash) u = u.replace(/-/g, ""); } a.push(u); } out.value = a.join("\n"); };
+    const opt = h("div", { class: "opts" }, numInline("Jumlah", 10, 1, 500, v => { count = Math.min(500, Math.max(1, v)); run(); }), selInline("Versi", [["4", "v4 (acak)"], ["7", "v7 (berbasis waktu)"], ["ulid", "ULID (Crockford)"]], "4", v => { ver = v; run(); }), chkInline("HURUF BESAR", v => { upper = v; run(); }), chkInline("tanpa tanda hubung", v => { nodash = v; run(); }));
     setTimeout(run, 0);
     return h("div", { class: "card" }, opt, h("div", { class: "col", style: "margin-top:12px" }, h("span", { class: "lbl" }, "UUID"), out, h("div", { class: "row" }, h("button", { class: "btn sm pri", onclick: run }, h("i", { class: "fa-solid fa-rotate" }), " Buat lagi"), h("button", { class: "btn sm", onclick: () => copyText(out.value) }, h("i", { class: "fa-regular fa-copy" }), " Salin"))));
   }
@@ -161,7 +163,9 @@
     const tsIn = h("input", { class: "txt mono", placeholder: "mis. 1767139200" }), tsOut = h("div", { class: "col", style: "gap:4px" });
     const kv = (k, v) => h("div", { class: "row", style: "gap:8px" }, h("span", { class: "lbl", style: "min-width:54px" }, k), h("span", { class: "mono", style: "font-size:13px" }, v));
     const kvCopy = (k, v) => h("div", { class: "row", style: "gap:8px" }, h("span", { class: "lbl", style: "min-width:70px" }, k), h("input", { class: "txt mono", readonly: true, value: v, style: "flex:1" }), h("button", { class: "btn sm", onclick: () => copyText(v) }, h("i", { class: "fa-regular fa-copy" })));
-    const tsRun = () => { let v = tsIn.value.trim(); if (!v) { tsOut.replaceChildren(); return; } let n = Number(v); if (isNaN(n)) { tsOut.replaceChildren(h("span", { class: "hint warn" }, "Bukan angka")); return; } if (v.length <= 11) n *= 1000; const d = new Date(n); tsOut.replaceChildren(kv("Lokal", d.toLocaleString("id-ID", { dateStyle: "full", timeStyle: "medium" })), kv("UTC", d.toUTCString()), kv("ISO", d.toISOString())); };
+    const rfc2822 = (d) => { const wd = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], mo = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], p = x => String(x).padStart(2, "0"); const off = -d.getTimezoneOffset(), sg = off >= 0 ? "+" : "-", oa = Math.abs(off); return wd[d.getDay()] + ", " + p(d.getDate()) + " " + mo[d.getMonth()] + " " + d.getFullYear() + " " + p(d.getHours()) + ":" + p(d.getMinutes()) + ":" + p(d.getSeconds()) + " " + sg + p(Math.floor(oa / 60)) + p(oa % 60); };
+    const rel = (ms) => { const s = Math.round((ms - Date.now()) / 1000), a = Math.abs(s), u = [[31536000, "tahun"], [2592000, "bulan"], [86400, "hari"], [3600, "jam"], [60, "menit"], [1, "detik"]]; for (const [d, n] of u) if (a >= d) { const q = Math.floor(a / d); return s < 0 ? q + " " + n + " lalu" : "dalam " + q + " " + n; } return "sekarang"; };
+    const tsRun = () => { let v = tsIn.value.trim(); if (!v) { tsOut.replaceChildren(); return; } let n = Number(v); if (isNaN(n)) { tsOut.replaceChildren(h("span", { class: "hint warn" }, "Bukan angka")); return; } if (v.length <= 11) n *= 1000; const d = new Date(n); tsOut.replaceChildren(kv("Lokal (id-ID)", d.toLocaleString("id-ID", { dateStyle: "full", timeStyle: "medium" })), kv("UTC", d.toUTCString()), kv("ISO 8601", d.toISOString()), kv("RFC 2822", rfc2822(d)), kv("Relatif", rel(n))); };
     tsIn.addEventListener("input", debounce(tsRun, 150));
     const dIn = h("input", { class: "txt", type: "datetime-local", step: "1" }), dOut = h("div", { class: "col", style: "gap:4px" });
     const dRun = () => { if (!dIn.value) { dOut.replaceChildren(); return; } const d = new Date(dIn.value); dOut.replaceChildren(kvCopy("Detik", String(Math.floor(d.getTime() / 1000))), kvCopy("Milidetik", String(d.getTime()))); };
@@ -235,6 +239,75 @@
     return { node, cleanup: () => speechSynthesis.cancel() };
   }
 
+  // 23. Konverter Basis Bilangan (BigInt)
+  function baseConverter() {
+    const inp = h("input", { class: "txt mono", placeholder: "mis. 255", value: "255" });
+    const fromSel = h("select"); [["2", "Biner (2)"], ["8", "Oktal (8)"], ["10", "Desimal (10)"], ["16", "Heksadesimal (16)"], ["custom", "Basis lain…"]].forEach(([v, t]) => fromSel.append(h("option", { value: v }, t))); fromSel.value = "10";
+    const fromN = h("input", { class: "txt", type: "number", min: 2, max: 36, value: 10, style: "width:80px;display:none" });
+    const out = h("div", { class: "col", style: "gap:0;margin-top:14px" });
+    const customOut = h("input", { class: "txt mono", type: "number", min: 2, max: 36, value: 36, style: "width:80px" });
+    const kv = (k, v) => h("div", { class: "row", style: "gap:8px;align-items:baseline;padding:4px 0;border-bottom:1px solid var(--line)" }, h("span", { class: "lbl", style: "min-width:150px" }, k), h("span", { class: "mono", style: "font-size:14px;flex:1;word-break:break-all" }, v), h("button", { class: "btn sm", onclick: () => copyText(v) }, h("i", { class: "fa-regular fa-copy" })));
+    function run() {
+      out.replaceChildren(); const raw = inp.value.trim().toLowerCase().replace(/\s/g, ""); if (!raw) return;
+      const base = fromSel.value === "custom" ? (+fromN.value || 10) : +fromSel.value;
+      let val; try { const digits = "0123456789abcdefghijklmnopqrstuvwxyz".slice(0, base); const re = new RegExp("^-?[" + digits + "]+$"); if (!re.test(raw)) throw new Error("Digit tidak sesuai basis " + base); const neg = raw[0] === "-"; let s = neg ? raw.slice(1) : raw; val = 0n; const B = BigInt(base); for (const c of s) val = val * B + BigInt("0123456789abcdefghijklmnopqrstuvwxyz".indexOf(c)); if (neg) val = -val; } catch (e) { out.append(h("p", { class: "hint warn" }, "⚠ " + e.message)); return; }
+      const toBase = b => val.toString(b);
+      out.append(kv("Biner (2)", toBase(2)), kv("Oktal (8)", toBase(8)), kv("Desimal (10)", toBase(10)), kv("Heksadesimal (16)", toBase(16).toUpperCase()), kv("Basis " + (+customOut.value || 36), toBase(Math.max(2, Math.min(36, +customOut.value || 36)))));
+    }
+    fromSel.addEventListener("change", () => { fromN.style.display = fromSel.value === "custom" ? "" : "none"; run(); });
+    [inp, fromN, customOut].forEach(e => e.addEventListener("input", debounce(run, 150))); setTimeout(run, 0);
+    return h("div", { class: "card" }, h("div", { class: "opts" }, h("label", { class: "field", style: "gap:5px;flex:1" }, h("span", { class: "lbl" }, "Angka"), inp), h("label", { class: "field", style: "gap:5px" }, h("span", { class: "lbl" }, "Basis asal"), fromSel), fromN, h("label", { class: "field", style: "gap:5px" }, h("span", { class: "lbl" }, "Basis kustom hasil"), customOut)), out);
+  }
+
+  // 24. Konverter Angka Romawi
+  function romanNumeral() {
+    const MAP = [[1000, "M"], [900, "CM"], [500, "D"], [400, "CD"], [100, "C"], [90, "XC"], [50, "L"], [40, "XL"], [10, "X"], [9, "IX"], [5, "V"], [4, "IV"], [1, "I"]];
+    const num = h("input", { class: "txt", type: "number", min: 1, max: 3999, placeholder: "1–3999" });
+    const rom = h("input", { class: "txt mono", placeholder: "mis. MMXXVI", style: "text-transform:uppercase" });
+    const msg = h("span", { class: "hint" });
+    function toRoman(n) { if (n < 1 || n > 3999) return ""; let r = ""; for (const [v, s] of MAP) while (n >= v) { r += s; n -= v; } return r; }
+    function fromRoman(s) { s = s.toUpperCase().trim(); if (!/^[MDCLXVI]+$/.test(s)) return null; const V = { I: 1, V: 5, X: 10, L: 50, C: 100, D: 500, M: 1000 }; let n = 0; for (let i = 0; i < s.length; i++) { const c = V[s[i]], nx = V[s[i + 1]]; n += (nx > c ? -c : c); } return n; }
+    num.addEventListener("input", () => { const n = +num.value; if (!n) { rom.value = ""; msg.textContent = ""; return; } if (n < 1 || n > 3999) { rom.value = ""; msg.textContent = "Rentang 1–3999"; msg.style.color = "var(--crit)"; return; } rom.value = toRoman(n); msg.textContent = ""; });
+    rom.addEventListener("input", () => { const n = fromRoman(rom.value); if (rom.value.trim() === "") { num.value = ""; msg.textContent = ""; return; } if (n == null || toRoman(n) !== rom.value.toUpperCase().trim()) { msg.textContent = "Angka Romawi tidak valid"; msg.style.color = "var(--crit)"; return; } num.value = n; msg.textContent = ""; });
+    return h("div", { class: "card" }, h("div", { class: "io" }, h("div", { class: "col" }, h("span", { class: "lbl" }, "Angka (1–3999)"), num), h("div", { class: "col" }, h("span", { class: "lbl" }, "Angka Romawi"), rom)), h("div", { class: "row", style: "margin-top:8px" }, msg));
+  }
+
+  // 25. Teks ke Alfabet NATO
+  function textToNato() {
+    const N = { a: "Alfa", b: "Bravo", c: "Charlie", d: "Delta", e: "Echo", f: "Foxtrot", g: "Golf", h: "Hotel", i: "India", j: "Juliett", k: "Kilo", l: "Lima", m: "Mike", n: "November", o: "Oscar", p: "Papa", q: "Quebec", r: "Romeo", s: "Sierra", t: "Tango", u: "Uniform", v: "Victor", w: "Whiskey", x: "X-ray", y: "Yankee", z: "Zulu", "0": "Nol", "1": "Satu", "2": "Dua", "3": "Tiga", "4": "Empat", "5": "Lima", "6": "Enam", "7": "Tujuh", "8": "Delapan", "9": "Sembilan" };
+    return ioTool({ inLabel: "Teks", outLabel: "Ejaan NATO", placeholder: "JKT48", outName: "nato",
+      process: (t) => [...t.toLowerCase()].map(c => c === " " ? "(spasi)" : N[c] || (/\s/.test(c) ? "" : c)).filter(Boolean).join(" ") });
+  }
+
+  // 26. Teks ⇄ Biner & Unicode
+  function textEncoding() {
+    const inp = h("textarea", { class: "mono", placeholder: "Teks atau kode…", spellcheck: "false" });
+    const out = h("textarea", { class: "out mono", readonly: true });
+    let mode = "t2b";
+    function run() {
+      const t = inp.value; try {
+        if (mode === "t2b") out.value = [...t].map(c => c.codePointAt(0).toString(2).padStart(8, "0")).join(" ");
+        else if (mode === "b2t") out.value = t.trim().split(/\s+/).filter(Boolean).map(b => String.fromCodePoint(parseInt(b, 2))).join("");
+        else if (mode === "t2u") out.value = [...t].map(c => "U+" + c.codePointAt(0).toString(16).toUpperCase().padStart(4, "0")).join(" ");
+        else if (mode === "u2t") out.value = t.trim().split(/\s+/).filter(Boolean).map(u => String.fromCodePoint(parseInt(u.replace(/^U\+/i, ""), 16))).join("");
+        else if (mode === "t2h") out.value = [...new TextEncoder().encode(t)].map(b => b.toString(16).padStart(2, "0")).join(" ");
+        else if (mode === "h2t") out.value = new TextDecoder().decode(new Uint8Array(t.trim().split(/\s+/).filter(Boolean).map(x => parseInt(x, 16))));
+        out.style.color = "";
+      } catch (e) { out.value = "⚠ " + e.message; out.style.color = "var(--crit)"; }
+    }
+    inp.addEventListener("input", debounce(run, 150));
+    const sel = selInline("Mode", [["t2b", "Teks → Biner"], ["b2t", "Biner → Teks"], ["t2u", "Teks → Unicode (U+)"], ["u2t", "Unicode → Teks"], ["t2h", "Teks → Hex (UTF-8)"], ["h2t", "Hex → Teks"]], "t2b", v => { mode = v; run(); });
+    setTimeout(run, 0);
+    return h("div", { class: "card" }, h("div", { class: "opts" }, sel), h("div", { class: "io", style: "margin-top:12px" }, h("div", { class: "col" }, h("span", { class: "lbl" }, "Masukan"), inp), h("div", { class: "col" }, h("span", { class: "lbl" }, "Hasil"), out, actions(() => out.value))));
+  }
+
+  // 27. Pembuat Numeronim
+  function numeronym() {
+    return ioTool({ inLabel: "Teks", outLabel: "Numeronim", mono: true, placeholder: "internationalization accessibility", outName: "numeronym",
+      opts: [optNum("min", "panjang min", 4, 3, 50)],
+      process: (t, o) => { const min = Math.max(3, o.min | 0); return t.replace(/\p{L}[\p{L}'-]*/gu, w => { const chars = [...w]; return chars.length >= min ? chars[0] + (chars.length - 2) + chars[chars.length - 1] : w; }); } });
+  }
+
   Suite.start({
     app: "Teks & Data",
     title: ["Teks &", "Data"],
@@ -266,6 +339,13 @@
         { slug: "json-ke-csv", name: "JSON ke CSV", icon: "fa-solid fa-file-csv", desc: "Array objek JSON jadi CSV (BOM Excel).", kw: "json csv excel", build: json2csv },
         { slug: "markdown-html", name: "Markdown ke HTML", icon: "fa-brands fa-markdown", desc: "Markdown jadi HTML dengan pratinjau langsung.", kw: "markdown html md", build: md2html },
         { slug: "markdown-pdf", name: "Markdown ke PDF", icon: "fa-solid fa-file-pdf", desc: "Markdown → cetak / simpan sebagai PDF.", kw: "markdown pdf cetak", build: md2pdf },
+      ] },
+      { g: "Angka & kode", items: [
+        { slug: "konverter-basis", name: "Konverter Basis Bilangan", icon: "fa-solid fa-1", desc: "Biner, oktal, desimal, hex & basis 2–36 (BigInt).", kw: "base converter biner hex oktal radix", build: baseConverter },
+        { slug: "angka-romawi", name: "Konverter Angka Romawi", icon: "fa-solid fa-monument", desc: "Angka 1–3999 ⇄ angka Romawi, dua arah.", kw: "roman numeral romawi angka", build: romanNumeral },
+        { slug: "teks-biner-unicode", name: "Teks ⇄ Biner & Unicode", icon: "fa-solid fa-0", desc: "Teks ke biner, hex UTF-8, atau titik kode Unicode & balik.", kw: "binary unicode hex encode biner", build: textEncoding },
+        { slug: "nato", name: "Teks ke Alfabet NATO", icon: "fa-solid fa-tower-broadcast", desc: "Eja teks pakai Alfa, Bravo, Charlie…", kw: "nato phonetic alphabet eja fonetik", build: textToNato },
+        { slug: "numeronim", name: "Pembuat Numeronim", icon: "fa-solid fa-hashtag", desc: "Singkat kata jadi numeronim (i18n, a11y).", kw: "numeronym i18n a11y singkat", build: numeronym },
       ] },
       { g: "Suara", items: [
         { slug: "teks-ke-suara", name: "Teks ke Suara", icon: "fa-solid fa-volume-high", desc: "Bacakan teks dengan suara bawaan perangkat.", kw: "tts text to speech suara", build: ttsTool },
