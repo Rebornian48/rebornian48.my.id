@@ -1,0 +1,504 @@
+/* Developer & Keamanan — definisi alat. Memakai kerangka /assets/suite.js (window.Suite).
+   Semua alat jalan 100% di browser, tanpa unggah & tanpa kirim ke server. */
+(function () {
+  "use strict";
+  const { h, debounce, toast, copyText, download, esc, actions, ioTool, optChk, optSel, optNum, optTxt,
+    chkInline, numInline, selInline, load } = Suite;
+
+  // ---- helper kecil bersama ----
+  const b64 = (bytes) => btoa(String.fromCharCode(...new Uint8Array(bytes)));
+  const unb64 = (s) => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  const hex = (bytes) => [...new Uint8Array(bytes)].map(b => b.toString(16).padStart(2, "0")).join("");
+  const privacyNote = (t) => h("p", { class: "hint", style: "margin-top:10px" },
+    h("i", { class: "fa-solid fa-lock", style: "margin-right:6px" }),
+    t || "Semua diproses di perangkatmu. Tidak ada data yang dikirim ke mana pun.");
+
+  // 1. Enkripsi & Dekripsi Teks (AES-GCM + PBKDF2)
+  function encryptText() {
+    const inp = h("textarea", { class: "mono", placeholder: "Teks yang mau dienkripsi / teks terenkripsi (Base64)…", spellcheck: "false" });
+    const pass = h("input", { class: "txt", type: "password", placeholder: "kata sandi" });
+    const out = h("textarea", { class: "out mono", readonly: true, placeholder: "Hasil…" });
+    const msg = h("span", { class: "hint" });
+    async function deriveKey(password, salt, usage) {
+      const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveKey"]);
+      return crypto.subtle.deriveKey({ name: "PBKDF2", salt, iterations: 150000, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, [usage]);
+    }
+    async function enc() {
+      msg.textContent = ""; out.value = "";
+      if (!inp.value || !pass.value) { msg.textContent = "Isi teks dan kata sandi."; return; }
+      try {
+        const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+        const key = await deriveKey(pass.value, salt, "encrypt");
+        const ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, new TextEncoder().encode(inp.value));
+        const buf = new Uint8Array(16 + 12 + ct.byteLength); buf.set(salt, 0); buf.set(iv, 16); buf.set(new Uint8Array(ct), 28);
+        out.value = b64(buf); msg.textContent = "Terenkripsi (AES-256-GCM)."; msg.style.color = "var(--ok)";
+      } catch (e) { msg.textContent = "⚠ " + e.message; msg.style.color = "var(--crit)"; }
+    }
+    async function dec() {
+      msg.textContent = ""; out.value = "";
+      if (!inp.value || !pass.value) { msg.textContent = "Isi teks terenkripsi dan kata sandi."; return; }
+      try {
+        const buf = unb64(inp.value.trim());
+        const salt = buf.slice(0, 16), iv = buf.slice(16, 28), ct = buf.slice(28);
+        const key = await deriveKey(pass.value, salt, "decrypt");
+        const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, ct);
+        out.value = new TextDecoder().decode(pt); msg.textContent = "Berhasil didekripsi."; msg.style.color = "var(--ok)";
+      } catch (e) { msg.textContent = "⚠ Gagal — kata sandi salah atau data rusak."; msg.style.color = "var(--crit)"; }
+    }
+    return h("div", { class: "card" },
+      h("div", { class: "col", style: "margin-bottom:10px" }, h("span", { class: "lbl" }, "Teks / Ciphertext"), inp),
+      h("div", { class: "row", style: "align-items:flex-end;gap:10px;margin-bottom:12px" },
+        h("div", { class: "col", style: "flex:1" }, h("span", { class: "lbl" }, "Kata sandi"), pass),
+        h("button", { class: "btn sm pri", onclick: enc }, h("i", { class: "fa-solid fa-lock" }), " Enkripsi"),
+        h("button", { class: "btn sm", onclick: dec }, h("i", { class: "fa-solid fa-lock-open" }), " Dekripsi")),
+      h("div", { class: "col" }, h("span", { class: "lbl" }, "Hasil"), out, h("div", { class: "row" }, actions(() => out.value), msg)),
+      privacyNote("AES-256-GCM dengan kunci diturunkan PBKDF2 (150.000 iterasi). Kata sandi tidak disimpan."));
+  }
+
+  // 2. Pembuat Kunci RSA (PEM)
+  function rsaKeygen() {
+    const out1 = h("textarea", { class: "out mono", readonly: true, style: "min-height:150px" });
+    const out2 = h("textarea", { class: "out mono", readonly: true, style: "min-height:150px" });
+    const msg = h("span", { class: "hint" }); let bits = 2048;
+    function pem(label, buf) { const b = b64(buf).replace(/(.{64})/g, "$1\n"); return "-----BEGIN " + label + "-----\n" + b + "\n-----END " + label + "-----"; }
+    async function gen() {
+      msg.textContent = "Membuat…"; msg.style.color = "";
+      try {
+        const kp = await crypto.subtle.generateKey({ name: "RSASSA-PKCS1-v1_5", modulusLength: bits, publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-256" }, true, ["sign", "verify"]);
+        const pub = await crypto.subtle.exportKey("spki", kp.publicKey);
+        const prv = await crypto.subtle.exportKey("pkcs8", kp.privateKey);
+        out1.value = pem("PUBLIC KEY", pub); out2.value = pem("PRIVATE KEY", prv);
+        msg.textContent = "Selesai — kunci " + bits + " bit."; msg.style.color = "var(--ok)";
+      } catch (e) { msg.textContent = "⚠ " + e.message; msg.style.color = "var(--crit)"; }
+    }
+    const opt = h("div", { class: "opts" }, selInline("Ukuran kunci", [["2048", "2048 bit"], ["3072", "3072 bit"], ["4096", "4096 bit (lambat)"]], "2048", v => bits = +v),
+      h("button", { class: "btn sm pri", onclick: gen }, h("i", { class: "fa-solid fa-key" }), " Buat kunci"), msg);
+    setTimeout(gen, 0);
+    return h("div", { class: "card" }, opt,
+      h("div", { class: "io", style: "margin-top:12px" },
+        h("div", { class: "col" }, h("span", { class: "lbl" }, "Kunci publik (PEM)"), out1, actions(() => out1.value, () => "public.pem")),
+        h("div", { class: "col" }, h("span", { class: "lbl" }, "Kunci privat (PEM)"), out2, actions(() => out2.value, () => "private.pem"))),
+      privacyNote("Kunci dibuat dengan Web Crypto di perangkatmu. Jangan pernah bagikan kunci privat."));
+  }
+
+  // 3. Pembuat HMAC
+  function hmacGen() {
+    const inp = h("textarea", { placeholder: "Pesan…", spellcheck: "false" });
+    const key = h("input", { class: "txt mono", placeholder: "kunci rahasia" });
+    const out = h("input", { class: "txt mono", readonly: true });
+    let algo = "SHA-256";
+    async function run() {
+      if (!inp.value && !key.value) { out.value = ""; return; }
+      try {
+        const k = await crypto.subtle.importKey("raw", new TextEncoder().encode(key.value), { name: "HMAC", hash: algo }, false, ["sign"]);
+        const sig = await crypto.subtle.sign("HMAC", k, new TextEncoder().encode(inp.value));
+        out.value = hex(sig);
+      } catch (e) { out.value = "⚠ " + e.message; }
+    }
+    const deb = debounce(run, 160);[inp, key].forEach(e => e.addEventListener("input", deb));
+    const opt = h("div", { class: "opts" }, selInline("Algoritma", [["SHA-1", "HMAC-SHA-1"], ["SHA-256", "HMAC-SHA-256"], ["SHA-384", "HMAC-SHA-384"], ["SHA-512", "HMAC-SHA-512"]], "SHA-256", v => { algo = v; run(); }));
+    return h("div", { class: "card" }, opt,
+      h("div", { class: "col", style: "margin-top:12px" }, h("span", { class: "lbl" }, "Pesan"), inp),
+      h("div", { class: "col", style: "margin-top:10px" }, h("span", { class: "lbl" }, "Kunci"), key),
+      h("div", { class: "col", style: "margin-top:10px" }, h("span", { class: "lbl" }, "HMAC (hex)"), out, actions(() => out.value)),
+      privacyNote());
+  }
+
+  // 4. Pembuat Kode OTP (TOTP)
+  function otpGen() {
+    function b32dec(s) { s = s.replace(/[=\s]/g, "").toUpperCase(); const A = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567"; let bits = "", out = []; for (const c of s) { const i = A.indexOf(c); if (i < 0) throw new Error("Bukan Base32"); bits += i.toString(2).padStart(5, "0"); } for (let i = 0; i + 8 <= bits.length; i += 8) out.push(parseInt(bits.slice(i, i + 8), 2)); return new Uint8Array(out); }
+    function b32enc(bytes) { const A = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567"; let bits = "", out = ""; for (const b of bytes) bits += b.toString(2).padStart(8, "0"); for (let i = 0; i + 5 <= bits.length; i += 5) out += A[parseInt(bits.slice(i, i + 5), 2)]; const r = bits.length % 5; if (r) out += A[parseInt(bits.slice(-r).padEnd(5, "0"), 2)]; return out; }
+    const secret = h("input", { class: "txt mono", placeholder: "secret Base32, mis. JBSWY3DPEHPK3PXP" });
+    const label = h("input", { class: "txt", placeholder: "nama akun (opsional)" });
+    const code = h("div", { class: "n mono", style: "font-size:40px;letter-spacing:4px" }, "––– –––");
+    const bar = h("div", { style: "height:6px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:8px" });
+    const fill = h("div", { style: "height:100%;background:var(--accent);width:100%;transition:width .3s linear" }); bar.append(fill);
+    const uri = h("input", { class: "txt mono", readonly: true });
+    const qrBox = h("div", { style: "margin-top:10px" });
+    let timer;
+    async function totp(now) {
+      const key = b32dec(secret.value); const counter = Math.floor(now / 30000);
+      const buf = new ArrayBuffer(8), dv = new DataView(buf); dv.setUint32(4, counter >>> 0); dv.setUint32(0, Math.floor(counter / 2 ** 32));
+      const k = await crypto.subtle.importKey("raw", key, { name: "HMAC", hash: "SHA-1" }, false, ["sign"]);
+      const sig = new Uint8Array(await crypto.subtle.sign("HMAC", k, buf));
+      const o = sig[19] & 0xf; const bin = ((sig[o] & 0x7f) << 24) | (sig[o + 1] << 16) | (sig[o + 2] << 8) | sig[o + 3];
+      return (bin % 1000000).toString().padStart(6, "0");
+    }
+    function renderQR() {
+      qrBox.replaceChildren(); if (!secret.value) { uri.value = ""; return; }
+      const u = "otpauth://totp/" + encodeURIComponent(label.value || "akun") + "?secret=" + secret.value.replace(/\s/g, "") + "&issuer=rebornian48";
+      uri.value = u;
+      Suite.load("/assets/vendor/qrcode-generator.min.js").then(() => {
+        try { const qr = window.qrcode(0, "M"); qr.addData(u); qr.make(); qrBox.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 4, scalable: true }); const svg = qrBox.querySelector("svg"); if (svg) { svg.style.width = "160px"; svg.style.height = "160px"; svg.style.background = "#fff"; svg.style.borderRadius = "8px"; svg.style.padding = "6px"; } } catch (e) {}
+      });
+    }
+    async function tick() {
+      if (!secret.value.trim()) { code.textContent = "––– –––"; fill.style.width = "100%"; return; }
+      try { const now = Date.now(); const c = await totp(now); code.textContent = c.slice(0, 3) + " " + c.slice(3); code.style.color = ""; const rem = 30 - Math.floor((now / 1000) % 30); fill.style.width = (rem / 30 * 100) + "%"; }
+      catch (e) { code.textContent = "⚠"; code.style.color = "var(--crit)"; }
+    }
+    const deb = debounce(() => { tick(); renderQR(); }, 200); secret.addEventListener("input", deb); label.addEventListener("input", debounce(renderQR, 300));
+    const randBtn = h("button", { class: "btn sm", onclick: () => { secret.value = b32enc(crypto.getRandomValues(new Uint8Array(20))); tick(); renderQR(); } }, h("i", { class: "fa-solid fa-dice" }), " Secret acak");
+    timer = setInterval(tick, 1000); setTimeout(() => { tick(); renderQR(); }, 0);
+    const node = h("div", { class: "card" },
+      h("div", { class: "col" }, h("span", { class: "lbl" }, "Secret (Base32)"), h("div", { class: "row" }, secret, randBtn)),
+      h("div", { class: "col", style: "margin-top:10px" }, h("span", { class: "lbl" }, "Nama akun"), label),
+      h("div", { style: "text-align:center;margin:18px 0;padding:16px;border:1px solid var(--line);border-radius:12px" }, h("div", { class: "lbl", style: "margin-bottom:6px" }, "Kode TOTP (periode 30 dtk)"), code, bar),
+      h("div", { style: "text-align:center" }, qrBox),
+      h("div", { class: "col", style: "margin-top:10px" }, h("span", { class: "lbl" }, "otpauth URI"), uri, actions(() => uri.value)),
+      privacyNote("Secret tidak disimpan. Jangan ketik secret OTP akun aslimu di situs mana pun yang tidak kamu percaya."));
+    return { node, cleanup: () => clearInterval(timer) };
+  }
+
+  // 5. Header Basic Auth
+  function basicAuth() {
+    const u = h("input", { class: "txt", placeholder: "username" }), p = h("input", { class: "txt", placeholder: "password" });
+    const out = h("input", { class: "txt mono", readonly: true });
+    const run = () => { try { const t = btoa(u.value + ":" + p.value); out.value = "Authorization: Basic " + t; } catch (e) { out.value = "⚠ karakter non-Latin, pakai mode UTF-8"; } };
+    [u, p].forEach(e => e.addEventListener("input", debounce(run, 120))); setTimeout(run, 0);
+    return h("div", { class: "card" },
+      h("div", { class: "row", style: "margin-bottom:12px" }, h("div", { class: "col", style: "flex:1" }, h("span", { class: "lbl" }, "Username"), u), h("div", { class: "col", style: "flex:1" }, h("span", { class: "lbl" }, "Password"), p)),
+      h("div", { class: "col" }, h("span", { class: "lbl" }, "Header"), out, actions(() => out.value)), privacyNote());
+  }
+
+  // 6. Samarkan Teks
+  function obfuscator() {
+    return ioTool({ inLabel: "Teks asli", outLabel: "Tersamar", mono: true, placeholder: "0812-3456-7890",
+      opts: [optNum("keepS", "tampil depan", 2, 0, 50), optNum("keepE", "tampil belakang", 2, 0, 50), optTxt("ch", "karakter samar"), optChk("space", "samarkan spasi juga")],
+      process: (t, o) => { const ch = o.ch || "*"; const chars = [...t]; const n = chars.length; const s = Math.max(0, o.keepS | 0), e = Math.max(0, o.keepE | 0); return chars.map((c, i) => { if (i < s || i >= n - e) return c; if (!o.space && /\s/.test(c)) return c; return ch[0]; }).join(""); } });
+  }
+
+  // 7. Bedah URL
+  function urlParser() {
+    const inp = h("input", { class: "txt mono", placeholder: "https://user:pass@contoh.com:8080/jalur/ke?a=1&b=2#bagian" });
+    const out = h("div", { class: "col", style: "gap:6px" });
+    const kv = (k, v) => h("div", { class: "row", style: "gap:8px;align-items:center" }, h("span", { class: "lbl", style: "min-width:92px" }, k), h("span", { class: "mono", style: "font-size:13px;word-break:break-all" }, v || h("em", { class: "hint" }, "—")));
+    const run = () => {
+      out.replaceChildren(); const v = inp.value.trim(); if (!v) return;
+      let u; try { u = new URL(v); } catch (e) { out.append(h("p", { class: "hint warn" }, "⚠ URL tidak valid.")); return; }
+      out.append(kv("Protokol", u.protocol.replace(":", "")), kv("Host", u.hostname), kv("Port", u.port), kv("Jalur", u.pathname), kv("Fragment", u.hash.replace("#", "")), u.username ? kv("User", u.username) : null, u.password ? kv("Password", u.password) : null);
+      const params = [...u.searchParams.entries()];
+      if (params.length) { out.append(h("span", { class: "lbl", style: "margin-top:8px" }, "Parameter query (" + params.length + ")")); params.forEach(([k, val]) => out.append(h("div", { class: "row", style: "gap:8px" }, h("span", { class: "chip mono" }, k), h("span", { class: "mono", style: "font-size:13px;word-break:break-all" }, "= " + val)))); }
+    };
+    inp.addEventListener("input", debounce(run, 150));
+    return h("div", { class: "card" }, h("div", { class: "col" }, h("span", { class: "lbl" }, "URL"), inp), h("div", { style: "margin-top:14px" }, out));
+  }
+
+  // 8. Pembuat Meta Open Graph
+  function ogMeta() {
+    const f = {};
+    const field = (k, label, ph) => { const i = h("input", { class: "txt", placeholder: ph }); f[k] = i; i.addEventListener("input", debounce(run, 150)); return h("div", { class: "col", style: "flex:1;min-width:200px" }, h("span", { class: "lbl" }, label), i); };
+    const typeSel = h("select"); [["website", "website"], ["article", "article"], ["product", "product"], ["profile", "profile"]].forEach(([v, t]) => typeSel.append(h("option", { value: v }, t))); typeSel.addEventListener("change", run);
+    const out = h("textarea", { class: "out mono", readonly: true, style: "min-height:200px" });
+    function run() {
+      const g = (k) => esc((f[k] && f[k].value || "").trim()); const L = [];
+      const add = (p, c) => { if (c) L.push('<meta property="' + p + '" content="' + c + '">'); };
+      const addN = (n, c) => { if (c) L.push('<meta name="' + n + '" content="' + c + '">'); };
+      if (g("title")) L.push("<title>" + g("title") + "</title>");
+      addN("description", g("desc"));
+      add("og:type", esc(typeSel.value)); add("og:title", g("title")); add("og:description", g("desc")); add("og:url", g("url")); add("og:image", g("image")); add("og:site_name", g("site"));
+      L.push(""); addN("twitter:card", g("image") ? "summary_large_image" : "summary"); addN("twitter:title", g("title")); addN("twitter:description", g("desc")); addN("twitter:image", g("image"));
+      out.value = L.join("\n");
+    }
+    const fields = h("div", { class: "row", style: "flex-wrap:wrap;gap:10px" }, field("title", "Judul", "Judul halaman"), field("site", "Nama situs", "rebornian48"), field("desc", "Deskripsi", "Ringkasan singkat"), field("url", "URL", "https://…"), field("image", "Gambar (URL)", "https://…/og.png"), h("div", { class: "col", style: "min-width:160px" }, h("span", { class: "lbl" }, "Tipe"), typeSel));
+    setTimeout(run, 0);
+    return h("div", { class: "card" }, fields, h("div", { class: "col", style: "margin-top:14px" }, h("span", { class: "lbl" }, "Tag <head>"), out, actions(() => out.value)));
+  }
+
+  // 9. Info Perangkat
+  function deviceInfo() {
+    const box = h("div", { class: "col", style: "gap:6px" });
+    const kv = (k, v) => h("div", { class: "row", style: "gap:8px;align-items:baseline" }, h("span", { class: "lbl", style: "min-width:150px" }, k), h("span", { class: "mono", style: "font-size:13px;word-break:break-all" }, String(v)));
+    const n = navigator, s = screen;
+    const rows = [
+      ["User-Agent", n.userAgent], ["Platform", n.platform || "—"], ["Bahasa", (n.languages || [n.language]).join(", ")],
+      ["Layar", s.width + " × " + s.height + " px"], ["Area layar", s.availWidth + " × " + s.availHeight + " px"], ["Viewport", innerWidth + " × " + innerHeight + " px"],
+      ["Device pixel ratio", devicePixelRatio], ["Kedalaman warna", s.colorDepth + " bit"], ["Inti CPU (logis)", n.hardwareConcurrency || "tidak diketahui"],
+      ["Memori perkiraan", n.deviceMemory ? n.deviceMemory + " GB" : "tidak diungkap"], ["Titik sentuh maks", n.maxTouchPoints || 0],
+      ["Online", n.onLine ? "ya" : "tidak"], ["Cookie aktif", n.cookieEnabled ? "ya" : "tidak"], ["Zona waktu", Intl.DateTimeFormat().resolvedOptions().timeZone],
+      ["Do Not Track", n.doNotTrack || "tidak diatur"]
+    ];
+    rows.forEach(([k, v]) => box.append(kv(k, v)));
+    return h("div", { class: "card" }, box, privacyNote("Semua data dibaca lokal dari browser-mu dan hanya ditampilkan di sini."));
+  }
+
+  // 10. Kode Status HTTP
+  const HTTP = {
+    "100": "Continue — server menerima header, lanjutkan kirim body.", "101": "Switching Protocols — ganti protokol (mis. ke WebSocket).", "103": "Early Hints — kirim sebagian header lebih awal.",
+    "200": "OK — permintaan berhasil.", "201": "Created — sumber daya baru dibuat.", "202": "Accepted — diterima tapi belum diproses.", "204": "No Content — berhasil, tanpa isi balasan.", "206": "Partial Content — sebagian isi (unduhan lanjut/stream).",
+    "301": "Moved Permanently — pindah permanen ke URL baru.", "302": "Found — pengalihan sementara.", "303": "See Other — lihat URL lain (GET).", "304": "Not Modified — pakai versi cache.", "307": "Temporary Redirect — alihkan sementara, metode tetap.", "308": "Permanent Redirect — alihkan permanen, metode tetap.",
+    "400": "Bad Request — permintaan salah bentuk.", "401": "Unauthorized — perlu autentikasi.", "402": "Payment Required — perlu pembayaran (jarang).", "403": "Forbidden — dilarang meski sudah login.", "404": "Not Found — sumber daya tidak ada.", "405": "Method Not Allowed — metode HTTP tidak diizinkan.", "408": "Request Timeout — kehabisan waktu.", "409": "Conflict — bentrok state (mis. versi).", "410": "Gone — sudah dihapus permanen.", "413": "Payload Too Large — body terlalu besar.", "415": "Unsupported Media Type — tipe konten tak didukung.", "418": "I'm a teapot — lelucon RFC 2324.", "422": "Unprocessable Entity — validasi gagal.", "429": "Too Many Requests — kena rate limit.",
+    "500": "Internal Server Error — kesalahan server umum.", "501": "Not Implemented — fitur belum ada.", "502": "Bad Gateway — balasan buruk dari server hulu.", "503": "Service Unavailable — server sibuk/maintenance.", "504": "Gateway Timeout — server hulu lambat.", "507": "Insufficient Storage — penyimpanan server penuh."
+  };
+  function httpStatus() {
+    const q = h("input", { class: "txt", type: "search", placeholder: "cari kode atau kata, mis. 404 / redirect / timeout" });
+    const list = h("div", { class: "col", style: "gap:4px;margin-top:12px" });
+    const cls = (c) => ({ "1": "Info", "2": "Sukses", "3": "Pengalihan", "4": "Error klien", "5": "Error server" }[c[0]] || "");
+    function run() {
+      list.replaceChildren(); const f = q.value.trim().toLowerCase();
+      Object.entries(HTTP).filter(([c, d]) => !f || c.includes(f) || d.toLowerCase().includes(f)).forEach(([c, d]) => {
+        list.append(h("div", { class: "row", style: "gap:10px;align-items:baseline;padding:6px 0;border-bottom:1px solid var(--line)" }, h("b", { class: "mono", style: "min-width:46px;font-size:16px" }, c), h("span", { class: "chip", style: "min-width:92px" }, cls(c)), h("span", { style: "flex:1;font-size:14px" }, d)));
+      });
+      if (!list.children.length) list.append(h("p", { class: "hint" }, "Tidak ada kode cocok."));
+    }
+    q.addEventListener("input", debounce(run, 120)); setTimeout(run, 0);
+    return h("div", { class: "card" }, q, list);
+  }
+
+  // 11. Info Tombol Keyboard
+  function keycodeInfo() {
+    const hint = h("div", { style: "text-align:center;padding:30px;border:2px dashed var(--line);border-radius:12px;font-size:17px" }, "Tekan tombol apa pun…");
+    const box = h("div", { class: "col", style: "gap:6px;margin-top:14px" });
+    const kv = (k, v) => h("div", { class: "row", style: "gap:8px" }, h("span", { class: "lbl", style: "min-width:120px" }, k), h("span", { class: "mono" }, v));
+    function on(e) {
+      e.preventDefault(); hint.textContent = e.key === " " ? "(Spasi)" : e.key;
+      box.replaceChildren(kv("event.key", JSON.stringify(e.key)), kv("event.code", e.code), kv("keyCode", e.keyCode), kv("which", e.which), kv("location", e.location), kv("Modifier", ["ctrl:" + e.ctrlKey, "alt:" + e.altKey, "shift:" + e.shiftKey, "meta:" + e.metaKey].join("  ")));
+    }
+    window.addEventListener("keydown", on);
+    const node = h("div", { class: "card", tabindex: "0" }, hint, box, privacyNote("Klik di halaman ini lalu tekan tombol. Tidak ada tombol yang direkam."));
+    return { node, cleanup: () => window.removeEventListener("keydown", on) };
+  }
+
+  // 12. Buka Outlook SafeLink / redirect
+  function safelink() {
+    return ioTool({ inLabel: "Tautan SafeLink / redirect", outLabel: "Tautan asli", mono: true, placeholder: "https://…safelinks.protection.outlook.com/?url=https%3A%2F%2Fcontoh.com…",
+      process: (t) => { const v = t.trim(); if (!v) return ""; let u; try { u = new URL(v); } catch (e) { return "⚠ URL tidak valid"; } for (const p of ["url", "u", "q", "target", "dest", "redirect", "to"]) { const x = u.searchParams.get(p); if (x) { try { return decodeURIComponent(x); } catch (e) { return x; } } } return "Tidak menemukan parameter redirect. URL ini mungkin sudah asli."; } });
+  }
+
+  // 13. Normalisasi Email
+  function emailNorm() {
+    const inp = h("textarea", { class: "mono", placeholder: "satu email per baris…\nBu.Di+promo@Gmail.Com", spellcheck: "false" });
+    const out = h("textarea", { class: "out mono", readonly: true }); const info = h("span", { class: "hint" });
+    let dropTags = true, gmailDots = true;
+    function norm(e) {
+      e = e.trim().toLowerCase(); if (!e.includes("@")) return null; let [loc, dom] = e.split("@"); if (!dom) return null;
+      if (dom === "googlemail.com") dom = "gmail.com";
+      if (dropTags) loc = loc.split("+")[0];
+      if (gmailDots && dom === "gmail.com") loc = loc.replace(/\./g, "");
+      return loc + "@" + dom;
+    }
+    function run() {
+      const lines = inp.value.split(/\r?\n/).map(x => x.trim()).filter(Boolean);
+      const seen = new Set(), res = []; let dup = 0;
+      lines.forEach(l => { const n = norm(l); if (!n) { res.push("⚠ " + l); return; } if (seen.has(n)) { dup++; return; } seen.add(n); res.push(n); });
+      out.value = res.join("\n"); info.textContent = seen.size + " unik" + (dup ? " · " + dup + " duplikat dibuang" : "");
+    }
+    inp.addEventListener("input", debounce(run, 160));
+    const opt = h("div", { class: "opts" }, chkInline("buang tag +label", v => { dropTags = v; run(); }, true), chkInline("buang titik (Gmail)", v => { gmailDots = v; run(); }, true), info);
+    return h("div", { class: "card" }, opt, h("div", { class: "io", style: "margin-top:12px" }, h("div", { class: "col" }, h("span", { class: "lbl" }, "Email"), inp), h("div", { class: "col" }, h("span", { class: "lbl" }, "Ternormalisasi"), out, actions(() => out.value))), privacyNote());
+  }
+
+  // 14. Tipe MIME
+  const MIME = {
+    "txt": "text/plain", "html": "text/html", "htm": "text/html", "css": "text/css", "csv": "text/csv", "md": "text/markdown", "xml": "application/xml", "json": "application/json", "js": "text/javascript", "mjs": "text/javascript",
+    "jpg": "image/jpeg", "jpeg": "image/jpeg", "png": "image/png", "gif": "image/gif", "webp": "image/webp", "avif": "image/avif", "svg": "image/svg+xml", "bmp": "image/bmp", "ico": "image/x-icon", "heic": "image/heic", "tif": "image/tiff", "tiff": "image/tiff",
+    "mp3": "audio/mpeg", "wav": "audio/wav", "ogg": "audio/ogg", "oga": "audio/ogg", "m4a": "audio/mp4", "flac": "audio/flac", "aac": "audio/aac", "weba": "audio/webm",
+    "mp4": "video/mp4", "m4v": "video/mp4", "webm": "video/webm", "mov": "video/quicktime", "avi": "video/x-msvideo", "mkv": "video/x-matroska", "mpeg": "video/mpeg", "3gp": "video/3gpp",
+    "pdf": "application/pdf", "zip": "application/zip", "gz": "application/gzip", "tar": "application/x-tar", "rar": "application/vnd.rar", "7z": "application/x-7z-compressed",
+    "doc": "application/msword", "docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document", "xls": "application/vnd.ms-excel", "xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "ppt": "application/vnd.ms-powerpoint", "pptx": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+    "woff": "font/woff", "woff2": "font/woff2", "ttf": "font/ttf", "otf": "font/otf", "eot": "application/vnd.ms-fontobject",
+    "wasm": "application/wasm", "bin": "application/octet-stream", "apk": "application/vnd.android.package-archive", "epub": "application/epub+zip", "rtf": "application/rtf", "ics": "text/calendar"
+  };
+  function mimeTypes() {
+    const q = h("input", { class: "txt", type: "search", placeholder: "cari ekstensi (png) atau tipe (image/…)" });
+    const list = h("div", { class: "col", style: "gap:3px;margin-top:12px" });
+    function run() {
+      list.replaceChildren(); const f = q.value.trim().toLowerCase().replace(/^\./, "");
+      const rows = Object.entries(MIME).filter(([e, m]) => !f || e.includes(f) || m.includes(f));
+      rows.slice(0, 200).forEach(([e, m]) => list.append(h("div", { class: "row", style: "gap:10px;padding:5px 0;border-bottom:1px solid var(--line)" }, h("span", { class: "chip mono", style: "min-width:60px" }, "." + e), h("span", { class: "mono", style: "flex:1;font-size:13px" }, m), h("button", { class: "btn sm", onclick: () => copyText(m) }, h("i", { class: "fa-regular fa-copy" })))));
+      if (!rows.length) list.append(h("p", { class: "hint" }, "Tidak ada yang cocok."));
+    }
+    q.addEventListener("input", debounce(run, 120)); setTimeout(run, 0);
+    return h("div", { class: "card" }, q, list);
+  }
+
+  // 15. Kalkulator Chmod
+  function chmod() {
+    const grid = h("div", { style: "display:grid;grid-template-columns:auto repeat(3,1fr);gap:8px;align-items:center;max-width:380px" });
+    const state = { u: { r: 1, w: 1, x: 0 }, g: { r: 1, w: 0, x: 0 }, o: { r: 1, w: 0, x: 0 } };
+    const octalOut = h("input", { class: "txt mono", style: "font-size:22px;width:120px;text-align:center" });
+    const symOut = h("input", { class: "txt mono", readonly: true, style: "width:140px;text-align:center" });
+    const cmdOut = h("input", { class: "txt mono", readonly: true });
+    const names = { u: "Pemilik", g: "Grup", o: "Lainnya" }, perms = ["r", "w", "x"];
+    function sync() {
+      let oct = "", sym = "";
+      for (const who of ["u", "g", "o"]) { const s = state[who]; oct += (s.r * 4 + s.w * 2 + s.x * 1); sym += (s.r ? "r" : "-") + (s.w ? "w" : "-") + (s.x ? "x" : "-"); }
+      octalOut.value = oct; symOut.value = sym; cmdOut.value = "chmod " + oct + " berkas";
+    }
+    function build() {
+      grid.replaceChildren(h("span", null, ""), h("span", { class: "lbl", style: "text-align:center" }, "baca r"), h("span", { class: "lbl", style: "text-align:center" }, "tulis w"), h("span", { class: "lbl", style: "text-align:center" }, "jalan x"));
+      for (const who of ["u", "g", "o"]) { grid.append(h("span", { class: "lbl" }, names[who])); perms.forEach(p => { const c = h("input", { type: "checkbox" }); c.checked = !!state[who][p]; c.addEventListener("change", () => { state[who][p] = c.checked ? 1 : 0; sync(); }); grid.append(h("label", { style: "display:flex;justify-content:center" }, c)); }); }
+      sync();
+    }
+    octalOut.addEventListener("input", () => { const v = octalOut.value.replace(/[^0-7]/g, "").slice(-3).padStart(3, "0"); if (!/^[0-7]{3}$/.test(v)) return; ["u", "g", "o"].forEach((who, i) => { const d = +v[i]; state[who] = { r: d >= 4 ? 1 : 0, w: d % 4 >= 2 ? 1 : 0, x: d % 2 }; }); build(); });
+    build();
+    return h("div", { class: "card" }, grid,
+      h("div", { class: "row", style: "margin-top:16px;gap:16px;align-items:flex-end;flex-wrap:wrap" }, h("div", { class: "col" }, h("span", { class: "lbl" }, "Oktal"), octalOut), h("div", { class: "col" }, h("span", { class: "lbl" }, "Simbolik"), symOut), h("div", { class: "col", style: "flex:1;min-width:200px" }, h("span", { class: "lbl" }, "Perintah"), cmdOut)),
+      privacyNote("Centang izin atau ketik angka oktal (mis. 755). Keduanya sinkron."));
+  }
+
+  // 16. Pembuat Placeholder SVG
+  function svgPlaceholder() {
+    const mk = (w, h2, bg, fg, txt) => { const t = txt || (w + "×" + h2); return '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h2 + '" viewBox="0 0 ' + w + ' ' + h2 + '"><rect width="' + w + '" height="' + h2 + '" fill="' + bg + '"/><text x="50%" y="50%" fill="' + fg + '" font-family="sans-serif" font-size="' + Math.max(10, Math.round(Math.min(w, h2) / 6)) + '" dominant-baseline="middle" text-anchor="middle">' + esc(t) + '</text></svg>'; };
+    const wIn = h("input", { class: "txt", type: "number", value: 640, min: 1, style: "width:100px" }), hIn = h("input", { class: "txt", type: "number", value: 360, min: 1, style: "width:100px" });
+    const bgIn = h("input", { type: "color", value: "#e2e2e2", style: "width:48px;height:34px" }), fgIn = h("input", { type: "color", value: "#555555", style: "width:48px;height:34px" });
+    const txtIn = h("input", { class: "txt", placeholder: "(otomatis: lebar×tinggi)" });
+    const prev = h("div", { style: "margin-top:12px;text-align:center;overflow:auto;max-height:260px;border:1px solid var(--line);border-radius:10px;padding:8px" });
+    const code = h("textarea", { class: "out mono", readonly: true });
+    function run() { const w = Math.max(1, +wIn.value || 1), h2 = Math.max(1, +hIn.value || 1); const svg = mk(w, h2, bgIn.value, fgIn.value, txtIn.value.trim()); prev.innerHTML = svg; const img = prev.querySelector("svg"); if (img) { img.style.maxWidth = "100%"; img.style.height = "auto"; } code.value = svg; }
+    [wIn, hIn, txtIn].forEach(e => e.addEventListener("input", debounce(run, 150)));[bgIn, fgIn].forEach(e => e.addEventListener("input", run)); setTimeout(run, 0);
+    const dataUri = () => "data:image/svg+xml," + encodeURIComponent(code.value);
+    return h("div", { class: "card" },
+      h("div", { class: "opts" }, h("label", { class: "field", style: "gap:5px" }, h("span", { class: "lbl" }, "Lebar"), wIn), h("label", { class: "field", style: "gap:5px" }, h("span", { class: "lbl" }, "Tinggi"), hIn), h("label", { class: "field", style: "gap:5px" }, h("span", { class: "lbl" }, "Latar"), bgIn), h("label", { class: "field", style: "gap:5px" }, h("span", { class: "lbl" }, "Teks"), fgIn), h("label", { class: "field", style: "gap:5px;flex:1" }, h("span", { class: "lbl" }, "Label"), txtIn)),
+      prev, h("div", { class: "col", style: "margin-top:12px" }, h("span", { class: "lbl" }, "Kode SVG"), code, h("div", { class: "row" }, actions(() => code.value, () => "placeholder.svg"), h("button", { class: "btn sm", onclick: () => copyText(dataUri()) }, "Salin data URI"))));
+  }
+
+  // 17. Olah Daftar
+  function listConverter() {
+    const inp = h("textarea", { placeholder: "satu item per baris…", spellcheck: "false" });
+    const out = h("textarea", { class: "out mono", readonly: true });
+    let o = { split: "nl", trim: true, blank: true, dedupe: false, sort: "none", num: false, pre: "", suf: "", join: "nl", wrap: "none" };
+    const sep = { nl: "\n", comma: ",", scomma: ", ", space: " ", semi: "; ", tab: "\t", pipe: " | " };
+    function run() {
+      let items; const src = inp.value;
+      if (o.split === "nl") items = src.split(/\r?\n/); else if (o.split === "comma") items = src.split(","); else if (o.split === "space") items = src.split(/\s+/); else items = src.split(/[\n,;\s]+/);
+      if (o.trim) items = items.map(x => x.trim());
+      if (o.blank) items = items.filter(x => x !== "");
+      if (o.dedupe) { const s = new Set(), r = []; items.forEach(x => { const k = x.toLowerCase(); if (!s.has(k)) { s.add(k); r.push(x); } }); items = r; }
+      if (o.sort === "az") items = items.slice().sort(new Intl.Collator("id", { numeric: true }).compare);
+      else if (o.sort === "za") items = items.slice().sort(new Intl.Collator("id", { numeric: true }).compare).reverse();
+      else if (o.sort === "rev") items = items.slice().reverse();
+      const wrap = { none: x => x, quote: x => '"' + x.replace(/"/g, '\\"') + '"', squote: x => "'" + x + "'", paren: x => "(" + x + ")", bracket: x => "[" + x + "]" }[o.wrap];
+      items = items.map((x, i) => o.pre + (o.num ? (i + 1) + ". " : "") + wrap(x) + o.suf);
+      out.value = items.join(sep[o.join]);
+    }
+    inp.addEventListener("input", debounce(run, 150));
+    const opts = h("div", { class: "opts" },
+      selInline("Pisah dari", [["nl", "baris baru"], ["comma", "koma"], ["space", "spasi"], ["any", "apa saja"]], "nl", v => { o.split = v; run(); }),
+      selInline("Gabung dengan", [["nl", "baris baru"], ["comma", "koma"], ["scomma", "koma+spasi"], ["space", "spasi"], ["semi", "titik koma"], ["pipe", "pipa |"], ["tab", "tab"]], "nl", v => { o.join = v; run(); }),
+      selInline("Urutkan", [["none", "—"], ["az", "A→Z"], ["za", "Z→A"], ["rev", "balik"]], "none", v => { o.sort = v; run(); }),
+      selInline("Bungkus", [["none", "—"], ["quote", '"..."'], ["squote", "'...'"], ["paren", "(...)"], ["bracket", "[...]"]], "none", v => { o.wrap = v; run(); }),
+      chkInline("trim", v => { o.trim = v; run(); }, true), chkInline("buang kosong", v => { o.blank = v; run(); }, true), chkInline("hapus duplikat", v => { o.dedupe = v; run(); }), chkInline("beri nomor", v => { o.num = v; run(); }));
+    const prefx = h("input", { class: "txt", placeholder: "awalan", style: "width:120px" }), suff = h("input", { class: "txt", placeholder: "akhiran", style: "width:120px" });
+    prefx.addEventListener("input", debounce(() => { o.pre = prefx.value; run(); }, 150)); suff.addEventListener("input", debounce(() => { o.suf = suff.value; run(); }, 150));
+    return h("div", { class: "card" }, opts, h("div", { class: "opts" }, h("label", { class: "field", style: "gap:5px" }, h("span", { class: "lbl" }, "Awalan"), prefx), h("label", { class: "field", style: "gap:5px" }, h("span", { class: "lbl" }, "Akhiran"), suff)),
+      h("div", { class: "io", style: "margin-top:12px" }, h("div", { class: "col" }, h("span", { class: "lbl" }, "Daftar"), inp), h("div", { class: "col" }, h("span", { class: "lbl" }, "Hasil"), out, actions(() => out.value))));
+  }
+
+  // 18. Base64 Berkas (semua jenis)
+  function base64File() {
+    const drop = h("div", { style: "padding:28px;border:2px dashed var(--line);border-radius:12px;text-align:center;cursor:pointer" }, "Jatuhkan berkas di sini atau klik untuk memilih");
+    const fInp = h("input", { type: "file", style: "display:none" });
+    const out = h("textarea", { class: "out mono", readonly: true, style: "min-height:140px" });
+    const info = h("span", { class: "hint" }); const prev = h("div", { style: "margin-top:10px" });
+    function handle(file) {
+      if (!file) return; const r = new FileReader();
+      r.onload = () => { out.value = r.result; const kb = (file.size / 1024).toFixed(1); info.textContent = file.name + " · " + (file.type || "tipe tak dikenal") + " · " + kb + " KB"; prev.replaceChildren(); if (/^image\//.test(file.type)) prev.append(h("img", { src: r.result, style: "max-width:200px;max-height:160px;border-radius:8px;border:1px solid var(--line)" })); };
+      r.readAsDataURL(file);
+    }
+    drop.addEventListener("click", () => fInp.click());
+    fInp.addEventListener("change", () => handle(fInp.files[0]));
+    drop.addEventListener("dragover", e => { e.preventDefault(); drop.style.borderColor = "var(--accent)"; });
+    drop.addEventListener("dragleave", () => drop.style.borderColor = "");
+    drop.addEventListener("drop", e => { e.preventDefault(); drop.style.borderColor = ""; handle(e.dataTransfer.files[0]); });
+    // decode side
+    const dIn = h("textarea", { class: "mono", placeholder: "data:...;base64,…  → unduh sebagai berkas", spellcheck: "false" });
+    const dName = h("input", { class: "txt", placeholder: "nama-berkas.bin", value: "berkas.bin", style: "width:200px" });
+    function dl() {
+      const v = dIn.value.trim(); if (!v) { toast("Kosong"); return; }
+      try { const m = v.match(/^data:([^;,]*)?(;base64)?,(.*)$/s); let mime = "application/octet-stream", data; if (m) { mime = m[1] || mime; data = m[2] ? unb64(m[3]) : new TextEncoder().encode(decodeURIComponent(m[3])); } else { data = unb64(v); } download(dName.value || "berkas.bin", new Blob([data], { type: mime })); }
+      catch (e) { toast("Base64 tidak valid"); }
+    }
+    return h("div", { class: "card" }, drop, fInp, h("div", { class: "row", style: "margin-top:8px" }, info), prev,
+      h("div", { class: "col", style: "margin-top:10px" }, h("span", { class: "lbl" }, "Data URI (Base64)"), out, actions(() => out.value)),
+      h("hr", { style: "border:none;border-top:1px solid var(--line);margin:16px 0" }),
+      h("div", { class: "col" }, h("span", { class: "lbl" }, "Base64 / data URI → berkas"), dIn, h("div", { class: "row", style: "margin-top:8px" }, dName, h("button", { class: "btn sm pri", onclick: dl }, h("i", { class: "fa-solid fa-download" }), " Unduh berkas"))),
+      privacyNote());
+  }
+
+  // 19. Contekan Git
+  function gitCheat() {
+    const data = [
+      ["Dasar", [["git init", "mulai repo baru"], ["git clone <url>", "salin repo"], ["git status", "lihat perubahan"], ["git add <berkas>", "stage berkas (`.` untuk semua)"], ["git commit -m \"pesan\"", "simpan commit"], ["git log --oneline --graph", "riwayat ringkas"]]],
+      ["Cabang", [["git branch", "daftar cabang"], ["git switch -c <nama>", "buat & pindah cabang"], ["git switch <nama>", "pindah cabang"], ["git merge <nama>", "gabungkan cabang"], ["git branch -d <nama>", "hapus cabang"]]],
+      ["Remote & sinkron", [["git remote -v", "lihat remote"], ["git fetch", "ambil tanpa gabung"], ["git pull", "ambil & gabung"], ["git push", "kirim commit"], ["git push -u origin <cabang>", "kirim + set upstream"]]],
+      ["Batalkan", [["git restore <berkas>", "buang perubahan belum di-stage"], ["git restore --staged <berkas>", "batalkan stage"], ["git reset --soft HEAD~1", "batalkan commit terakhir, simpan perubahan"], ["git revert <hash>", "buat commit kebalikan"], ["git stash / git stash pop", "simpan sementara / ambil lagi"]]],
+      ["Inspeksi", [["git diff", "beda belum di-stage"], ["git diff --staged", "beda yang di-stage"], ["git show <hash>", "detail satu commit"], ["git blame <berkas>", "siapa mengubah tiap baris"]]]
+    ];
+    return refCheat(data, "Cari perintah git…");
+  }
+
+  // 20. Contekan Regex
+  function regexCheat() {
+    const data = [
+      ["Karakter", [["."   , "karakter apa pun (kecuali newline)"], ["\\d \\D", "digit / bukan digit"], ["\\w \\W", "huruf-angka-_ / bukan"], ["\\s \\S", "spasi / bukan spasi"], ["[abc]", "salah satu a, b, c"], ["[^abc]", "selain a, b, c"], ["[a-z]", "rentang a sampai z"]]],
+      ["Jumlah", [["*", "0 atau lebih"], ["+", "1 atau lebih"], ["?", "0 atau 1 (opsional)"], ["{n}", "tepat n kali"], ["{n,}", "n kali atau lebih"], ["{n,m}", "antara n dan m"], ["*?  +?", "versi malas (sesedikit mungkin)"]]],
+      ["Jangkar & grup", [["^", "awal baris/teks"], ["$", "akhir baris/teks"], ["\\b", "batas kata"], ["(...)", "grup penangkap"], ["(?:...)", "grup tanpa tangkap"], ["(?<nama>...)", "grup bernama"], ["a|b", "a atau b"]]],
+      ["Lanjutan", [["(?=...)", "lookahead positif"], ["(?!...)", "lookahead negatif"], ["(?<=...)", "lookbehind positif"], ["\\1", "referensi balik grup 1"], ["\\. \\* \\+", "escape karakter khusus"]]],
+      ["Flag", [["g", "global (semua kecocokan)"], ["i", "abaikan huruf besar/kecil"], ["m", "multiline (^ $ per baris)"], ["s", "dotall (. termasuk newline)"], ["u", "unicode"]]]
+    ];
+    const node = refCheat(data, "Cari pola regex…", h("a", { class: "btn sm", href: "/teks/#uji-regex" }, h("i", { class: "fa-solid fa-flask" }), " Uji di Uji Regex →"));
+    return node;
+  }
+
+  // generic cheatsheet renderer
+  function refCheat(groups, ph, extra) {
+    const q = h("input", { class: "txt", type: "search", placeholder: ph });
+    const wrap = h("div", { style: "margin-top:12px" });
+    function run() {
+      wrap.replaceChildren(); const f = q.value.trim().toLowerCase(); let any = false;
+      groups.forEach(([title, rows]) => {
+        const filtered = rows.filter(([c, d]) => !f || c.toLowerCase().includes(f) || d.toLowerCase().includes(f));
+        if (!filtered.length) return; any = true;
+        wrap.append(h("div", { class: "grp", style: "margin-top:14px" }, title));
+        filtered.forEach(([c, d]) => wrap.append(h("div", { class: "row", style: "gap:12px;padding:5px 0;border-bottom:1px solid var(--line);align-items:baseline" }, h("code", { class: "chip mono", style: "min-width:150px;white-space:nowrap" }, c), h("span", { style: "flex:1;font-size:14px", html: esc(d).replace(/`([^`]+)`/g, "<code class='mono'>$1</code>") }))));
+      });
+      if (!any) wrap.append(h("p", { class: "hint" }, "Tidak ada yang cocok."));
+    }
+    q.addEventListener("input", debounce(run, 120)); setTimeout(run, 0);
+    return h("div", { class: "card" }, h("div", { class: "row" }, q, extra || null), wrap);
+  }
+
+  Suite.start({
+    app: "Developer & Keamanan",
+    title: ["Developer &", "Keamanan"],
+    lead: "Alat developer, kripto & keamanan yang jalan sepenuhnya di browser — <b>tidak ada yang dikirim ke server</b>. Pilih alat di bawah.",
+    search: "Cari alat… (mis. hmac, otp, chmod, url)",
+    docTitle: "Developer & Keamanan — rebornian48",
+    groups: [
+      { g: "Keamanan & kripto", items: [
+        { slug: "encrypt-text", name: "Enkripsi & Dekripsi Teks", icon: "fa-solid fa-lock", desc: "Amankan teks dengan kata sandi (AES-256-GCM).", kw: "encrypt decrypt aes enkripsi sandi crypto", build: encryptText },
+        { slug: "rsa-key-generator", name: "Pembuat Kunci RSA", icon: "fa-solid fa-key", desc: "Buat pasangan kunci RSA (PEM) 2048–4096 bit.", kw: "rsa key pem public private kunci", build: rsaKeygen },
+        { slug: "hmac-generator", name: "Pembuat HMAC", icon: "fa-solid fa-signature", desc: "HMAC SHA-1/256/384/512 dari pesan + kunci.", kw: "hmac sign signature hash kunci", build: hmacGen },
+        { slug: "otp-generator", name: "Pembuat Kode OTP (TOTP)", icon: "fa-solid fa-mobile-screen", desc: "Kode TOTP berjalan + QR otpauth untuk aplikasi authenticator.", kw: "otp totp 2fa authenticator kode", build: otpGen },
+        { slug: "basic-auth-generator", name: "Header Basic Auth", icon: "fa-solid fa-user-lock", desc: "Buat header Authorization: Basic dari user & sandi.", kw: "basic auth header authorization base64", build: basicAuth },
+        { slug: "string-obfuscator", name: "Samarkan Teks", icon: "fa-solid fa-mask", desc: "Sembunyikan sebagian teks (mis. nomor HP) dengan *.", kw: "obfuscate mask samar sensor redact", build: obfuscator },
+      ] },
+      { g: "Web & API", items: [
+        { slug: "url-parser", name: "Bedah URL", icon: "fa-solid fa-link-slash", desc: "Pecah URL jadi protokol, host, port, jalur, query.", kw: "url parse query parameter bedah", build: urlParser },
+        { slug: "og-meta-generator", name: "Pembuat Meta Open Graph", icon: "fa-brands fa-facebook", desc: "Buat tag OG & Twitter Card untuk pratinjau sosmed.", kw: "open graph og meta twitter card seo", build: ogMeta },
+        { slug: "device-information", name: "Info Perangkat", icon: "fa-solid fa-display", desc: "Lihat layar, CPU, bahasa, zona waktu dari browser-mu.", kw: "device info screen browser perangkat", build: deviceInfo },
+        { slug: "http-status-codes", name: "Kode Status HTTP", icon: "fa-solid fa-signs-post", desc: "Cari arti 200, 404, 500 & kode HTTP lain (ID).", kw: "http status code 404 500 kode", build: httpStatus },
+        { slug: "keycode-info", name: "Info Tombol Keyboard", icon: "fa-solid fa-keyboard", desc: "Tekan tombol → key, code, keyCode, modifier.", kw: "keycode keyboard key event tombol", build: keycodeInfo },
+        { slug: "safelink-decoder", name: "Buka SafeLink", icon: "fa-solid fa-unlock", desc: "Ambil tautan asli dari Outlook SafeLink / redirect.", kw: "safelink outlook redirect decode tautan", build: safelink },
+        { slug: "email-normalizer", name: "Normalisasi Email", icon: "fa-solid fa-at", desc: "Samakan email (Gmail titik/+label) & buang duplikat.", kw: "email normalize gmail duplikat", build: emailNorm },
+        { slug: "mime-types", name: "Tipe MIME", icon: "fa-solid fa-file-circle-question", desc: "Cari tipe MIME dari ekstensi berkas, dua arah.", kw: "mime type ekstensi content-type", build: mimeTypes },
+      ] },
+      { g: "Format & kode", items: [
+        { slug: "chmod-calculator", name: "Kalkulator Chmod", icon: "fa-solid fa-user-shield", desc: "Centang izin rwx → angka oktal (755) & simbolik.", kw: "chmod permission oktal rwx linux izin", build: chmod },
+        { slug: "svg-placeholder", name: "Pembuat Placeholder SVG", icon: "fa-regular fa-image", desc: "Gambar placeholder SVG ringan + data URI.", kw: "svg placeholder dummy gambar mockup", build: svgPlaceholder },
+        { slug: "list-converter", name: "Olah Daftar", icon: "fa-solid fa-list-check", desc: "Pisah, rapikan, urut, bungkus & gabung ulang daftar.", kw: "list daftar convert join split olah", build: listConverter },
+        { slug: "base64-file", name: "Base64 Berkas", icon: "fa-solid fa-file-code", desc: "Berkas apa pun ⇄ data URI Base64 (dua arah).", kw: "base64 file data uri berkas encode", build: base64File },
+      ] },
+      { g: "Referensi", items: [
+        { slug: "git-cheatsheet", name: "Contekan Git", icon: "fa-brands fa-git-alt", desc: "Perintah git penting dengan penjelasan Bahasa Indonesia.", kw: "git cheatsheet contekan perintah command", build: gitCheat },
+        { slug: "regex-cheatsheet", name: "Contekan Regex", icon: "fa-solid fa-asterisk", desc: "Sintaks regex lengkap + tautan ke Uji Regex.", kw: "regex cheatsheet contekan pola pattern", build: regexCheat },
+      ] },
+      { g: "Sudah ada di tool lain", items: [
+        { slug: "jwt", name: "Baca JWT", icon: "fa-solid fa-id-card", desc: "Decode header & payload JWT (ada di DevFormat).", kw: "jwt token decode", out: "/devformat/?tab=jwt", outLabel: "Buka di DevFormat" },
+        { slug: "hash-teks", name: "Pembuat Hash", icon: "fa-solid fa-hashtag", desc: "SHA-1/256/384/512 untuk teks & berkas (ada di Teks).", kw: "hash sha checksum", out: "/teks/#hash", outLabel: "Buka di Teks & Data" },
+        { slug: "password-generator", name: "Pembuat Kata Sandi", icon: "fa-solid fa-dice", desc: "Buat kata sandi kuat (ada di Randomizer).", kw: "password sandi generator", out: "/randomizer/", outLabel: "Buka di Randomizer" },
+      ] },
+    ],
+  });
+})();
