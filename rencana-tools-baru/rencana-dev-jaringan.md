@@ -126,95 +126,95 @@ Penomoran meneruskan inventaris (#96–144). Kolom **"Taruh di"** = keputusan re
 ### Suite BARU `/dev/` — Developer & Keamanan
 
 **Grup: Keamanan & kripto**
-| # | Slug | Nama | Lib (self-host) | Sulit |
-|---|---|---|---|---|
-| 96 | `bcrypt` | Bcrypt Hash & Cek | `bcryptjs` | Mudah |
-| 97 | `encrypt-text` | Enkripsi & Dekripsi Teks | Web Crypto (AES-GCM) | Mudah |
-| 98 | `hmac-generator` | Pembuat HMAC | Web Crypto + `hash-wasm` (berbagi mesin dgn Hash di teks) | Mudah |
-| 99 | `rsa-key-generator` | Pembuat Kunci RSA (PEM) | Web Crypto | Mudah |
-| 100 | `password-strength` | Cek Kekuatan Kata Sandi | `zxcvbn-ts` | Mudah |
-| 101 | `otp-generator` | Pembuat Kode OTP (TOTP) | `otpauth` + `qrcode-generator` (sudah ada) | Mudah |
-| 103 | `basic-auth-generator` | Header Basic Auth | `btoa` (JS murni) | Mudah |
-| 104 | `string-obfuscator` | Samarkan Teks | JS murni | Mudah |
-| 105 | `pdf-signature-checker` | Cek Tanda Tangan PDF | `pkijs` + `asn1js` | **Sulit** |
+| Status | # | Slug | Nama | Lib (self-host) | Sulit |
+|---|---|---|---|---|---|
+| ⬜ belum | 96 | `bcrypt` | Bcrypt Hash & Cek | `bcryptjs` | Mudah |
+| ✅ jadi | 97 | ~~`encrypt-text`~~ | Enkripsi & Dekripsi Teks | Web Crypto (AES-GCM) | Mudah |
+| ✅ jadi | 98 | ~~`hmac-generator`~~ | Pembuat HMAC | Web Crypto (HMAC-SHA, tanpa `hash-wasm`) | Mudah |
+| ✅ jadi | 99 | ~~`rsa-key-generator`~~ | Pembuat Kunci RSA (PEM) | Web Crypto | Mudah |
+| ⬜ belum | 100 | `password-strength` | Cek Kekuatan Kata Sandi | `zxcvbn-ts` | Mudah |
+| ✅ jadi | 101 | ~~`otp-generator`~~ | Pembuat Kode OTP (TOTP) | Web Crypto HMAC-SHA-1 + Base32 (JS murni) + `qrcode-generator` (sudah ada) | Mudah |
+| ✅ jadi | 103 | ~~`basic-auth-generator`~~ | Header Basic Auth | `btoa` (JS murni) | Mudah |
+| ✅ jadi | 104 | ~~`string-obfuscator`~~ | Samarkan Teks | JS murni | Mudah |
+| ⬜ belum | 105 | `pdf-signature-checker` | Cek Tanda Tangan PDF | `pkijs` + `asn1js` | **Sulit** |
 
 **Grup: Web & API**
-| # | Slug | Nama | Lib | Sulit |
-|---|---|---|---|---|
-| 102★ | `jwt` (perluas devformat) | Baca JWT (+exp/iat terbaca) | JS murni | Mudah |
-| 108 | `url-parser` | Bedah URL | URL API | Mudah |
-| 113 | `og-meta-generator` | Pembuat Meta Open Graph | JS murni | Mudah |
-| 114 | `user-agent-parser` | Bedah User-Agent | `ua-parser-js` | Mudah |
-| 115 | `device-information` | Info Perangkat | Navigator/Screen API | Mudah |
-| 116 | `http-status-codes` | Kode Status HTTP (cari) | data statis (id) | Mudah |
-| 117 | `mime-types` | Tipe MIME ⇄ ekstensi | `mime-db` (subset) | Mudah |
-| 118 | `keycode-info` | Info Tombol Keyboard | KeyboardEvent | Mudah |
-| 119 | `safelink-decoder` | Buka Outlook SafeLink | URL API | Mudah |
-| 122 | `email-normalizer` | Normalisasi Email | JS murni | Mudah |
+| Status | # | Slug | Nama | Lib | Sulit |
+|---|---|---|---|---|---|
+| ⬜ belum | 102★ | `jwt` (perluas devformat) | Baca JWT (+exp/iat terbaca) | JS murni | Mudah |
+| ✅ jadi | 108 | ~~`url-parser`~~ | Bedah URL | URL API | Mudah |
+| ✅ jadi | 113 | ~~`og-meta-generator`~~ | Pembuat Meta Open Graph | JS murni | Mudah |
+| ⬜ belum | 114 | `user-agent-parser` | Bedah User-Agent | `ua-parser-js` | Mudah |
+| ✅ jadi | 115 | ~~`device-information`~~ | Info Perangkat | Navigator/Screen API | Mudah |
+| ✅ jadi | 116 | ~~`http-status-codes`~~ | Kode Status HTTP (cari) | data statis (id) | Mudah |
+| ✅ jadi | 117 | ~~`mime-types`~~ | Tipe MIME ⇄ ekstensi | peta statis (subset) | Mudah |
+| ✅ jadi | 118 | ~~`keycode-info`~~ | Info Tombol Keyboard | KeyboardEvent | Mudah |
+| ✅ jadi | 119 | ~~`safelink-decoder`~~ | Buka Outlook SafeLink | URL API | Mudah |
+| ✅ jadi | 122 | ~~`email-normalizer`~~ | Normalisasi Email | JS murni | Mudah |
 
 **Grup: Format & kode**
-| # | Slug | Nama | Lib | Sulit |
-|---|---|---|---|---|
-| 106 | `data-format-converter` | Konverter Format Data (JSON/YAML/TOML/XML) | `yaml` + `smol-toml` + `fast-xml-parser` | Mudah |
-| 107 | `code-formatter` | Rapikan Kode (SQL/XML/YAML) | `sql-formatter` + `yaml` | Mudah |
-| 109 | `json-diff` | Bandingkan JSON | `jsondiffpatch` | Mudah |
-| 110 | `crontab-generator` | Pembuat Crontab | `cronstrue` + `cron-parser` | Mudah |
-| 111 | `chmod-calculator` | Kalkulator Chmod | JS murni | Mudah |
-| 120 | `svg-placeholder` | Pembuat Placeholder SVG | JS murni | Mudah |
-| 123 | `list-converter` | Olah Daftar | JS murni | Mudah |
-| 112 | `docker-compose-converter` | Docker Run → Compose | `composerize` | Sedang |
-| 121 | `html-wysiwyg-editor` | Editor HTML Visual | `Tiptap` + `DOMPurify` (sudah ada) | Sedang |
-| 126 | `benchmark-builder` | Uji Kecepatan Kode | `performance.now` + Web Worker | Sedang |
-| — | `base64-file` | Base64 Berkas (semua jenis) *(perluas dari sumber #42)* | FileReader/Blob | Mudah |
+| Status | # | Slug | Nama | Lib | Sulit |
+|---|---|---|---|---|---|
+| ⬜ belum | 106 | `data-format-converter` | Konverter Format Data (JSON/YAML/TOML/XML) | `yaml` + `smol-toml` + `fast-xml-parser` | Mudah |
+| ⬜ belum | 107 | `code-formatter` | Rapikan Kode (SQL/XML/YAML) | `sql-formatter` + `yaml` | Mudah |
+| ⬜ belum | 109 | `json-diff` | Bandingkan JSON | `jsondiffpatch` | Mudah |
+| ⬜ belum | 110 | `crontab-generator` | Pembuat Crontab | `cronstrue` + `cron-parser` | Mudah |
+| ✅ jadi | 111 | ~~`chmod-calculator`~~ | Kalkulator Chmod | JS murni | Mudah |
+| ✅ jadi | 120 | ~~`svg-placeholder`~~ | Pembuat Placeholder SVG | JS murni | Mudah |
+| ✅ jadi | 123 | ~~`list-converter`~~ | Olah Daftar | JS murni | Mudah |
+| ⬜ belum | 112 | `docker-compose-converter` | Docker Run → Compose | `composerize` | Sedang |
+| ⬜ belum | 121 | `html-wysiwyg-editor` | Editor HTML Visual | `Tiptap` + `DOMPurify` (sudah ada) | Sedang |
+| ⬜ belum | 126 | `benchmark-builder` | Uji Kecepatan Kode | `performance.now` + Web Worker | Sedang |
+| ✅ jadi | — | ~~`base64-file`~~ | Base64 Berkas (semua jenis) *(perluas dari sumber #42)* | FileReader/Blob | Mudah |
 
 **Grup: Referensi (konten statis, bagus SEO Indonesia)**
-| # | Slug | Nama | Sulit |
-|---|---|---|---|
-| 124 | `git-cheatsheet` | Contekan Git | Mudah |
-| 125 | `regex-cheatsheet` | Contekan Regex (taut ke Uji Regex) | Mudah |
-
-### Suite BARU `/jaringan/` — Jaringan (6)
-| # | Slug | Nama | Lib | Sulit |
+| Status | # | Slug | Nama | Sulit |
 |---|---|---|---|---|
-| 127 | `ipv4-subnet-calculator` | Kalkulator Subnet IPv4 (+tab range→CIDR) | JS murni | Mudah |
-| 128 | `ipv4-address-converter` | Konverter Alamat IPv4 (dec/bin/hex/IPv6) | JS murni | Mudah |
-| 129 | `mac-address-lookup` | Cari Vendor MAC | data OUI IEEE ~1 MB (lazy) | Sedang |
-| 130 | `mac-address-generator` | Pembuat Alamat MAC | `crypto.getRandomValues` | Mudah |
-| 131 | `ipv6-ula-generator` | Pembuat IPv6 ULA (RFC 4193) | Web Crypto | Mudah |
-| 132 | `random-port-generator` | Pembuat Port Acak | JS murni | Mudah |
+| ✅ jadi | 124 | ~~`git-cheatsheet`~~ | Contekan Git | Mudah |
+| ✅ jadi | 125 | ~~`regex-cheatsheet`~~ | Contekan Regex (taut ke Uji Regex) | Mudah |
 
-### Tambah ke `/teks/` (+9)
-| # | Slug | Nama | Lib | Sulit |
-|---|---|---|---|---|
-| 133 | `base-converter` | Konverter Basis Bilangan | BigInt | Mudah |
-| 134 | `roman-numeral` | Konverter Angka Romawi | JS murni | Mudah |
-| 135 | `text-to-nato` | Teks ke Alfabet NATO | JS murni | Mudah |
-| 136 | `text-encoding` | Teks ⇄ Biner & Unicode | TextEncoder | Mudah |
-| 137 | `emoji-picker` | Pemilih Emoji | `emojibase-data` (lazy) | Mudah |
-| 138 | `numeronym` | Pembuat Numeronim (i18n) | JS murni | Mudah |
-| 139 | `ascii-art` | Teks ASCII Art | `figlet` + font (lazy) | Mudah |
-| 140 | `phone-parser` | Cek & Format Nomor Telepon | `libphonenumber-js` (lazy) | Mudah |
-| 141 | `iban-validator` | Cek IBAN | `ibantools` | Mudah |
+### Suite BARU `/jaringan/` — Jaringan (6; **5 jadi**, 1 belum)
+| Status | # | Slug | Nama | Lib | Sulit |
+|---|---|---|---|---|---|
+| ✅ jadi | 127 | ~~`ipv4-subnet-calculator`~~ | Kalkulator Subnet IPv4 (+tab range→CIDR) | JS murni | Mudah |
+| ✅ jadi | 128 | ~~`ipv4-address-converter`~~ | Konverter Alamat IPv4 (dec/bin/hex/IPv6) | JS murni | Mudah |
+| ⬜ belum | 129 | `mac-address-lookup` | Cari Vendor MAC | data OUI IEEE ~1 MB (lazy) | Sedang |
+| ✅ jadi | 130 | ~~`mac-address-generator`~~ | Pembuat Alamat MAC | `crypto.getRandomValues` | Mudah |
+| ✅ jadi | 131 | ~~`ipv6-ula-generator`~~ | Pembuat IPv6 ULA (RFC 4193) | Web Crypto | Mudah |
+| ✅ jadi | 132 | ~~`random-port-generator`~~ | Pembuat Port Acak | JS murni | Mudah |
 
-### Tambah ke `/sehari-hari/` (+2)
-| # | Slug | Nama | Lib | Sulit |
-|---|---|---|---|---|
-| 142 | `math-evaluator` | Kalkulator Ekspresi | `mathjs` (lazy) | Mudah |
-| 143 | `eta-calculator` | Kalkulator Perkiraan Selesai | JS murni | Mudah |
+### Tambah ke `/teks/` (+9; **5 jadi**, 4 belum)
+| Status | # | Slug | Nama | Lib | Sulit |
+|---|---|---|---|---|---|
+| ✅ jadi | 133 | ~~`base-converter`~~ | Konverter Basis Bilangan | BigInt | Mudah |
+| ✅ jadi | 134 | ~~`roman-numeral`~~ | Konverter Angka Romawi | JS murni | Mudah |
+| ✅ jadi | 135 | ~~`text-to-nato`~~ | Teks ke Alfabet NATO | JS murni | Mudah |
+| ✅ jadi | 136 | ~~`text-encoding`~~ | Teks ⇄ Biner & Unicode | TextEncoder | Mudah |
+| ⬜ belum | 137 | `emoji-picker` | Pemilih Emoji | `emojibase-data` (lazy) | Mudah |
+| ✅ jadi | 138 | ~~`numeronym`~~ | Pembuat Numeronim (i18n) | JS murni | Mudah |
+| ⬜ belum | 139 | `ascii-art` | Teks ASCII Art | `figlet` + font (lazy) | Mudah |
+| ⬜ belum | 140 | `phone-parser` | Cek & Format Nomor Telepon | `libphonenumber-js` (lazy) | Mudah |
+| ⬜ belum | 141 | `iban-validator` | Cek IBAN | `ibantools` | Mudah |
+
+### Tambah ke `/sehari-hari/` (+2; **2 jadi**)
+| Status | # | Slug | Nama | Lib | Sulit |
+|---|---|---|---|---|---|
+| ✅ jadi | 142 | ~~`math-evaluator`~~ | Kalkulator Ekspresi | evaluator aman shunting-yard (JS murni, **tanpa** `mathjs`/`eval`) | Mudah |
+| ✅ jadi | 143 | ~~`eta-calculator`~~ | Kalkulator Perkiraan Selesai | JS murni | Mudah |
 
 ### Tambah ke suite Video & Audio (saat fase itu, +1)
-| # | Slug | Nama | Lib | Sulit |
-|---|---|---|---|---|
-| 144 | `camera-recorder` | Kamera & Perekam Video | getUserMedia + MediaRecorder (berbagi kode grup Y: voice/screen recorder) | Sedang |
+| Status | # | Slug | Nama | Lib | Sulit |
+|---|---|---|---|---|---|
+| ⬜ belum | 144 | `camera-recorder` | Kamera & Perekam Video | getUserMedia + MediaRecorder (berbagi kode grup Y: voice/screen recorder) | Sedang |
 
 ### Perluasan tool yang sudah ada (bukan tool baru)
-- **`devformat` JWT** → tampilkan `exp`/`iat`/`nbf` sebagai waktu + sisa berlaku.
-- **`teks` Hash** → +MD5, SHA-224, SHA3, RIPEMD-160 (`hash-wasm`).
-- **`teks` UUID** → +opsi **ULID**.
-- **`teks` Unix** → +ISO 8601 / RFC 2822 / format id-ID.
-- **`teks` Hitung Kata** → +ukuran dalam **byte**.
-- **`randomizer` Password** → +mode **token** (panjang bebas, pilih jenis karakter).
-- **`calc` Konverter Satuan (suhu)** → +Rankine, Réaumur, Delisle, Newton, Rømer.
+- ⬜ **`devformat` JWT** → tampilkan `exp`/`iat`/`nbf` sebagai waktu + sisa berlaku.
+- ⬜ **`teks` Hash** → +MD5, SHA-224, SHA3, RIPEMD-160 (`hash-wasm`).
+- ✅ ~~**`teks` UUID** → +opsi **ULID**.~~ (jadi)
+- ✅ ~~**`teks` Unix** → +ISO 8601 / RFC 2822 / format id-ID.~~ (jadi)
+- ✅ ~~**`teks` Hitung Kata** → +ukuran dalam **byte**.~~ (jadi)
+- ⬜ **`randomizer` Password** → +mode **token** (panjang bebas, pilih jenis karakter).
+- ⬜ **`calc` Konverter Satuan (suhu)** → +Rankine, Réaumur, Delisle, Newton, Rømer.
 
 ---
 
@@ -235,22 +235,23 @@ butuh preset format (mis. `yaml-to-json`), tambahkan pembacaan parameter ringan 
 Hampir semua JS murni → bisa **paralel** dengan Fase PDF & Video yang belum jalan. Urutan
 mengikuti dokumen sumber, disesuaikan (jwt dicoret dari "baru"; WiFi-QR dicoret dari "perluas"):
 
-1. **Gelombang A — perluasan murah (komponen sudah ada):** mode token (randomizer), hash
-   tambahan (teks), ULID (teks), format tanggal ISO/RFC (teks), byte di hitung-kata (teks),
-   Base64 semua berkas, suhu tambahan (calc), + JWT exp (devformat). Langsung menambah
+1. **Gelombang A — perluasan murah (komponen sudah ada):** ✅ ULID (teks), ✅ format tanggal
+   ISO/RFC (teks), ✅ byte di hitung-kata (teks), ✅ Base64 semua berkas. ⬜ **Belum:** mode token
+   (randomizer), hash tambahan (teks), suhu tambahan (calc), JWT exp (devformat). Langsung menambah
    beberapa halaman SEO.
-2. **Gelombang B — developer paling dicari (14):** Konverter Format Data, Rapikan Kode,
-   Bedah URL, Konverter Basis Bilangan, Pembuat Crontab, Kalkulator Chmod, Kalkulator Subnet
-   IPv4, Bcrypt, Enkripsi Teks, Pembuat HMAC, Cek Kekuatan Kata Sandi, Pembuat Kode OTP,
-   Pembuat Kunci RSA, + perapih tampilan JWT. *(Setelah ini situs sudah layak dipromosikan ke
-   komunitas programmer.)*
-3. **Gelombang C — sisa yang mudah (≈27):** seluruh Jaringan + sisa Web & API + teks
-   (NATO, Romawi, numeronym, ASCII art, emoji, teks⇄biner, phone) + kalkulator (ekspresi,
-   ETA) + referensi (Git/Regex cheatsheet, HTTP status, MIME, keycode, SafeLink, OG meta,
-   SVG placeholder, info perangkat, normalisasi email, olah daftar). **Cek IBAN paling akhir**
-   (IBAN tak dipakai bank Indonesia).
-4. **Gelombang D — sedang & sulit (6):** Docker→Compose, Editor HTML Visual, Cari Vendor MAC
-   (OUI ~1 MB), Uji Kecepatan Kode, Kamera & Perekam Video, lalu **Cek Tanda Tangan PDF** (sulit).
+2. **Gelombang B — developer paling dicari (14):** ✅ Bedah URL, ✅ Konverter Basis Bilangan,
+   ✅ Kalkulator Chmod, ✅ Kalkulator Subnet IPv4, ✅ Enkripsi Teks, ✅ Pembuat HMAC, ✅ Pembuat Kode
+   OTP, ✅ Pembuat Kunci RSA. ⬜ **Belum:** Konverter Format Data, Rapikan Kode, Pembuat Crontab,
+   Bcrypt, Cek Kekuatan Kata Sandi, perapih tampilan JWT. *(Setelah ini situs sudah layak
+   dipromosikan ke komunitas programmer.)*
+3. **Gelombang C — sisa yang mudah (≈27):** ✅ seluruh Jaringan JS murni (subnet, konverter IPv4,
+   MAC gen, ULA, port) + ✅ teks (NATO, Romawi, numeronym, teks⇄biner) + ✅ kalkulator (ekspresi,
+   ETA) + ✅ referensi (Git/Regex cheatsheet, HTTP status, MIME, keycode, SafeLink, OG meta,
+   SVG placeholder, info perangkat, normalisasi email, olah daftar). ⬜ **Belum:** ASCII art, emoji,
+   phone. **Cek IBAN paling akhir** (IBAN tak dipakai bank Indonesia).
+4. **Gelombang D — sedang & sulit (6):** ⬜ **Belum semua** — Docker→Compose, Editor HTML Visual,
+   Cari Vendor MAC (OUI ~1 MB), Uji Kecepatan Kode, Kamera & Perekam Video, lalu **Cek Tanda
+   Tangan PDF** (sulit).
 
 **Rekomendasi membangun per suite:** buat `/dev/` dulu (Gelombang A perluasan + B inti),
 lalu `/jaringan/`, lalu titipkan 9 teks + 2 kalkulator ke suite yang sudah ada, `camera-recorder`
@@ -295,3 +296,13 @@ menunggu suite Video & Audio.
   `/sehari-hari/` +2, Video & Audio +1 (nanti).
 - Tidak disarankan: 1 (BIP39).
 - Semua tetap **jalan di browser, tanpa server, tanpa build step.**
+
+### Progres pembangunan (per 29 Des 2026)
+- **Tool baru selesai: 30 / 48** — `/dev/` 18 (dari 20 slot; 2 di antaranya referensi) +
+  `/jaringan/` 5 + `/teks/` 5 + `/sehari-hari/` 2. *(Suite `/dev/` berisi 20 kartu: 18 tool
+  baru + 2 taut-silang info ke `devformat`/`teks`/`randomizer`.)*
+- **Perluasan selesai: 3 / 7** — UUID ULID, Unix ISO/RFC2822/id-ID, Hitung Kata byte.
+- **Belum dibangun: 18 tool baru + 4 perluasan** — semuanya menunggu library di-self-host di
+  `assets/vendor/` (lihat kolom "Status ⬜ belum" di §3 dan blockquote status di atas).
+- Verifikasi terakhir: **Playwright 18/18 fungsional lulus, 0 error konsol**, keempat suite
+  render penuh (dev 20/20, jaringan 5/5, teks 23/23, sehari-hari 15/15).
