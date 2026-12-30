@@ -4,6 +4,11 @@
   const { h, debounce, toast, copyText, download, esc, actions, ioTool, optChk, optSel, optNum, optTxt,
     chkInline, numInline, selInline, load } = Suite;
 
+  // lazy loader pustaka self-host (cache promise per berkas)
+  const VENDOR = "/assets/vendor/";
+  const _vp = {};
+  const need = (f) => _vp[f] || (_vp[f] = load(VENDOR + f));
+
   // 1. Word & character counter
   function wordCounter() {
     const inp = h("textarea", { placeholder: "Tempel atau ketik teks di sini…", spellcheck: "false" });
@@ -142,16 +147,30 @@
     return h("div", { class: "card" }, opt, h("div", { class: "col", style: "margin-top:12px" }, h("span", { class: "lbl" }, "UUID"), out, h("div", { class: "row" }, h("button", { class: "btn sm pri", onclick: run }, h("i", { class: "fa-solid fa-rotate" }), " Buat lagi"), h("button", { class: "btn sm", onclick: () => copyText(out.value) }, h("i", { class: "fa-regular fa-copy" }), " Salin"))));
   }
 
-  // 11. Hash
+  // 11. Hash (SHA via Web Crypto + MD5/SHA3/RIPEMD via hash-wasm self-host)
   function hashTool() {
     const inp = h("textarea", { placeholder: "Teks untuk di-hash…", spellcheck: "false" });
-    const box = h("div", { class: "col", style: "gap:10px" }); const algos = ["SHA-1", "SHA-256", "SHA-384", "SHA-512"];
-    async function run(buf) { box.replaceChildren(); for (const a of algos) { const d = await crypto.subtle.digest(a, buf); const hex = [...new Uint8Array(d)].map(b => b.toString(16).padStart(2, "0")).join(""); box.append(h("div", { class: "col", style: "gap:4px" }, h("span", { class: "lbl" }, a), h("div", { class: "row" }, h("input", { class: "txt mono", readonly: true, value: hex, style: "flex:1" }), h("button", { class: "btn sm", onclick: () => copyText(hex) }, h("i", { class: "fa-regular fa-copy" }))))); } }
+    const box = h("div", { class: "col", style: "gap:10px" });
+    const algos = ["SHA-1", "SHA-256", "SHA-384", "SHA-512"];
+    const hexOf = (d) => [...new Uint8Array(d)].map(b => b.toString(16).padStart(2, "0")).join("");
+    const rowEl = (a, hex) => h("div", { class: "col", style: "gap:4px" }, h("span", { class: "lbl" }, a), h("div", { class: "row" }, h("input", { class: "txt mono", readonly: true, value: hex, style: "flex:1" }), h("button", { class: "btn sm", onclick: () => copyText(hex) }, h("i", { class: "fa-regular fa-copy" }))));
+    async function run(buf) {
+      box.replaceChildren();
+      const u8 = buf instanceof Uint8Array ? buf : new Uint8Array(buf);
+      for (const a of algos) { box.append(rowEl(a, hexOf(await crypto.subtle.digest(a, buf)))); }
+      try {
+        await need("hash-wasm.min.js"); const w = window.hashwasm;
+        box.append(rowEl("MD5", await w.md5(u8)));
+        box.append(rowEl("SHA3-256", await w.sha3(u8, 256)));
+        box.append(rowEl("SHA3-512", await w.sha3(u8, 512)));
+        box.append(rowEl("RIPEMD-160", await w.ripemd160(u8)));
+      } catch (e) { box.append(h("span", { class: "hint warn" }, "MD5/SHA3/RIPEMD gagal dimuat.")); }
+    }
     const go = () => run(new TextEncoder().encode(inp.value)); inp.addEventListener("input", debounce(go, 200));
     const f = h("input", { type: "file", style: "display:none" });
     f.addEventListener("change", () => { const file = f.files[0]; if (!file) return; const r = new FileReader(); r.onload = () => { inp.value = "(berkas: " + file.name + ")"; inp.disabled = true; run(r.result).then(() => inp.disabled = false); }; r.readAsArrayBuffer(file); });
     setTimeout(go, 0);
-    return h("div", { class: "card" }, h("div", { class: "col" }, h("span", { class: "lbl" }, "Teks"), inp, h("div", { class: "row" }, h("button", { class: "btn sm", onclick: () => f.click() }, h("i", { class: "fa-solid fa-file-arrow-up" }), " Hash berkas"), f, h("span", { class: "hint" }, "MD5 tidak tersedia di Web Crypto."))), h("div", { style: "margin-top:14px" }, box));
+    return h("div", { class: "card" }, h("div", { class: "col" }, h("span", { class: "lbl" }, "Teks"), inp, h("div", { class: "row" }, h("button", { class: "btn sm", onclick: () => f.click() }, h("i", { class: "fa-solid fa-file-arrow-up" }), " Hash berkas"), f, h("span", { class: "hint" }, "SHA via Web Crypto; MD5/SHA3/RIPEMD via hash-wasm (di perangkat)."))), h("div", { style: "margin-top:14px" }, box));
   }
 
   // 12. Unix timestamp
@@ -308,6 +327,136 @@
       process: (t, o) => { const min = Math.max(3, o.min | 0); return t.replace(/\p{L}[\p{L}'-]*/gu, w => { const chars = [...w]; return chars.length >= min ? chars[0] + (chars.length - 2) + chars[chars.length - 1] : w; }); } });
   }
 
+  // ASCII Art (figlet self-host + font di-preload)
+  function asciiArt() {
+    let font = "Standard";
+    const inp = h("input", { class: "txt", placeholder: "Ketik teks…", value: "Halo", style: "width:260px" });
+    const fontSel = h("select");
+    const out = h("textarea", { class: "out mono", readonly: true, style: "min-height:240px;white-space:pre;overflow:auto;font-size:12px;line-height:1.05" });
+    const msg = h("span", { class: "hint" });
+    async function run() {
+      msg.textContent = "Memuat…"; msg.style.color = "";
+      try { await need("figlet.min.js"); } catch { msg.textContent = "⚠ gagal memuat pustaka"; msg.style.color = "var(--crit)"; return; }
+      if (!fontSel.options.length) { window.asciiArt.fonts.forEach(f => fontSel.append(h("option", { value: f }, f))); fontSel.value = font; }
+      try { out.value = window.asciiArt.textSync(inp.value || " ", font); msg.textContent = ""; }
+      catch (e) { out.value = ""; msg.textContent = "⚠ " + e.message; msg.style.color = "var(--crit)"; }
+    }
+    inp.addEventListener("input", debounce(run, 150));
+    fontSel.addEventListener("change", () => { font = fontSel.value; run(); });
+    setTimeout(run, 0);
+    return h("div", { class: "card" },
+      h("div", { class: "opts" }, h("label", { class: "field", style: "gap:5px" }, h("span", { class: "lbl" }, "Teks"), inp), h("label", { class: "field", style: "gap:5px" }, h("span", { class: "lbl" }, "Font"), fontSel), msg),
+      h("div", { class: "col", style: "margin-top:12px" }, h("span", { class: "lbl" }, "Hasil ASCII"), out, actions(() => out.value, () => "ascii.txt")),
+      h("p", { class: "hint", style: "margin-top:8px" }, "Paling rapi dengan huruf A–Z, angka & simbol dasar. Tempel di editor monospace agar sejajar."));
+  }
+
+  // Cek & Format Nomor Telepon (libphonenumber-js self-host)
+  function phoneParser() {
+    const COUNTRIES = [["ID", "Indonesia (+62)"], ["MY", "Malaysia (+60)"], ["SG", "Singapura (+65)"], ["US", "Amerika (+1)"], ["GB", "Inggris (+44)"], ["AU", "Australia (+61)"], ["IN", "India (+91)"], ["SA", "Arab Saudi (+966)"], ["AE", "Uni Emirat Arab (+971)"], ["JP", "Jepang (+81)"], ["CN", "Tiongkok (+86)"], ["NL", "Belanda (+31)"]];
+    const TYPE = { MOBILE: "Ponsel", FIXED_LINE: "Telepon rumah", FIXED_LINE_OR_MOBILE: "Rumah / Ponsel", PREMIUM_RATE: "Tarif premium", TOLL_FREE: "Bebas pulsa", VOIP: "VoIP", PERSONAL_NUMBER: "Nomor personal", PAGER: "Pager", UAN: "UAN", SHARED_COST: "Berbagi biaya" };
+    let country = "ID";
+    const inp = h("input", { class: "txt", placeholder: "mis. 0812-3456-7890 atau +62 812…", style: "flex:1;min-width:200px" });
+    const cSel = h("select"); COUNTRIES.forEach(([v, t]) => cSel.append(h("option", { value: v }, t))); cSel.value = country;
+    const out = h("div", { style: "margin-top:14px" });
+    function line(k, val) { return h("div", { class: "row", style: "gap:12px;align-items:baseline;border-bottom:1px solid var(--line);padding:6px 0" }, h("span", { class: "lbl", style: "min-width:120px" }, k), h("span", { class: "mono", style: "flex:1;word-break:break-all", html: val }), h("button", { class: "btn sm", title: "Salin", onclick: () => copyText(String(val).replace(/<[^>]+>/g, "")) }, h("i", { class: "fa-regular fa-copy" }))); }
+    async function run() {
+      out.replaceChildren(h("span", { class: "hint" }, "Memuat…"));
+      try { await need("libphonenumber.min.js"); } catch { out.replaceChildren(h("span", { class: "hint warn" }, "⚠ gagal memuat pustaka")); return; }
+      const v = inp.value.trim(); if (!v) { out.replaceChildren(); return; }
+      let pn; try { pn = window.libphone.parsePhoneNumberFromString(v, country); } catch (e) { pn = null; }
+      if (!pn) { out.replaceChildren(h("p", { class: "hint warn" }, "Belum bisa mengenali nomor — coba lengkapi atau pilih negara asal.")); return; }
+      const valid = pn.isValid();
+      const rows = [
+        ["Status", valid ? '<span style="color:var(--ok)">✓ Valid</span>' : '<span style="color:var(--crit)">✗ Tidak valid</span>'],
+        ["Negara", pn.country || "—"],
+        ["Kode negara", "+" + pn.countryCallingCode],
+        ["Jenis", TYPE[pn.getType()] || pn.getType() || "—"],
+        ["Internasional", pn.formatInternational()],
+        ["Nasional", pn.formatNational()],
+        ["E.164", pn.number],
+        ["URI tel", pn.getURI()],
+      ];
+      const grid = h("div", { class: "col", style: "gap:0" }); rows.forEach(([k, val]) => grid.append(line(k, val)));
+      out.replaceChildren(grid);
+    }
+    inp.addEventListener("input", debounce(run, 220));
+    cSel.addEventListener("change", () => { country = cSel.value; run(); });
+    return h("div", { class: "card" },
+      h("div", { class: "row", style: "gap:10px;align-items:flex-end;flex-wrap:wrap" }, inp, h("label", { class: "field", style: "gap:5px" }, h("span", { class: "lbl" }, "Negara asal"), cSel)),
+      out,
+      h("p", { class: "hint", style: "margin-top:8px" }, "Format & validasi nomor (mis. ubah 08xx jadi +62). Semua diproses di perangkatmu."));
+  }
+
+  // Cek IBAN (ibantools self-host)
+  function ibanValidator() {
+    const inp = h("input", { class: "txt mono", placeholder: "mis. DE89 3704 0044 0532 0130 00", style: "flex:1;min-width:220px" });
+    const out = h("div", { style: "margin-top:14px" });
+    function line(k, val) { return h("div", { class: "row", style: "gap:12px;align-items:baseline;border-bottom:1px solid var(--line);padding:6px 0" }, h("span", { class: "lbl", style: "min-width:120px" }, k), h("span", { class: "mono", style: "flex:1;word-break:break-all", html: val }, )); }
+    async function run() {
+      out.replaceChildren(h("span", { class: "hint" }, "Memuat…"));
+      try { await need("ibantools.min.js"); } catch { out.replaceChildren(h("span", { class: "hint warn" }, "⚠ gagal memuat pustaka")); return; }
+      const v = inp.value.trim(); if (!v) { out.replaceChildren(); return; }
+      const t = window.ibantools; let info; try { info = t.extractIBAN(v); } catch (e) { info = { valid: false }; }
+      const valid = !!info.valid;
+      const rows = [["Status", valid ? '<span style="color:var(--ok)">✓ IBAN valid</span>' : '<span style="color:var(--crit)">✗ Tidak valid</span>']];
+      if (info.countryCode) rows.push(["Negara", info.countryCode]);
+      if (valid) rows.push(["Format rapi", t.friendlyFormatIBAN(v)]);
+      if (info.accountNumber) rows.push(["Nomor akun", info.accountNumber]);
+      if (info.bankIdentifier) rows.push(["Kode bank", info.bankIdentifier]);
+      if (info.branchIdentifier) rows.push(["Kode cabang", info.branchIdentifier]);
+      const grid = h("div", { class: "col", style: "gap:0" }); rows.forEach(([k, val]) => grid.append(line(k, val)));
+      if (valid) grid.append(h("div", { class: "row", style: "margin-top:10px" }, h("button", { class: "btn sm", onclick: () => copyText(t.friendlyFormatIBAN(v)) }, h("i", { class: "fa-regular fa-copy" }), " Salin format rapi")));
+      out.replaceChildren(grid);
+    }
+    inp.addEventListener("input", debounce(run, 200));
+    return h("div", { class: "card" }, inp, out,
+      h("p", { class: "hint", style: "margin-top:8px" }, "IBAN dipakai bank di Eropa & Timur Tengah. Bank Indonesia tidak memakai IBAN — cukup nomor rekening biasa."));
+  }
+
+  // Pemilih Emoji (emojibase, label ms)
+  function emojiPicker() {
+    const search = h("input", { class: "txt", type: "search", placeholder: "Cari emoji… (mis. senyum, hati, kucing, heart)", style: "flex:1" });
+    const info = h("span", { class: "hint" });
+    const picked = h("input", { class: "txt mono", readonly: true, placeholder: "Emoji yang kamu klik muncul di sini", style: "flex:1" });
+    const wrap = h("div", { style: "margin-top:12px;max-height:440px;overflow:auto" });
+    let DATA = null;
+    const cell = (e) => h("button", {
+      class: "btn", type: "button", title: e.l,
+      style: "font-size:22px;padding:3px 6px;line-height:1;min-width:0",
+      onclick: () => { copyText(e.u); picked.value += e.u; toast("Disalin " + e.u); }
+    }, e.u);
+    function render(filter) {
+      const f = (filter || "").trim().toLowerCase();
+      wrap.replaceChildren();
+      let total = 0;
+      DATA.groups.forEach(([gi, gname]) => {
+        let items = DATA.list.filter((e) => e.g === gi);
+        if (f) items = items.filter((e) => e.l.toLowerCase().includes(f) || e.k.includes(f));
+        if (!items.length) return;
+        total += items.length;
+        wrap.append(h("div", { class: "grp", style: "margin-top:10px" }, gname + " (" + items.length + ")"));
+        const grid = h("div", { style: "display:flex;flex-wrap:wrap;gap:4px;margin-top:6px" });
+        items.forEach((e) => grid.append(cell(e)));
+        wrap.append(grid);
+      });
+      if (!total) wrap.append(h("p", { class: "hint" }, "Tak ada emoji yang cocok."));
+    }
+    async function init() {
+      info.textContent = "Memuat emoji…";
+      try { await need("emoji-data.js"); } catch { info.textContent = "⚠ gagal memuat data emoji"; return; }
+      DATA = window.EMOJI; info.textContent = DATA.list.length + " emoji"; render("");
+    }
+    search.addEventListener("input", debounce(() => { if (DATA) render(search.value); }, 120));
+    setTimeout(init, 0);
+    return h("div", { class: "card" },
+      h("div", { class: "row", style: "gap:8px" }, search, info),
+      h("div", { class: "row", style: "gap:8px;margin-top:10px" }, picked,
+        h("button", { class: "btn sm", onclick: () => { picked.value = ""; } }, "Kosongkan"),
+        h("button", { class: "btn sm pri", onclick: () => copyText(picked.value) }, h("i", { class: "fa-regular fa-copy" }), " Salin semua")),
+      wrap,
+      h("p", { class: "hint", style: "margin-top:8px" }, "Klik emoji untuk menyalin & menambah ke kotak. Label berbahasa Melayu (mirip Indonesia); pencarian mendukung kata Indonesia & Inggris. Diproses di perangkat."));
+  }
+
   Suite.start({
     app: "Teks & Data",
     title: ["Teks &", "Data"],
@@ -331,6 +480,7 @@
       ] },
       { g: "Buat & konversi", items: [
         { slug: "lorem-ipsum", name: "Lorem Ipsum", icon: "fa-solid fa-paragraph", desc: "Teks pengisi (Latin / Indonesia) untuk layout.", kw: "lorem ipsum filler dummy", build: lorem },
+        { slug: "emoji-picker", name: "Pemilih Emoji", icon: "fa-regular fa-face-smile", desc: "Cari & salin emoji — label ID/Melayu, 1900+ emoji.", kw: "emoji picker smiley simbol cari salin", build: emojiPicker },
         { slug: "uuid", name: "Pembuat UUID", icon: "fa-solid fa-fingerprint", desc: "Buat UUID v4/v7 sampai 500 sekaligus.", kw: "uuid guid id", build: uuidTool },
         { slug: "hash", name: "Pembuat Hash", icon: "fa-solid fa-hashtag", desc: "SHA-1, SHA-256, SHA-384, SHA-512 untuk teks/berkas.", kw: "hash sha checksum", build: hashTool },
         { slug: "waktu-unix", name: "Konverter Waktu Unix", icon: "fa-solid fa-clock", desc: "Timestamp ⇄ tanggal (lokal & UTC), jam berjalan.", kw: "unix timestamp epoch waktu", build: unixTool },
@@ -346,6 +496,11 @@
         { slug: "teks-biner-unicode", name: "Teks ⇄ Biner & Unicode", icon: "fa-solid fa-0", desc: "Teks ke biner, hex UTF-8, atau titik kode Unicode & balik.", kw: "binary unicode hex encode biner", build: textEncoding },
         { slug: "nato", name: "Teks ke Alfabet NATO", icon: "fa-solid fa-tower-broadcast", desc: "Eja teks pakai Alfa, Bravo, Charlie…", kw: "nato phonetic alphabet eja fonetik", build: textToNato },
         { slug: "numeronim", name: "Pembuat Numeronim", icon: "fa-solid fa-hashtag", desc: "Singkat kata jadi numeronim (i18n, a11y).", kw: "numeronym i18n a11y singkat", build: numeronym },
+        { slug: "ascii-art", name: "Teks ASCII Art", icon: "fa-solid fa-icons", desc: "Ubah teks jadi huruf raksasa ASCII (14 font).", kw: "ascii art figlet banner huruf besar font", build: asciiArt },
+      ] },
+      { g: "Validasi & data", items: [
+        { slug: "cek-nomor-telepon", name: "Cek & Format Nomor Telepon", icon: "fa-solid fa-phone", desc: "Validasi & format nomor (08xx ⇄ +62), deteksi jenis.", kw: "telepon phone nomor validasi format e164 62", build: phoneParser },
+        { slug: "cek-iban", name: "Cek IBAN", icon: "fa-solid fa-building-columns", desc: "Validasi nomor IBAN bank (Eropa/Timur Tengah).", kw: "iban bank rekening validasi eropa", build: ibanValidator },
       ] },
       { g: "Suara", items: [
         { slug: "teks-ke-suara", name: "Teks ke Suara", icon: "fa-solid fa-volume-high", desc: "Bacakan teks dengan suara bawaan perangkat.", kw: "tts text to speech suara", build: ttsTool },

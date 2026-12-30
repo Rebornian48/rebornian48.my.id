@@ -1781,10 +1781,19 @@ $('#date-add-minus').on('click', function(){ calcDateAdd(-1); });
 const converters = {
   length: { units: ['Meter','Kilometer','Centimeter','Millimeter','Inch','Foot','Yard','Mile','Nautical Mile'], toBase: [1,1000,0.01,0.001,0.0254,0.3048,0.9144,1609.344,1852] },
   weight: { units: ['Kilogram','Gram','Milligram','Pound','Ounce','Ton (metric)','Stone'], toBase: [1,0.001,0.000001,0.453592,0.0283495,1000,6.35029] },
-  temperature: { units: ['Celsius','Fahrenheit','Kelvin'], toBase: null,
+  temperature: { units: ['Celsius','Fahrenheit','Kelvin','Rankine','Réaumur','Delisle','Newton','Rømer'], toBase: null,
     convert(val, from, to) {
-      let c = from === 'Celsius' ? val : from === 'Fahrenheit' ? (val-32)*5/9 : val-273.15;
-      return to === 'Celsius' ? c : to === 'Fahrenheit' ? c*9/5+32 : c+273.15;
+      const toC = {
+        Celsius: v => v, Fahrenheit: v => (v-32)*5/9, Kelvin: v => v-273.15,
+        Rankine: v => (v-491.67)*5/9, 'Réaumur': v => v*5/4, Delisle: v => 100 - v*2/3,
+        Newton: v => v*100/33, 'Rømer': v => (v-7.5)*40/21
+      };
+      const fromC = {
+        Celsius: c => c, Fahrenheit: c => c*9/5+32, Kelvin: c => c+273.15,
+        Rankine: c => c*9/5+491.67, 'Réaumur': c => c*4/5, Delisle: c => (100-c)*3/2,
+        Newton: c => c*33/100, 'Rømer': c => c*21/40+7.5
+      };
+      return fromC[to](toC[from](val));
     }
   },
   area: { units: ['m²','km²','cm²','mm²','ft²','in²','acre','hectare'], toBase: [1,1e6,1e-4,1e-6,0.092903,0.000645,4046.86,10000] },

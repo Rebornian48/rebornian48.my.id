@@ -2,7 +2,11 @@
    Semua alat jalan 100% di browser, tanpa unggah. */
 (function () {
   "use strict";
-  const { h, debounce, toast, copyText, download, esc, actions, ioTool, chkInline, numInline, selInline } = Suite;
+  const { h, debounce, toast, copyText, download, esc, actions, ioTool, chkInline, numInline, selInline, load } = Suite;
+
+  const VENDOR = "/assets/vendor/";
+  const _vp = {};
+  const need = (f) => _vp[f] || (_vp[f] = load(VENDOR + f));
 
   const kvRow = (k, v, mono) => h("div", { class: "row", style: "gap:8px;align-items:baseline;padding:4px 0;border-bottom:1px solid var(--line)" }, h("span", { class: "lbl", style: "min-width:150px" }, k), h("span", { class: mono === false ? "" : "mono", style: "font-size:13px;word-break:break-all;flex:1" }, String(v)), h("button", { class: "btn sm", onclick: () => copyText(String(v)) }, h("i", { class: "fa-regular fa-copy" })));
 
@@ -135,6 +139,31 @@
     return h("div", { class: "card" }, opt, h("div", { class: "col", style: "margin-top:12px" }, h("span", { class: "lbl" }, "Port"), out, h("div", { class: "row" }, h("button", { class: "btn sm pri", onclick: run }, h("i", { class: "fa-solid fa-rotate" }), " Buat lagi"), h("button", { class: "btn sm", onclick: () => copyText(out.value) }, h("i", { class: "fa-regular fa-copy" }), " Salin"))));
   }
 
+  // Cari Vendor MAC (OUI IEEE)
+  function macLookup() {
+    const inp = h("input", { class: "txt mono", placeholder: "mis. FC:FB:FB:12:34:56 atau fcfbfb", style: "flex:1;min-width:220px" });
+    const out = h("div", { style: "margin-top:14px" });
+    const norm = (v) => (v || "").replace(/[^0-9a-fA-F]/g, "").toUpperCase();
+    async function run() {
+      const raw = inp.value.trim(); if (!raw) { out.replaceChildren(); return; }
+      out.replaceChildren(h("span", { class: "hint" }, "Memuat basis data OUI (~1 MB, sekali)…"));
+      try { await need("oui-data.js"); } catch { out.replaceChildren(h("span", { class: "hint warn" }, "⚠ gagal memuat basis data")); return; }
+      const hex = norm(raw);
+      if (hex.length < 6) { out.replaceChildren(h("p", { class: "hint warn" }, "Masukkan minimal 6 digit hex (3 oktet pertama).")); return; }
+      const oui = hex.slice(0, 6), vendor = window.OUI[oui];
+      const lowNib = parseInt(hex[1], 16);
+      const laa = !!(lowNib & 0x2), mcast = !!(lowNib & 0x1);
+      out.replaceChildren(h("div", { class: "col", style: "gap:0" },
+        kvRow("OUI (3 oktet)", oui.replace(/(..)(..)(..)/, "$1:$2:$3")),
+        kvRow("Vendor", vendor || "Tidak ditemukan di basis data"),
+        kvRow("Administrasi", laa ? "Lokal (LAA — bukan OUI terdaftar)" : "Global (OUI terdaftar pabrikan)", false),
+        kvRow("Pengalamatan", mcast ? "Multicast" : "Unicast", false)));
+    }
+    inp.addEventListener("input", debounce(run, 200));
+    return h("div", { class: "card" }, h("div", { class: "row" }, inp), out,
+      h("p", { class: "hint", style: "margin-top:8px" }, "Cari produsen dari 3 oktet pertama alamat MAC (basis data OUI IEEE, ~39 rb vendor). Dimuat sekali saat alat dibuka, lalu diproses di perangkat."));
+  }
+
   Suite.start({
     app: "Jaringan",
     title: ["Alat", "Jaringan"],
@@ -149,6 +178,7 @@
       ] },
       { g: "MAC & port", items: [
         { slug: "mac-address-generator", name: "Pembuat Alamat MAC", icon: "fa-solid fa-ethernet", desc: "MAC acak — pilih pemisah, huruf, bit LAA/multicast.", kw: "mac address generator acak ethernet", build: macGen },
+        { slug: "mac-address-lookup", name: "Cari Vendor MAC", icon: "fa-solid fa-magnifying-glass", desc: "Cari produsen perangkat dari OUI alamat MAC.", kw: "mac oui vendor lookup produsen pabrikan ethernet", build: macLookup },
         { slug: "random-port-generator", name: "Pembuat Port Acak", icon: "fa-solid fa-plug", desc: "Port acak dalam rentang, bisa hindari port umum.", kw: "port random acak tcp udp", build: portGen },
       ] },
     ],

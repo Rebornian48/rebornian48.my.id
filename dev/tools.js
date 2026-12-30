@@ -466,6 +466,8 @@
   const _p = {};
   const need = (file) => _p[file] || (_p[file] = load(VENDOR + file));
   const needFmt = () => Promise.all([need("js-yaml.min.js"), need("smol-toml.min.js"), need("fast-xml-parser.min.js")]);
+  const _css = {};
+  const loadCss = (file) => { if (_css[file]) return; _css[file] = 1; document.head.append(h("link", { rel: "stylesheet", href: VENDOR + file })); };
 
   // 21. Konverter Format Data (JSON / YAML / TOML / XML)
   function dataFormatConverter() {
@@ -727,6 +729,196 @@
       privacyNote("Kata sandi dicek di perangkatmu dengan zxcvbn — tidak dikirim atau disimpan di mana pun."));
   }
 
+  // 26. Bandingkan JSON (jsondiffpatch)
+  function jsonDiff() {
+    let hideSame = true;
+    const a = h("textarea", { class: "mono", placeholder: "JSON kiri (lama)…", spellcheck: "false", style: "min-height:200px" });
+    const b = h("textarea", { class: "mono", placeholder: "JSON kanan (baru)…", spellcheck: "false", style: "min-height:200px" });
+    const out = h("div", { style: "margin-top:14px;overflow:auto;background:#fff;color:#1a1a1a;border:1px solid var(--line);border-radius:12px;padding:12px;min-height:60px" });
+    const msg = h("span", { class: "hint" });
+    function applyHide() { const root = out.querySelector(".jsondiffpatch-delta"); if (root) root.classList.toggle("jsondiffpatch-unchanged-hidden", hideSame); }
+    async function run() {
+      msg.textContent = "Memuat…"; msg.style.color = "";
+      try { await need("jsondiffpatch.min.js"); loadCss("jsondiffpatch-html.css"); } catch { msg.textContent = "⚠ gagal memuat pustaka"; msg.style.color = "var(--crit)"; return; }
+      if (!a.value.trim() && !b.value.trim()) { out.replaceChildren(); msg.textContent = ""; return; }
+      let L, R;
+      try { L = JSON.parse(a.value || "null"); } catch (e) { out.replaceChildren(); msg.textContent = "⚠ JSON kiri: " + e.message; msg.style.color = "var(--crit)"; return; }
+      try { R = JSON.parse(b.value || "null"); } catch (e) { out.replaceChildren(); msg.textContent = "⚠ JSON kanan: " + e.message; msg.style.color = "var(--crit)"; return; }
+      const dp = window.jsondiffpatch.create({ arrays: { detectMove: true }, textDiff: { minLength: 1e12 } });
+      const delta = dp.diff(L, R);
+      if (!delta) { out.innerHTML = '<p style="margin:0;color:#444">Tidak ada perbedaan — kedua JSON sama.</p>'; msg.textContent = "Identik."; msg.style.color = "var(--ok)"; return; }
+      out.innerHTML = window.jsondiffpatch.html.format(delta, L); applyHide();
+      msg.textContent = "Ada perbedaan."; msg.style.color = "var(--ok)";
+    }
+    a.addEventListener("input", debounce(run, 240)); b.addEventListener("input", debounce(run, 240));
+    const hideChk = h("input", { type: "checkbox" }); hideChk.checked = hideSame; hideChk.addEventListener("change", () => { hideSame = hideChk.checked; applyHide(); });
+    function sample() { a.value = '{\n  "nama": "Budi",\n  "umur": 30,\n  "hobi": ["baca", "lari"]\n}'; b.value = '{\n  "nama": "Budi",\n  "umur": 31,\n  "hobi": ["baca", "lari", "koding"],\n  "kota": "Bandung"\n}'; run(); }
+    return h("div", { class: "card" },
+      h("div", { class: "opts" }, h("label", { class: "chk" }, hideChk, "Sembunyikan yang sama"), h("button", { class: "btn sm", type: "button", onclick: sample }, h("i", { class: "fa-solid fa-flask" }), " Contoh"), msg),
+      h("div", { class: "io", style: "margin-top:12px" },
+        h("div", { class: "col" }, h("span", { class: "lbl" }, "JSON kiri (lama)"), a),
+        h("div", { class: "col" }, h("span", { class: "lbl" }, "JSON kanan (baru)"), b)),
+      h("span", { class: "lbl", style: "display:block;margin-top:14px" }, "Perbedaan"), out,
+      privacyNote());
+  }
+
+  // 27. Bedah User-Agent (ua-parser-js)
+  function uaParser() {
+    const inp = h("textarea", { class: "mono", placeholder: "Tempel User-Agent…", spellcheck: "false", style: "min-height:84px" });
+    const out = h("div", { style: "margin-top:14px" });
+    const mine = h("button", { class: "btn sm", type: "button" }, h("i", { class: "fa-solid fa-wand-sparkles" }), " Pakai UA browser ini");
+    function line(k, v) { return h("div", { class: "row", style: "gap:12px;align-items:baseline;border-bottom:1px solid var(--line);padding:6px 0" }, h("span", { class: "lbl", style: "min-width:140px" }, k), h("span", { class: "mono", style: "flex:1;word-break:break-word" }, v || "—")); }
+    async function run() {
+      const v = inp.value.trim(); if (!v) { out.replaceChildren(); return; }
+      out.replaceChildren(h("span", { class: "hint" }, "Memuat…"));
+      try { await need("ua-parser.min.js"); } catch { out.replaceChildren(h("span", { class: "hint warn" }, "⚠ gagal memuat pustaka")); return; }
+      const r = new window.UAParser(v).getResult();
+      const dev = [r.device.vendor, r.device.model, r.device.type].filter(Boolean).join(" · ");
+      out.replaceChildren(h("div", { class: "col", style: "gap:0" },
+        line("Browser", [r.browser.name, r.browser.version].filter(Boolean).join(" ")),
+        line("Mesin render", [r.engine.name, r.engine.version].filter(Boolean).join(" ")),
+        line("Sistem operasi", [r.os.name, r.os.version].filter(Boolean).join(" ")),
+        line("Perangkat", dev || "Desktop (tak terdeteksi)"),
+        line("Arsitektur CPU", r.cpu.architecture)));
+    }
+    mine.addEventListener("click", () => { inp.value = navigator.userAgent; run(); });
+    inp.addEventListener("input", debounce(run, 200));
+    setTimeout(() => { inp.value = navigator.userAgent; run(); }, 0);
+    return h("div", { class: "card" }, h("div", { class: "col" }, h("span", { class: "lbl" }, "User-Agent"), inp, h("div", { class: "row", style: "margin-top:8px" }, mine)), out,
+      privacyNote("Semua diurai di perangkatmu."));
+  }
+
+  // 28. Docker Run → Compose (composerize)
+  function dockerComposeConverter() {
+    const inp = h("textarea", { class: "mono", placeholder: "docker run -d -p 8080:80 --name web -e TZ=Asia/Jakarta nginx:alpine", spellcheck: "false", style: "min-height:120px" });
+    const out = h("textarea", { class: "out mono", readonly: true, style: "min-height:240px" });
+    const msg = h("span", { class: "hint" });
+    async function run() {
+      const v = inp.value.trim(); if (!v) { out.value = ""; msg.textContent = ""; return; }
+      msg.textContent = "Memuat…"; msg.style.color = "";
+      try { await need("composerize.min.js"); } catch { msg.textContent = "⚠ gagal memuat pustaka"; msg.style.color = "var(--crit)"; return; }
+      try { const res = window.CZ.composerize(v); if (!res) throw new Error("Perintah docker run tidak dikenali."); out.value = res; msg.textContent = "Dikonversi ke Compose."; msg.style.color = "var(--ok)"; }
+      catch (e) { out.value = ""; msg.textContent = "⚠ " + shortErr(e); msg.style.color = "var(--crit)"; }
+    }
+    inp.addEventListener("input", debounce(run, 240));
+    const sample = () => { inp.value = "docker run -d --restart unless-stopped -p 8080:80 -v /data:/usr/share/nginx/html:ro --name web -e TZ=Asia/Jakarta nginx:alpine"; run(); };
+    return h("div", { class: "card" },
+      h("div", { class: "opts" }, h("button", { class: "btn sm", type: "button", onclick: sample }, h("i", { class: "fa-solid fa-flask" }), " Contoh"), msg),
+      h("div", { class: "io", style: "margin-top:12px" },
+        h("div", { class: "col" }, h("span", { class: "lbl" }, "Perintah docker run"), inp),
+        h("div", { class: "col" }, h("span", { class: "lbl" }, "docker-compose.yml"), out, actions(() => out.value, () => "docker-compose.yml"))),
+      h("p", { class: "hint", style: "margin-top:10px" }, "Tempel satu perintah ", h("code", { class: "mono" }, "docker run"), ". Ganti ", h("code", { class: "mono" }, "<your project name>"), " sesuai proyekmu."),
+      privacyNote());
+  }
+
+  // 29. Uji Kecepatan Kode (benchmark di Web Worker)
+  function benchmarkBuilder() {
+    const WSRC = `self.onmessage=function(ev){var d=ev.data,res=[];for(var ci=0;ci<d.cases.length;ci++){var c=d.cases[ci];try{
+var make=(0,eval)('(function(){'+(d.setup||'')+'\\n; return (function(){'+c.code+'\\n});})');var fn=make();
+for(var w=0;w<10;w++)fn();
+var it=1,t0=performance.now();while(performance.now()-t0<60){for(var i=0;i<it;i++)fn();it*=2;if(it>5e8)break}
+var batch=Math.max(1,(it/4)|0),ops=0,el=0,st=performance.now();while(performance.now()-st<400){var s=performance.now();for(var j=0;j<batch;j++)fn();el+=performance.now()-s;ops+=batch}
+res.push({label:c.label,ops:ops/(el/1000)})}catch(e){res.push({label:c.label,error:e.message})}}postMessage({results:res})};`;
+    let worker = null, blobUrl = null, killer = null;
+    const setup = h("textarea", { class: "mono", placeholder: "// (opsional) kode persiapan, dibagi semua kasus", spellcheck: "false", style: "min-height:70px" });
+    setup.value = "const arr = Array.from({ length: 1000 }, (_, i) => i);";
+    const caseEls = [
+      { label: h("input", { class: "txt", value: "A: push loop" }), code: h("textarea", { class: "mono", spellcheck: "false", style: "min-height:90px" }) },
+      { label: h("input", { class: "txt", value: "B: spread" }), code: h("textarea", { class: "mono", spellcheck: "false", style: "min-height:90px" }) },
+    ];
+    caseEls[0].code.value = "let r = [];\nfor (const x of arr) r.push(x * 2);";
+    caseEls[1].code.value = "const r = [...arr].map(x => x * 2);";
+    const out = h("div", { style: "margin-top:14px" });
+    const btn = h("button", { class: "btn sm pri", type: "button" }, h("i", { class: "fa-solid fa-gauge-high" }), " Jalankan");
+    function stop() { if (killer) { clearTimeout(killer); killer = null; } if (worker) { worker.terminate(); worker = null; } if (blobUrl) { URL.revokeObjectURL(blobUrl); blobUrl = null; } }
+    function render(results) {
+      const okr = results.filter(r => !r.error && isFinite(r.ops));
+      const max = Math.max(1, ...okr.map(r => r.ops));
+      out.replaceChildren(...results.map(r => {
+        if (r.error) return h("div", { style: "padding:8px 0" }, h("b", null, r.label), h("div", { class: "hint", style: "color:var(--crit)" }, "⚠ " + r.error));
+        const pct = r.ops / max * 100, fastest = r.ops === max && okr.length > 1;
+        return h("div", { style: "padding:8px 0" },
+          h("div", { class: "row", style: "justify-content:space-between" }, h("b", null, r.label, fastest ? h("span", { style: "color:var(--ok);margin-left:8px" }, "tercepat") : null), h("span", { class: "mono" }, Math.round(r.ops).toLocaleString("id-ID") + " ops/dtk")),
+          h("div", { style: "height:8px;border-radius:4px;background:var(--line);margin-top:5px;overflow:hidden" }, h("div", { style: "height:100%;width:" + pct.toFixed(1) + "%;background:" + (fastest ? "var(--ok)" : "var(--accent)") })));
+      }));
+    }
+    function run() {
+      stop(); out.replaceChildren(h("span", { class: "hint" }, "Mengukur…")); btn.disabled = true;
+      try {
+        blobUrl = URL.createObjectURL(new Blob([WSRC], { type: "text/javascript" }));
+        worker = new Worker(blobUrl);
+        killer = setTimeout(() => { stop(); out.replaceChildren(h("p", { class: "hint warn" }, "⚠ Terlalu lama (mungkin loop tak berujung) — dihentikan.")); btn.disabled = false; }, 12000);
+        worker.onmessage = (ev) => { stop(); btn.disabled = false; if (ev.data.error) { out.replaceChildren(h("p", { class: "hint warn" }, "⚠ " + ev.data.error)); return; } render(ev.data.results); };
+        worker.onerror = (e) => { stop(); btn.disabled = false; out.replaceChildren(h("p", { class: "hint warn" }, "⚠ " + (e.message || "galat worker"))); };
+        worker.postMessage({ setup: setup.value, cases: caseEls.map(c => ({ label: c.label.value || "—", code: c.code.value })) });
+      } catch (e) { stop(); btn.disabled = false; out.replaceChildren(h("p", { class: "hint warn" }, "⚠ " + e.message)); }
+    }
+    btn.addEventListener("click", run);
+    const node = h("div", { class: "card" },
+      h("div", { class: "col", style: "margin-bottom:12px" }, h("span", { class: "lbl" }, "Persiapan (sekali, dibagi semua kasus)"), setup),
+      ...caseEls.map(c => h("div", { class: "col", style: "margin-bottom:12px" }, h("div", { class: "row" }, c.label), c.code)),
+      h("div", { class: "row" }, btn), out,
+      h("p", { class: "hint", style: "margin-top:10px" }, "Kode dijalankan di Web Worker terisolasi (tanpa DOM). Hasil = perkiraan operasi/detik; jalankan beberapa kali untuk angka stabil."),
+      privacyNote());
+    return { node, cleanup: stop };
+  }
+
+  // Editor HTML Visual (WYSIWYG) — contenteditable + DOMPurify (tanpa pustaka berat)
+  function htmlEditor() {
+    const ed = h("div", {
+      contenteditable: "true", spellcheck: "false",
+      style: "border:1px solid var(--border);border-radius:8px;padding:12px 14px;min-height:200px;max-height:420px;overflow:auto;background:var(--surface);line-height:1.6;outline:none"
+    });
+    ed.innerHTML = "<h2>Judul contoh</h2><p>Mulai menulis di sini. Coba teks <b>tebal</b>, <i>miring</i>, <u>garis bawah</u>, dan <a href=\"https://example.com\">tautan</a>.</p><ul><li>Poin pertama</li><li>Poin kedua</li></ul>";
+    const out = h("textarea", { class: "mono", readonly: true, spellcheck: "false", style: "min-height:150px;width:100%" });
+    const src = h("textarea", { class: "mono", spellcheck: "false", placeholder: "Tempel/edit HTML lalu klik \"Terapkan ke editor\"…", style: "min-height:120px;width:100%" });
+    let ready = false;
+    const san = (html) => (ready && window.DOMPurify) ? window.DOMPurify.sanitize(html) : html;
+    const pretty = (html) => html.replace(/(<\/(?:h1|h2|h3|h4|p|ul|ol|li|blockquote|pre|hr)>)/g, "$1\n").replace(/\n{2,}/g, "\n").trim();
+    const sync = () => { out.value = pretty(san(ed.innerHTML)); };
+    const exec = (cmd, val) => { ed.focus(); try { document.execCommand(cmd, false, val); } catch (e) {} sync(); };
+    const tb = (icon, title, cmd, val) => h("button", { class: "btn sm", type: "button", title, onmousedown: (e) => e.preventDefault(), onclick: () => exec(cmd, val) }, typeof icon === "string" && icon[0] === "<" ? null : h("i", { class: icon }));
+    const tbTxt = (txt, title, cmd, val) => h("button", { class: "btn sm", type: "button", title, style: "font-weight:700;min-width:30px", onmousedown: (e) => e.preventDefault(), onclick: () => exec(cmd, val) }, txt);
+    const linkUrl = h("input", { class: "txt", type: "url", placeholder: "https://…", style: "width:150px" });
+    const bar = h("div", { class: "row", style: "flex-wrap:wrap;gap:4px" },
+      tb("fa-solid fa-bold", "Tebal", "bold"),
+      tb("fa-solid fa-italic", "Miring", "italic"),
+      tb("fa-solid fa-underline", "Garis bawah", "underline"),
+      tb("fa-solid fa-strikethrough", "Coret", "strikeThrough"),
+      tbTxt("H1", "Judul 1", "formatBlock", "<h1>"),
+      tbTxt("H2", "Judul 2", "formatBlock", "<h2>"),
+      tbTxt("H3", "Judul 3", "formatBlock", "<h3>"),
+      tbTxt("¶", "Paragraf", "formatBlock", "<p>"),
+      tb("fa-solid fa-list-ul", "Daftar titik", "insertUnorderedList"),
+      tb("fa-solid fa-list-ol", "Daftar angka", "insertOrderedList"),
+      tb("fa-solid fa-quote-right", "Kutipan", "formatBlock", "<blockquote>"),
+      tb("fa-solid fa-code", "Blok kode", "formatBlock", "<pre>"),
+      tb("fa-solid fa-ruler-horizontal", "Garis pemisah", "insertHorizontalRule"),
+      tb("fa-solid fa-eraser", "Hapus format", "removeFormat"),
+      tb("fa-solid fa-rotate-left", "Urungkan", "undo"),
+      tb("fa-solid fa-rotate-right", "Ulangi", "redo"));
+    const linkBar = h("div", { class: "row", style: "gap:6px;margin-top:6px;align-items:center" },
+      h("span", { class: "hint" }, "Tautan:"), linkUrl,
+      h("button", { class: "btn sm", type: "button", onmousedown: (e) => e.preventDefault(), onclick: () => { const u = linkUrl.value.trim(); if (u) exec("createLink", u); } }, h("i", { class: "fa-solid fa-link" }), " Tautkan pilihan"),
+      h("button", { class: "btn sm", type: "button", onmousedown: (e) => e.preventDefault(), onclick: () => exec("unlink") }, "Lepas tautan"));
+    ed.addEventListener("input", debounce(sync, 150));
+    const applyBtn = h("button", { class: "btn sm pri", onclick: () => { ed.innerHTML = san(src.value); sync(); toast("HTML diterapkan"); } }, h("i", { class: "fa-solid fa-arrow-up" }), " Terapkan ke editor");
+    (async () => { try { await need("purify.min.js"); } catch (e) {} ready = true; sync(); })();
+    return h("div", { class: "card" },
+      bar, linkBar,
+      h("div", { style: "margin-top:10px" }, ed),
+      h("div", { class: "row", style: "justify-content:space-between;margin-top:14px" },
+        h("span", { class: "lbl" }, "Sumber HTML (dibersihkan DOMPurify)"),
+        h("div", { class: "row", style: "gap:6px" },
+          h("button", { class: "btn sm", onclick: () => copyText(out.value) }, h("i", { class: "fa-regular fa-copy" }), " Salin"),
+          h("button", { class: "btn sm", onclick: () => download("konten.html", out.value, "text/html") }, h("i", { class: "fa-solid fa-download" }), " Unduh"))),
+      out,
+      h("div", { class: "row", style: "justify-content:space-between;margin-top:14px" },
+        h("span", { class: "lbl" }, "Impor HTML"), applyBtn),
+      src,
+      h("p", { class: "hint", style: "margin-top:8px" }, "Editor teks-kaya memakai contenteditable bawaan browser; keluaran HTML dibersihkan dengan DOMPurify (skrip & atribut berbahaya dibuang). Semua diproses di perangkat."));
+  }
+
   Suite.start({
     app: "Developer & Keamanan",
     title: ["Developer &", "Keamanan"],
@@ -753,6 +945,7 @@
         { slug: "safelink-decoder", name: "Buka SafeLink", icon: "fa-solid fa-unlock", desc: "Ambil tautan asli dari Outlook SafeLink / redirect.", kw: "safelink outlook redirect decode tautan", build: safelink },
         { slug: "email-normalizer", name: "Normalisasi Email", icon: "fa-solid fa-at", desc: "Samakan email (Gmail titik/+label) & buang duplikat.", kw: "email normalize gmail duplikat", build: emailNorm },
         { slug: "mime-types", name: "Tipe MIME", icon: "fa-solid fa-file-circle-question", desc: "Cari tipe MIME dari ekstensi berkas, dua arah.", kw: "mime type ekstensi content-type", build: mimeTypes },
+        { slug: "user-agent-parser", name: "Bedah User-Agent", icon: "fa-solid fa-user-secret", desc: "Urai User-Agent → browser, OS, mesin, perangkat.", kw: "user agent ua parser browser os perangkat", build: uaParser },
       ] },
       { g: "Format & kode", items: [
         { slug: "chmod-calculator", name: "Kalkulator Chmod", icon: "fa-solid fa-user-shield", desc: "Centang izin rwx → angka oktal (755) & simbolik.", kw: "chmod permission oktal rwx linux izin", build: chmod },
@@ -762,6 +955,10 @@
         { slug: "data-format-converter", name: "Konverter Format Data", icon: "fa-solid fa-right-left", desc: "Ubah antar JSON, YAML, TOML & XML.", kw: "json yaml toml xml convert konverter format data", build: dataFormatConverter },
         { slug: "code-formatter", name: "Rapikan Kode", icon: "fa-solid fa-wand-magic-sparkles", desc: "Format & indentasi SQL, JSON, XML, YAML.", kw: "format formatter rapikan sql json xml yaml indentasi beautify", build: codeFormatter },
         { slug: "crontab-generator", name: "Pembuat Crontab", icon: "fa-solid fa-calendar-check", desc: "Susun jadwal cron + penjelasan Bahasa Indonesia.", kw: "cron crontab jadwal schedule cronstrue generator", build: crontabGenerator },
+        { slug: "json-diff", name: "Bandingkan JSON", icon: "fa-solid fa-code-compare", desc: "Lihat perbedaan dua JSON (tambah/ubah/hapus).", kw: "json diff bandingkan beda compare perbedaan", build: jsonDiff },
+        { slug: "docker-compose-converter", name: "Docker Run → Compose", icon: "fa-brands fa-docker", desc: "Ubah perintah docker run jadi docker-compose.yml.", kw: "docker compose run convert yaml kontainer", build: dockerComposeConverter },
+        { slug: "benchmark-builder", name: "Uji Kecepatan Kode", icon: "fa-solid fa-gauge-high", desc: "Bandingkan kecepatan cuplikan JS (ops/detik).", kw: "benchmark performa kecepatan ops speed uji js", build: benchmarkBuilder },
+        { slug: "html-wysiwyg-editor", name: "Editor HTML Visual", icon: "fa-solid fa-pen-to-square", desc: "Tulis teks-kaya → HTML bersih (DOMPurify).", kw: "html wysiwyg editor rich text visual dompurify sanitize", build: htmlEditor },
       ] },
       { g: "Referensi", items: [
         { slug: "git-cheatsheet", name: "Contekan Git", icon: "fa-brands fa-git-alt", desc: "Perintah git penting dengan penjelasan Bahasa Indonesia.", kw: "git cheatsheet contekan perintah command", build: gitCheat },
