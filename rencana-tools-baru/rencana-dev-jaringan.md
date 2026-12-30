@@ -35,11 +35,17 @@ Sumber usulan: `sumber-it-tools.md` (file `Tambahan_tools_developer_ala_IT-Tools
 > - Pustaka vendor baru: `js-yaml`, `sql-formatter`, `cronstrue-i18n`, `bcrypt(js)`, `zxcvbn` (UMD),
 >   `smol-toml` & `fast-xml-parser` (bundle IIFE via esbuild).
 >
+> **Gelombang ketiga (Gelombang C `/teks/`) sudah dibangun & lolos uji Playwright (11/11, 0 error konsol):**
+> - ✅ **`/teks/`** +3: `ascii-art` (`figlet` + 14 font self-host), `phone-parser` (`libphonenumber-js/max`),
+>   `iban-validator` (`ibantools`) — grup baru "Validasi & data".
+> - ✅ Perluasan **`teks` Hash** → +MD5, SHA3-256, SHA3-512, RIPEMD-160 (`hash-wasm`, lazy).
+> - Pustaka vendor baru: `figlet`, `libphonenumber`, `ibantools`, `hash-wasm` (bundle IIFE via esbuild).
+>
 > **Belum dibangun (butuh library di-self-host dulu di `assets/vendor/`):** `/dev/` → `json-diff`,
 > `user-agent-parser`, `docker-compose-converter`, `html-wysiwyg-editor`, `benchmark-builder`,
 > `pdf-signature-checker`; `/jaringan/` → `mac-address-lookup` (OUI ~1 MB);
-> `/teks/` → `emoji-picker`, `ascii-art` (figlet), `phone-parser`, `iban-validator`, hash
-> MD5/SHA3/RIPEMD (hash-wasm); `camera-recorder` (menunggu suite Video & Audio).
+> `/teks/` → `emoji-picker` (emojibase-data; locale `id` tak ada → pakai `ms`);
+> `camera-recorder` (menunggu suite Video & Audio).
 
 ---
 
@@ -200,9 +206,9 @@ Penomoran meneruskan inventaris (#96–144). Kolom **"Taruh di"** = keputusan re
 | ✅ jadi | 136 | ~~`text-encoding`~~ | Teks ⇄ Biner & Unicode | TextEncoder | Mudah |
 | ⬜ belum | 137 | `emoji-picker` | Pemilih Emoji | `emojibase-data` (lazy) | Mudah |
 | ✅ jadi | 138 | ~~`numeronym`~~ | Pembuat Numeronim (i18n) | JS murni | Mudah |
-| ⬜ belum | 139 | `ascii-art` | Teks ASCII Art | `figlet` + font (lazy) | Mudah |
-| ⬜ belum | 140 | `phone-parser` | Cek & Format Nomor Telepon | `libphonenumber-js` (lazy) | Mudah |
-| ⬜ belum | 141 | `iban-validator` | Cek IBAN | `ibantools` | Mudah |
+| ✅ jadi | 139 | ~~`ascii-art`~~ | Teks ASCII Art | `figlet` + 14 font (self-host, lazy) | Mudah |
+| ✅ jadi | 140 | ~~`phone-parser`~~ | Cek & Format Nomor Telepon | `libphonenumber-js/max` (self-host, lazy) | Mudah |
+| ✅ jadi | 141 | ~~`iban-validator`~~ | Cek IBAN | `ibantools` (self-host, lazy) | Mudah |
 
 ### Tambah ke `/sehari-hari/` (+2; **2 jadi**)
 | Status | # | Slug | Nama | Lib | Sulit |
@@ -217,7 +223,7 @@ Penomoran meneruskan inventaris (#96–144). Kolom **"Taruh di"** = keputusan re
 
 ### Perluasan tool yang sudah ada (bukan tool baru)
 - ✅ ~~**`devformat` JWT** → tampilkan `exp`/`iat`/`nbf` sebagai waktu + sisa berlaku.~~ (jadi + badge status)
-- ⬜ **`teks` Hash** → +MD5, SHA-224, SHA3, RIPEMD-160 (`hash-wasm`).
+- ✅ ~~**`teks` Hash** → +MD5, SHA3-256/512, RIPEMD-160 (`hash-wasm` self-host, lazy).~~ (jadi)
 - ✅ ~~**`teks` UUID** → +opsi **ULID**.~~ (jadi)
 - ✅ ~~**`teks` Unix** → +ISO 8601 / RFC 2822 / format id-ID.~~ (jadi)
 - ✅ ~~**`teks` Hitung Kata** → +ukuran dalam **byte**.~~ (jadi)
@@ -255,8 +261,8 @@ mengikuti dokumen sumber, disesuaikan (jwt dicoret dari "baru"; WiFi-QR dicoret 
 3. **Gelombang C — sisa yang mudah (≈27):** ✅ seluruh Jaringan JS murni (subnet, konverter IPv4,
    MAC gen, ULA, port) + ✅ teks (NATO, Romawi, numeronym, teks⇄biner) + ✅ kalkulator (ekspresi,
    ETA) + ✅ referensi (Git/Regex cheatsheet, HTTP status, MIME, keycode, SafeLink, OG meta,
-   SVG placeholder, info perangkat, normalisasi email, olah daftar). ⬜ **Belum:** ASCII art, emoji,
-   phone. **Cek IBAN paling akhir** (IBAN tak dipakai bank Indonesia).
+   SVG placeholder, info perangkat, normalisasi email, olah daftar) + ✅ ASCII art, ✅ cek nomor
+   telepon, ✅ cek IBAN. ⬜ **Belum:** emoji picker (menunggu dataset emojibase).
 4. **Gelombang D — sedang & sulit (6):** ⬜ **Belum semua** — Docker→Compose, Editor HTML Visual,
    Cari Vendor MAC (OUI ~1 MB), Uji Kecepatan Kode, Kamera & Perekam Video, lalu **Cek Tanda
    Tangan PDF** (sulit).
@@ -306,14 +312,13 @@ menunggu suite Video & Audio.
 - Semua tetap **jalan di browser, tanpa server, tanpa build step.**
 
 ### Progres pembangunan (per 30 Des 2026)
-- **Tool baru selesai: 35 / 48** — `/dev/` 23 (dari 25 kartu native + 3 taut-silang) +
-  `/jaringan/` 5 + `/teks/` 5 + `/sehari-hari/` 2. *(Gelombang kedua menambah 5 alat `/dev/`
-  berbasis pustaka self-host: data-format-converter, code-formatter, crontab-generator, bcrypt,
-  password-strength.)*
-- **Perluasan selesai: 4 / 7** — UUID ULID, Unix ISO/RFC2822/id-ID, Hitung Kata byte, JWT exp/iat/nbf.
-- **Belum dibangun: 13 tool baru + 3 perluasan** — lihat kolom "Status ⬜ belum" di §3 dan
-  blockquote status di atas (sebagian butuh library besar: OUI, figlet, emojibase, Tiptap, pkijs).
-- Verifikasi terakhir gelombang kedua: **Playwright 13/13 fungsional lulus, 0 error konsol**
-  (konverter format JSON↔YAML↔TOML, rapikan SQL/JSON, crontab id, bcrypt hash+cek,
-  zxcvbn lemah↔kuat, JWT klaim waktu). Gelombang pertama tetap hijau (dev kini 28 kartu,
-  jaringan 5/5, teks 23/23, sehari-hari 15/15).
+- **Tool baru selesai: 38 / 48** — `/dev/` 23 (dari 25 kartu native + 3 taut-silang) +
+  `/jaringan/` 5 + `/teks/` 8 + `/sehari-hari/` 2. *(Gelombang kedua: 5 alat `/dev/` berbasis pustaka;
+  gelombang ketiga: 3 alat `/teks/` — ascii-art, phone-parser, iban-validator.)*
+- **Perluasan selesai: 5 / 7** — UUID ULID, Unix ISO/RFC2822/id-ID, Hitung Kata byte, JWT exp/iat/nbf,
+  Hash +MD5/SHA3/RIPEMD.
+- **Belum dibangun: 10 tool baru + 2 perluasan** — lihat kolom "Status ⬜ belum" di §3 dan
+  blockquote status di atas (sebagian butuh library besar: OUI, emojibase, Tiptap, pkijs).
+- Verifikasi terakhir gelombang ketiga: **Playwright 11/11 fungsional lulus, 0 error konsol**
+  (ascii-art 14 font, nomor telepon ID/US, IBAN valid/invalid, hash MD5/SHA3/RIPEMD).
+  Gelombang sebelumnya tetap hijau (dev 28 kartu, jaringan 5/5, teks kini 30 kartu, sehari-hari 15/15).
