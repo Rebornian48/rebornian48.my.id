@@ -114,12 +114,12 @@ Isi `theme.css`: variabel CSS `--bg`, `--bg-2`, `--surface`, `--surface-2`, `--t
 | support | `/support/` | Dukungan | Donation hub — Saweria, Trakteer, Karyakarsa, Sociabuzz, Tako, Nih Buat Jajan |
 | devkit | `/devkit/` | Utility | Hub tools ID — Cek NIK (parsing 16 digit) + GenderSense (deteksi gender dari nama) |
 | islamic | `/islamic/` | Islami | **Satu halaman, 6 tab inline** (tanpa iframe, tanpa pindah halaman): Al-Quran (EQuran.id) · Doa & Dzikir · Jadwal Shalat · Imsakiyah · Cari Kota (500+ kota multi-metode) · Zakat |
-| calc | `/calc/` | Kalkulator | **Calculator Suite** — standard · scientific · graphing · programmer (DEC/BIN/HEX/OCT) · date · geometri 2D/3D (native, eks-GeoCalc) · unit converter (termasuk Data digital) · currency |
+| calc | `/calc/` | Kalkulator | **Calculator Suite** — standard · scientific · graphing · programmer (DEC/BIN/HEX/OCT) · date · geometri 2D/3D (native, eks-GeoCalc) · unit converter (termasuk Data digital & **suhu lengkap**: Celsius/Fahrenheit/Kelvin/Rankine/Réaumur/Delisle/Newton/Rømer) · currency |
 | studio | `/studio/` | Kreatif | **Creative Studio** — satu halaman, 6 tab inline (tanpa iframe, tanpa folder terpisah): kompres & konversi gambar · meme · ASCII art · palet/gradient · pixel paint · alat musik virtual. Semua 100% di browser |
 | wellness | `/wellness/` | Kesehatan | **Wellness** — satu halaman, 3 tab inline (tanpa iframe): BMI/kalori/air (sehat) · habit tracker · Pomodoro |
 | asetku | `/asetku/` | Finansial | Personal finance tracker — net worth, distribusi aset, import/export |
 | notepad | `/notepad/` | Produktivitas | LocalStorage editor — undo/redo, find/replace, autosave, export .TXT/.MD/.HTML |
-| randomizer | `/randomizer/` | Game | 10-in-1 suite — Coin Flip, Dice, Random Number, Password Gen, Draw Cards, Seat Picker, dll |
+| randomizer | `/randomizer/` | Game | 10-in-1 suite — Coin Flip, Dice, Random Number, Password Gen (+**mode Token**: hex/Base64 URL-safe/alfanumerik/angka via `crypto.getRandomValues`), Draw Cards, Seat Picker, dll |
 | zakat | `/zakat/` | Islami | **Redirect → `/islamic/#zakat`** — kalkulator zakat mal, penghasilan, emas/perak, perdagangan, fitrah (nisab 85g emas) kini tab **Zakat** di `/islamic/` |
 | devformat | `/devformat/` | Dev | **Dev tools** — JSON · Base64 · URL · JWT decoder · Diff teks (LCS) · **Vault** (codevault snippet manager, native; backend `/codevault/api.php`). Deep-link `?tab=<json\|b64\|url\|jwt\|diff\|vault>` |
 | diff | `/diff/` | Dev | **Redirect → `/devformat/`** (tab Diff) |

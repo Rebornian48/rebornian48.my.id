@@ -1012,6 +1012,10 @@ body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(
             <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
           </div>
         </div>
+        <div class="pwd-mode-row" style="display:flex;gap:8px;margin-bottom:18px;">
+          <button type="button" id="pwd-mode-pass" style="flex:1;padding:10px;border-radius:8px;border:1px solid #a3e635;background:rgba(163,230,53,.12);color:#a3e635;font-family:'DM Mono',monospace;font-size:.62rem;letter-spacing:.15em;text-transform:uppercase;cursor:pointer;font-weight:700;">Password</button>
+          <button type="button" id="pwd-mode-token" style="flex:1;padding:10px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--muted);font-family:'DM Mono',monospace;font-size:.62rem;letter-spacing:.15em;text-transform:uppercase;cursor:pointer;font-weight:700;">Token</button>
+        </div>
         <div class="pwd-strength-wrap">
           <div class="pwd-strength-lbl-row">
             <span class="pwd-strength-lbl">// Kekuatan Password</span>
@@ -1031,7 +1035,7 @@ body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(
             <span>4</span><span>25</span><span>50</span><span>75</span><span>100</span>
           </div>
         </div>
-        <div class="pwd-options-wrap">
+        <div class="pwd-options-wrap" id="pwd-charset-wrap">
           <div class="pwd-options-title">// Karakter yang Digunakan</div>
           <div class="pwd-option-row" id="opt-num" data-key="numbers">
             <div class="pwd-cb checked" id="cb-numbers"></div>
@@ -1065,6 +1069,18 @@ body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(
             </div>
             <span class="pwd-option-badge" style="background:rgba(255,45,120,.08);color:var(--accent3);border:1px solid rgba(255,45,120,.2);">32 chars</span>
           </div>
+        </div>
+        <div class="pwd-options-wrap" id="pwd-token-wrap" style="display:none;">
+          <div class="pwd-options-title">// Format Token</div>
+          <select id="token-format" style="width:100%;padding:11px 12px;border-radius:8px;background:#05060e;border:1px solid var(--border);color:#e8e8ea;font-family:'DM Mono',monospace;font-size:.72rem;margin-bottom:16px;outline:none;cursor:pointer;">
+            <option value="hex">Heksadesimal (0-9 a-f)</option>
+            <option value="base64url">Base64 URL-safe (A-Z a-z 0-9 - _)</option>
+            <option value="alnum">Alfanumerik (A-Z a-z 0-9)</option>
+            <option value="num">Angka (0-9)</option>
+          </select>
+          <div class="pwd-options-title">// Panjang Token (1–512)</div>
+          <input type="number" id="token-len" min="1" max="512" value="32" style="width:100%;padding:11px 12px;border-radius:8px;background:#05060e;border:1px solid var(--border);color:#a3e635;font-family:'Space Mono',monospace;font-size:.95rem;font-weight:700;outline:none;">
+          <div style="font-family:'DM Mono',monospace;font-size:.52rem;color:var(--muted);margin-top:10px;letter-spacing:.1em;line-height:1.5;">Dibuat dengan crypto.getRandomValues — acak aman kriptografis. Cocok untuk API key, session token, salt.</div>
         </div>
         <div class="pwd-btn-row">
           <button class="pwd-gen-btn" id="pwd-gen-btn">⚡ Generate</button>
@@ -1633,7 +1649,51 @@ function pwdCopyToClipboard() {
   });
 }
 
-$('#pwd-gen-btn').on('click', pwdGenerate);
+// ── Mode: Password / Token ──
+let pwdMode = 'pass';
+function pwdSetMode(m) {
+  pwdMode = m;
+  const pass = (m === 'pass');
+  const on = { border: '1px solid #a3e635', background: 'rgba(163,230,53,.12)', color: '#a3e635' };
+  const off = { border: '1px solid var(--border)', background: 'transparent', color: 'var(--muted)' };
+  $('#pwd-mode-pass').css(pass ? on : off);
+  $('#pwd-mode-token').css(pass ? off : on);
+  $('.pwd-strength-wrap, .pwd-len-wrap, #pwd-charset-wrap').toggle(pass);
+  $('#pwd-token-wrap').toggle(!pass);
+  $('#page-pwd .page-title').text(pass ? 'Password Generator' : 'Token Generator');
+  $('#page-pwd .page-eyebrow').text(pass ? '// Tools · Security' : '// Tools · Security · Token');
+}
+$('#pwd-mode-pass').on('click', () => pwdSetMode('pass'));
+$('#pwd-mode-token').on('click', () => pwdSetMode('token'));
+
+const TOKEN_SETS = {
+  base64url: 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_',
+  alnum: 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789',
+  num: '0123456789'
+};
+function tokenGenerate() {
+  let len = parseInt($('#token-len').val());
+  if (isNaN(len) || len < 1) len = 32;
+  len = Math.min(512, Math.max(1, len));
+  $('#token-len').val(len);
+  const fmt = $('#token-format').val();
+  let out = '';
+  if (fmt === 'hex') {
+    const bytes = new Uint8Array(Math.ceil(len / 2));
+    crypto.getRandomValues(bytes);
+    out = Array.from(bytes).map(b => b.toString(16).padStart(2, '0')).join('').slice(0, len);
+  } else {
+    const cs = TOKEN_SETS[fmt] || TOKEN_SETS.alnum;
+    const arr = new Uint32Array(len);
+    crypto.getRandomValues(arr);
+    for (let i = 0; i < len; i++) out += cs[arr[i] % cs.length];
+  }
+  pwdCurrent = out;
+  $('#pwd-output').removeClass('empty').text(out);
+  pwdAddHistory(out, out.length);
+}
+
+$('#pwd-gen-btn').on('click', () => (pwdMode === 'pass' ? pwdGenerate() : tokenGenerate()));
 $('#pwd-copy-btn').on('click', pwdCopyToClipboard);
 $('#pwd-copy-icon').on('click', pwdCopyToClipboard);
 

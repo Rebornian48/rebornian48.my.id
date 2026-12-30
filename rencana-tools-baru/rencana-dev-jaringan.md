@@ -54,9 +54,12 @@ Sumber usulan: `sumber-it-tools.md` (file `Tambahan_tools_developer_ala_IT-Tools
 > **Gelombang keenam (`/dev/`) sudah dibangun & lolos uji Playwright (4/4, 0 error konsol):**
 > - ✅ **`/dev/`** `html-wysiwyg-editor` — editor teks-kaya `contenteditable` + keluaran HTML dibersihkan `DOMPurify` (tanpa Tiptap).
 >
+> **Gelombang ketujuh (perluasan `randomizer` + `calc`) sudah dibangun & lolos uji Playwright (7/7, 0 error konsol):**
+> - ✅ **`randomizer`** Password → +mode **Token** (hex / Base64 URL-safe / alfanumerik / angka, panjang 1–512, `crypto.getRandomValues`).
+> - ✅ **`calc`** Konverter Suhu → +Rankine, Réaumur, Delisle, Newton, Rømer. **Kolom perluasan kini 7/7.**
+>
 > **Belum dibangun:** `/dev/` → `pdf-signature-checker` (pkijs, kompleks);
-> `camera-recorder` (menunggu suite Video & Audio).
-> Perluasan sisa: mode token (randomizer), suhu tambahan (calc).
+> `camera-recorder` (menunggu suite Video & Audio). Tidak ada perluasan tersisa.
 
 ---
 
@@ -238,8 +241,8 @@ Penomoran meneruskan inventaris (#96–144). Kolom **"Taruh di"** = keputusan re
 - ✅ ~~**`teks` UUID** → +opsi **ULID**.~~ (jadi)
 - ✅ ~~**`teks` Unix** → +ISO 8601 / RFC 2822 / format id-ID.~~ (jadi)
 - ✅ ~~**`teks` Hitung Kata** → +ukuran dalam **byte**.~~ (jadi)
-- ⬜ **`randomizer` Password** → +mode **token** (panjang bebas, pilih jenis karakter).
-- ⬜ **`calc` Konverter Satuan (suhu)** → +Rankine, Réaumur, Delisle, Newton, Rømer.
+- ✅ ~~**`randomizer` Password** → +mode **token**.~~ (jadi — toggle Password/Token; hex, Base64 URL-safe, alfanumerik, angka; panjang 1–512; `crypto.getRandomValues`)
+- ✅ ~~**`calc` Konverter Satuan (suhu)** → +Rankine, Réaumur, Delisle, Newton, Rømer.~~ (jadi — konversi via basis Celsius)
 
 ---
 
@@ -260,10 +263,9 @@ butuh preset format (mis. `yaml-to-json`), tambahkan pembacaan parameter ringan 
 Hampir semua JS murni → bisa **paralel** dengan Fase PDF & Video yang belum jalan. Urutan
 mengikuti dokumen sumber, disesuaikan (jwt dicoret dari "baru"; WiFi-QR dicoret dari "perluas"):
 
-1. **Gelombang A — perluasan murah (komponen sudah ada):** ✅ ULID (teks), ✅ format tanggal
-   ISO/RFC (teks), ✅ byte di hitung-kata (teks), ✅ Base64 semua berkas, ✅ JWT exp/iat/nbf (devformat).
-   ⬜ **Belum:** mode token (randomizer), hash tambahan (teks), suhu tambahan (calc). Langsung menambah
-   beberapa halaman SEO.
+1. **Gelombang A — perluasan murah (komponen sudah ada): ✅ SELESAI.** ✅ ULID (teks), ✅ format tanggal
+   ISO/RFC (teks), ✅ byte di hitung-kata (teks), ✅ Base64 semua berkas, ✅ JWT exp/iat/nbf (devformat),
+   ✅ hash tambahan MD5/SHA3/RIPEMD (teks), ✅ mode token (randomizer), ✅ suhu tambahan (calc).
 2. **Gelombang B — developer paling dicari (14): ✅ SELESAI.** ✅ Bedah URL, ✅ Konverter Basis Bilangan,
    ✅ Kalkulator Chmod, ✅ Kalkulator Subnet IPv4, ✅ Enkripsi Teks, ✅ Pembuat HMAC, ✅ Pembuat Kode
    OTP, ✅ Pembuat Kunci RSA, ✅ Konverter Format Data, ✅ Rapikan Kode, ✅ Pembuat Crontab,
@@ -327,10 +329,10 @@ menunggu suite Video & Audio.
 - **Tool baru selesai: 45 / 48** — `/dev/` 28 (dari 30 kartu native + 3 taut-silang) +
   `/jaringan/` 6 + `/teks/` 9 + `/sehari-hari/` 2. *(Gelombang kedua: 5 `/dev/`; ketiga: 3 `/teks/`;
   keempat: 4 `/dev/`; kelima: `emoji-picker` + `mac-address-lookup`; keenam: `html-wysiwyg-editor`.)*
-- **Perluasan selesai: 5 / 7** — UUID ULID, Unix ISO/RFC2822/id-ID, Hitung Kata byte, JWT exp/iat/nbf,
-  Hash +MD5/SHA3/RIPEMD. ⬜ Sisa: mode token (randomizer), suhu tambahan (calc).
+- **Perluasan selesai: 7 / 7** — UUID ULID, Unix ISO/RFC2822/id-ID, Hitung Kata byte, JWT exp/iat/nbf,
+  Hash +MD5/SHA3/RIPEMD, **mode Token (randomizer)**, **suhu +5 satuan (calc)**. ✅ **Lengkap.**
 - **Belum dibangun: `pdf-signature-checker` (pkijs, kompleks), `camera-recorder` (menunggu suite
   Video & Audio).** Suite `/teks/` & `/jaringan/` lengkap; `/dev/` tinggal cek tanda tangan PDF.
-- Verifikasi terakhir gelombang keenam: **Playwright 4/4 fungsional lulus, 0 error konsol**
-  (editor tersinkron, DOMPurify buang `<script>`/`onerror`, perintah tebal jalan).
-  Gelombang sebelumnya tetap hijau (dev kini 33 kartu, jaringan 6/6, teks 31 kartu, sehari-hari 15/15).
+- Verifikasi terakhir gelombang ketujuh: **Playwright 7/7 fungsional lulus, 0 error konsol**
+  (token hex/Base64 panjang benar + toggle UI; suhu 100 °C → 212 °F / 671,67 °R / 60 °Rø / 80 °Ré / 150 °De).
+  Gelombang sebelumnya tetap hijau (dev 33 kartu, jaringan 6/6, teks 31 kartu, sehari-hari 15/15).
