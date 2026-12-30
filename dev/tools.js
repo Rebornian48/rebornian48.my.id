@@ -863,6 +863,62 @@ res.push({label:c.label,ops:ops/(el/1000)})}catch(e){res.push({label:c.label,err
     return { node, cleanup: stop };
   }
 
+  // Editor HTML Visual (WYSIWYG) — contenteditable + DOMPurify (tanpa pustaka berat)
+  function htmlEditor() {
+    const ed = h("div", {
+      contenteditable: "true", spellcheck: "false",
+      style: "border:1px solid var(--border);border-radius:8px;padding:12px 14px;min-height:200px;max-height:420px;overflow:auto;background:var(--surface);line-height:1.6;outline:none"
+    });
+    ed.innerHTML = "<h2>Judul contoh</h2><p>Mulai menulis di sini. Coba teks <b>tebal</b>, <i>miring</i>, <u>garis bawah</u>, dan <a href=\"https://example.com\">tautan</a>.</p><ul><li>Poin pertama</li><li>Poin kedua</li></ul>";
+    const out = h("textarea", { class: "mono", readonly: true, spellcheck: "false", style: "min-height:150px;width:100%" });
+    const src = h("textarea", { class: "mono", spellcheck: "false", placeholder: "Tempel/edit HTML lalu klik \"Terapkan ke editor\"…", style: "min-height:120px;width:100%" });
+    let ready = false;
+    const san = (html) => (ready && window.DOMPurify) ? window.DOMPurify.sanitize(html) : html;
+    const pretty = (html) => html.replace(/(<\/(?:h1|h2|h3|h4|p|ul|ol|li|blockquote|pre|hr)>)/g, "$1\n").replace(/\n{2,}/g, "\n").trim();
+    const sync = () => { out.value = pretty(san(ed.innerHTML)); };
+    const exec = (cmd, val) => { ed.focus(); try { document.execCommand(cmd, false, val); } catch (e) {} sync(); };
+    const tb = (icon, title, cmd, val) => h("button", { class: "btn sm", type: "button", title, onmousedown: (e) => e.preventDefault(), onclick: () => exec(cmd, val) }, typeof icon === "string" && icon[0] === "<" ? null : h("i", { class: icon }));
+    const tbTxt = (txt, title, cmd, val) => h("button", { class: "btn sm", type: "button", title, style: "font-weight:700;min-width:30px", onmousedown: (e) => e.preventDefault(), onclick: () => exec(cmd, val) }, txt);
+    const linkUrl = h("input", { class: "txt", type: "url", placeholder: "https://…", style: "width:150px" });
+    const bar = h("div", { class: "row", style: "flex-wrap:wrap;gap:4px" },
+      tb("fa-solid fa-bold", "Tebal", "bold"),
+      tb("fa-solid fa-italic", "Miring", "italic"),
+      tb("fa-solid fa-underline", "Garis bawah", "underline"),
+      tb("fa-solid fa-strikethrough", "Coret", "strikeThrough"),
+      tbTxt("H1", "Judul 1", "formatBlock", "<h1>"),
+      tbTxt("H2", "Judul 2", "formatBlock", "<h2>"),
+      tbTxt("H3", "Judul 3", "formatBlock", "<h3>"),
+      tbTxt("¶", "Paragraf", "formatBlock", "<p>"),
+      tb("fa-solid fa-list-ul", "Daftar titik", "insertUnorderedList"),
+      tb("fa-solid fa-list-ol", "Daftar angka", "insertOrderedList"),
+      tb("fa-solid fa-quote-right", "Kutipan", "formatBlock", "<blockquote>"),
+      tb("fa-solid fa-code", "Blok kode", "formatBlock", "<pre>"),
+      tb("fa-solid fa-ruler-horizontal", "Garis pemisah", "insertHorizontalRule"),
+      tb("fa-solid fa-eraser", "Hapus format", "removeFormat"),
+      tb("fa-solid fa-rotate-left", "Urungkan", "undo"),
+      tb("fa-solid fa-rotate-right", "Ulangi", "redo"));
+    const linkBar = h("div", { class: "row", style: "gap:6px;margin-top:6px;align-items:center" },
+      h("span", { class: "hint" }, "Tautan:"), linkUrl,
+      h("button", { class: "btn sm", type: "button", onmousedown: (e) => e.preventDefault(), onclick: () => { const u = linkUrl.value.trim(); if (u) exec("createLink", u); } }, h("i", { class: "fa-solid fa-link" }), " Tautkan pilihan"),
+      h("button", { class: "btn sm", type: "button", onmousedown: (e) => e.preventDefault(), onclick: () => exec("unlink") }, "Lepas tautan"));
+    ed.addEventListener("input", debounce(sync, 150));
+    const applyBtn = h("button", { class: "btn sm pri", onclick: () => { ed.innerHTML = san(src.value); sync(); toast("HTML diterapkan"); } }, h("i", { class: "fa-solid fa-arrow-up" }), " Terapkan ke editor");
+    (async () => { try { await need("purify.min.js"); } catch (e) {} ready = true; sync(); })();
+    return h("div", { class: "card" },
+      bar, linkBar,
+      h("div", { style: "margin-top:10px" }, ed),
+      h("div", { class: "row", style: "justify-content:space-between;margin-top:14px" },
+        h("span", { class: "lbl" }, "Sumber HTML (dibersihkan DOMPurify)"),
+        h("div", { class: "row", style: "gap:6px" },
+          h("button", { class: "btn sm", onclick: () => copyText(out.value) }, h("i", { class: "fa-regular fa-copy" }), " Salin"),
+          h("button", { class: "btn sm", onclick: () => download("konten.html", out.value, "text/html") }, h("i", { class: "fa-solid fa-download" }), " Unduh"))),
+      out,
+      h("div", { class: "row", style: "justify-content:space-between;margin-top:14px" },
+        h("span", { class: "lbl" }, "Impor HTML"), applyBtn),
+      src,
+      h("p", { class: "hint", style: "margin-top:8px" }, "Editor teks-kaya memakai contenteditable bawaan browser; keluaran HTML dibersihkan dengan DOMPurify (skrip & atribut berbahaya dibuang). Semua diproses di perangkat."));
+  }
+
   Suite.start({
     app: "Developer & Keamanan",
     title: ["Developer &", "Keamanan"],
@@ -902,6 +958,7 @@ res.push({label:c.label,ops:ops/(el/1000)})}catch(e){res.push({label:c.label,err
         { slug: "json-diff", name: "Bandingkan JSON", icon: "fa-solid fa-code-compare", desc: "Lihat perbedaan dua JSON (tambah/ubah/hapus).", kw: "json diff bandingkan beda compare perbedaan", build: jsonDiff },
         { slug: "docker-compose-converter", name: "Docker Run → Compose", icon: "fa-brands fa-docker", desc: "Ubah perintah docker run jadi docker-compose.yml.", kw: "docker compose run convert yaml kontainer", build: dockerComposeConverter },
         { slug: "benchmark-builder", name: "Uji Kecepatan Kode", icon: "fa-solid fa-gauge-high", desc: "Bandingkan kecepatan cuplikan JS (ops/detik).", kw: "benchmark performa kecepatan ops speed uji js", build: benchmarkBuilder },
+        { slug: "html-wysiwyg-editor", name: "Editor HTML Visual", icon: "fa-solid fa-pen-to-square", desc: "Tulis teks-kaya → HTML bersih (DOMPurify).", kw: "html wysiwyg editor rich text visual dompurify sanitize", build: htmlEditor },
       ] },
       { g: "Referensi", items: [
         { slug: "git-cheatsheet", name: "Contekan Git", icon: "fa-brands fa-git-alt", desc: "Perintah git penting dengan penjelasan Bahasa Indonesia.", kw: "git cheatsheet contekan perintah command", build: gitCheat },

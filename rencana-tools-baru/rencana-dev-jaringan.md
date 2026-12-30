@@ -51,8 +51,11 @@ Sumber usulan: `sumber-it-tools.md` (file `Tambahan_tools_developer_ala_IT-Tools
 > - ✅ **`/jaringan/`** `mac-address-lookup` (OUI IEEE via nmap-mac-prefixes, ~39 rb vendor, ~1,1 MB; + deteksi LAA/multicast).
 > - Suite `/teks/` & `/jaringan/` kini **lengkap**.
 >
-> **Belum dibangun (butuh library besar):** `/dev/` → `html-wysiwyg-editor` (Tiptap),
-> `pdf-signature-checker` (pkijs, sulit); `camera-recorder` (menunggu suite Video & Audio).
+> **Gelombang keenam (`/dev/`) sudah dibangun & lolos uji Playwright (4/4, 0 error konsol):**
+> - ✅ **`/dev/`** `html-wysiwyg-editor` — editor teks-kaya `contenteditable` + keluaran HTML dibersihkan `DOMPurify` (tanpa Tiptap).
+>
+> **Belum dibangun:** `/dev/` → `pdf-signature-checker` (pkijs, kompleks);
+> `camera-recorder` (menunggu suite Video & Audio).
 > Perluasan sisa: mode token (randomizer), suhu tambahan (calc).
 
 ---
@@ -185,7 +188,7 @@ Penomoran meneruskan inventaris (#96–144). Kolom **"Taruh di"** = keputusan re
 | ✅ jadi | 120 | ~~`svg-placeholder`~~ | Pembuat Placeholder SVG | JS murni | Mudah |
 | ✅ jadi | 123 | ~~`list-converter`~~ | Olah Daftar | JS murni | Mudah |
 | ✅ jadi | 112 | ~~`docker-compose-converter`~~ | Docker Run → Compose | `composerize` (self-host) | Sedang |
-| ⬜ belum | 121 | `html-wysiwyg-editor` | Editor HTML Visual | `Tiptap` + `DOMPurify` (sudah ada) | Sedang |
+| ✅ jadi | 121 | ~~`html-wysiwyg-editor`~~ | Editor HTML Visual | `contenteditable` + `DOMPurify` (tanpa Tiptap) | Sedang |
 | ✅ jadi | 126 | ~~`benchmark-builder`~~ | Uji Kecepatan Kode | `performance.now` + Web Worker (JS murni) | Sedang |
 | ✅ jadi | — | ~~`base64-file`~~ | Base64 Berkas (semua jenis) *(perluas dari sumber #42)* | FileReader/Blob | Mudah |
 
@@ -270,11 +273,11 @@ mengikuti dokumen sumber, disesuaikan (jwt dicoret dari "baru"; WiFi-QR dicoret 
    MAC gen, ULA, port) + ✅ teks (NATO, Romawi, numeronym, teks⇄biner) + ✅ kalkulator (ekspresi,
    ETA) + ✅ referensi (Git/Regex cheatsheet, HTTP status, MIME, keycode, SafeLink, OG meta,
    SVG placeholder, info perangkat, normalisasi email, olah daftar) + ✅ ASCII art, ✅ cek nomor
-   telepon, ✅ cek IBAN. ⬜ **Belum:** emoji picker (menunggu dataset emojibase).
+   telepon, ✅ cek IBAN, ✅ pemilih emoji (emojibase `ms`), ✅ cari vendor MAC (OUI IEEE). **Semua selesai.**
 4. **Gelombang D — sedang & sulit (6):** ✅ Docker→Compose, ✅ Uji Kecepatan Kode, ✅ Bandingkan JSON,
-   ✅ Bedah User-Agent, ✅ Cari Vendor MAC (OUI IEEE ~39 rb), ✅ Pemilih Emoji (emojibase `ms`).
-   ⬜ **Belum:** Editor HTML Visual (Tiptap), Kamera & Perekam Video (menunggu suite Video & Audio),
-   **Cek Tanda Tangan PDF** (sulit, pkijs).
+   ✅ Bedah User-Agent, ✅ Cari Vendor MAC (OUI IEEE ~39 rb), ✅ Pemilih Emoji (emojibase `ms`),
+   ✅ Editor HTML Visual (contenteditable + DOMPurify, tanpa Tiptap).
+   ⬜ **Belum:** Kamera & Perekam Video (menunggu suite Video & Audio), **Cek Tanda Tangan PDF** (sulit, pkijs).
 
 **Rekomendasi membangun per suite:** buat `/dev/` dulu (Gelombang A perluasan + B inti),
 lalu `/jaringan/`, lalu titipkan 9 teks + 2 kalkulator ke suite yang sudah ada, `camera-recorder`
@@ -321,13 +324,13 @@ menunggu suite Video & Audio.
 - Semua tetap **jalan di browser, tanpa server, tanpa build step.**
 
 ### Progres pembangunan (per 30 Des 2026)
-- **Tool baru selesai: 44 / 48** — `/dev/` 27 (dari 29 kartu native + 3 taut-silang) +
+- **Tool baru selesai: 45 / 48** — `/dev/` 28 (dari 30 kartu native + 3 taut-silang) +
   `/jaringan/` 6 + `/teks/` 9 + `/sehari-hari/` 2. *(Gelombang kedua: 5 `/dev/`; ketiga: 3 `/teks/`;
-  keempat: 4 `/dev/`; kelima: `emoji-picker` `/teks/` + `mac-address-lookup` `/jaringan/`.)*
+  keempat: 4 `/dev/`; kelima: `emoji-picker` + `mac-address-lookup`; keenam: `html-wysiwyg-editor`.)*
 - **Perluasan selesai: 5 / 7** — UUID ULID, Unix ISO/RFC2822/id-ID, Hitung Kata byte, JWT exp/iat/nbf,
   Hash +MD5/SHA3/RIPEMD. ⬜ Sisa: mode token (randomizer), suhu tambahan (calc).
-- **Belum dibangun: `html-wysiwyg-editor` (Tiptap), `pdf-signature-checker` (pkijs, sulit),
-  `camera-recorder` (menunggu suite Video & Audio).** Suite `/teks/` & `/jaringan/` kini lengkap.
-- Verifikasi terakhir gelombang kelima: **Playwright 8/8 fungsional lulus, 0 error konsol**
-  (emoji 1906 render + cari "kucing" + klik salin; MAC Cisco, LAA+multicast, prefix tak dikenal).
-  Gelombang sebelumnya tetap hijau (dev 32 kartu, jaringan kini 6/6, teks kini 31 kartu, sehari-hari 15/15).
+- **Belum dibangun: `pdf-signature-checker` (pkijs, kompleks), `camera-recorder` (menunggu suite
+  Video & Audio).** Suite `/teks/` & `/jaringan/` lengkap; `/dev/` tinggal cek tanda tangan PDF.
+- Verifikasi terakhir gelombang keenam: **Playwright 4/4 fungsional lulus, 0 error konsol**
+  (editor tersinkron, DOMPurify buang `<script>`/`onerror`, perintah tebal jalan).
+  Gelombang sebelumnya tetap hijau (dev kini 33 kartu, jaringan 6/6, teks 31 kartu, sehari-hari 15/15).
