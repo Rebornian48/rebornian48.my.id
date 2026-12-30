@@ -50,6 +50,13 @@ textarea:focus{border-color:var(--accent)}
 .ok{color:var(--good)}.bad{color:var(--crit)}
 .jwt-grid{display:grid;gap:14px}@media(min-width:720px){.jwt-grid{grid-template-columns:1fr 1fr}}
 .jwt-box h4{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:6px}
+.jwt-time{margin-top:14px;background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:14px}
+.jwt-trow{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid var(--border);font-size:13px}
+.jwt-trow:last-child{border-bottom:none}
+.jwt-tk{color:var(--muted)}.jwt-tk code{font-size:11px;background:var(--surface);padding:1px 5px;border-radius:5px;border:1px solid var(--border)}
+.jwt-tv{font-weight:600;text-align:right;font-family:"JetBrains Mono",monospace;font-size:12px}
+.jwt-badge{font-size:11px;font-weight:800;margin-left:8px;letter-spacing:.02em}
+.jwt-badge.ok{color:var(--good)}.jwt-badge.bad{color:var(--crit)}.jwt-badge.warn{color:#d9a400}
 pre{font-family:"JetBrains Mono",monospace;font-size:12.5px;background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:14px;overflow:auto;white-space:pre-wrap;word-break:break-word;min-height:120px}
 /* Diff */
 .diff-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0 14px}
@@ -252,6 +259,7 @@ pre{font-family:"JetBrains Mono",monospace;font-size:12.5px;background:var(--sur
       <div class="jwt-box"><h4>Header</h4><pre id="jwt-head"></pre></div>
       <div class="jwt-box"><h4>Payload</h4><pre id="jwt-pay"></pre></div>
     </div>
+    <div id="jwt-time"></div>
     <p style="font-size:12px;color:var(--muted);margin-top:12px">Hanya men-decode (tidak memverifikasi signature). Jangan tempel token produksi/rahasia di tool publik.</p>
   </div>
 
@@ -449,17 +457,39 @@ pre{font-family:"JetBrains Mono",monospace;font-size:12.5px;background:var(--sur
   $('#u-copy').addEventListener('click',function(){copy($('#u-code'),this)});
   // JWT
   function b64urlDec(s){s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return decodeURIComponent(escape(atob(s)))}
+  function jwtFmtTs(sec){return new Date(sec*1000).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'medium'})}
+  function jwtRel(sec){
+    var diff=sec*1000-Date.now(),past=diff<0,s=Math.abs(diff)/1000,o;
+    if(s<60)o=Math.round(s)+' detik';else if(s<3600)o=Math.round(s/60)+' menit';
+    else if(s<86400)o=Math.round(s/3600)+' jam';else if(s<2592000)o=Math.round(s/86400)+' hari';
+    else if(s<31536000)o=Math.round(s/2592000)+' bulan';else o=Math.round(s/31536000)+' tahun';
+    return o+(past?' lalu':' lagi');
+  }
+  function renderJwtTime(pay){
+    var el=$('#jwt-time');el.innerHTML='';
+    var rows=[],now=Date.now()/1000;
+    function add(key,label,sec){if(typeof sec!=='number')return;rows.push('<div class="jwt-trow"><span class="jwt-tk">'+label+' <code>'+key+'</code></span><span class="jwt-tv">'+jwtFmtTs(sec)+' · '+jwtRel(sec)+'</span></div>')}
+    add('iat','Diterbitkan',pay.iat);
+    add('nbf','Berlaku sejak',pay.nbf);
+    add('exp','Kedaluwarsa',pay.exp);
+    if(!rows.length)return;
+    var badge='';
+    if(typeof pay.exp==='number')badge=pay.exp<now?'<span class="jwt-badge bad">● Kedaluwarsa</span>':'<span class="jwt-badge ok">● Masih berlaku</span>';
+    if(typeof pay.nbf==='number'&&pay.nbf>now)badge='<span class="jwt-badge warn">● Belum berlaku</span>';
+    el.innerHTML='<div class="jwt-box jwt-time"><h4 style="display:flex;justify-content:space-between;align-items:center">Klaim waktu'+badge+'</h4>'+rows.join('')+'</div>';
+  }
   $('#jwt-in').addEventListener('input',function(){
     var p=this.value.trim().split('.');
-    if(this.value.trim()===''){$('#jwt-head').textContent='';$('#jwt-pay').textContent='';$('#jwt-status').innerHTML='';return}
-    if(p.length<2){$('#jwt-status').innerHTML='<span class="bad">✗ Format JWT harus header.payload.signature</span>';return}
+    if(this.value.trim()===''){$('#jwt-head').textContent='';$('#jwt-pay').textContent='';$('#jwt-status').innerHTML='';$('#jwt-time').innerHTML='';return}
+    if(p.length<2){$('#jwt-status').innerHTML='<span class="bad">✗ Format JWT harus header.payload.signature</span>';$('#jwt-time').innerHTML='';return}
     try{
       $('#jwt-head').textContent=JSON.stringify(JSON.parse(b64urlDec(p[0])),null,2);
       var pay=JSON.parse(b64urlDec(p[1]));
       $('#jwt-pay').textContent=JSON.stringify(pay,null,2);
-      var extra='';if(pay.exp){var d=new Date(pay.exp*1000);extra=' · exp '+d.toLocaleString('id-ID')+(d<new Date()?' (KEDALUWARSA)':'')}
-      $('#jwt-status').innerHTML='<span class="ok">✓ Ter-decode'+extra+'</span>';
-    }catch(e){$('#jwt-status').innerHTML='<span class="bad">✗ Gagal decode: '+e.message+'</span>'}
+      renderJwtTime(pay);
+      var expired=(typeof pay.exp==='number'&&pay.exp<Date.now()/1000);
+      $('#jwt-status').innerHTML='<span class="ok">✓ Ter-decode</span>'+(expired?' <span class="bad">· token kedaluwarsa</span>':'');
+    }catch(e){$('#jwt-status').innerHTML='<span class="bad">✗ Gagal decode: '+e.message+'</span>';$('#jwt-time').innerHTML=''}
   });
   // Diff
   function dnorm(s){if($('#ws').checked)s=s.replace(/\s+/g,' ').trim();if($('#ci').checked)s=s.toLowerCase();return s}

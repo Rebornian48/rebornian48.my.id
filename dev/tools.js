@@ -459,6 +459,274 @@
     return h("div", { class: "card" }, h("div", { class: "row" }, q, extra || null), wrap);
   }
 
+  // ====== GELOMBANG B — alat dengan pustaka di-self-host (assets/vendor) ======
+  const VENDOR = "/assets/vendor/";
+  const shortErr = (e) => String((e && e.message) || e).split("\n")[0].slice(0, 220);
+  // lazy loader per-pustaka (cache promise)
+  const _p = {};
+  const need = (file) => _p[file] || (_p[file] = load(VENDOR + file));
+  const needFmt = () => Promise.all([need("js-yaml.min.js"), need("smol-toml.min.js"), need("fast-xml-parser.min.js")]);
+
+  // 21. Konverter Format Data (JSON / YAML / TOML / XML)
+  function dataFormatConverter() {
+    const FORMATS = [["json", "JSON"], ["yaml", "YAML"], ["toml", "TOML"], ["xml", "XML"]];
+    let from = "json", to = "yaml";
+    const inp = h("textarea", { class: "mono", placeholder: "Tempel data di sini…", spellcheck: "false", style: "min-height:240px" });
+    const out = h("textarea", { class: "out mono", readonly: true, placeholder: "Hasil…", style: "min-height:240px" });
+    const msg = h("span", { class: "hint" });
+    const mkSel = (val, on) => { const s = h("select"); FORMATS.forEach(([v, t]) => s.append(h("option", { value: v }, t))); s.value = val; s.addEventListener("change", () => on(s.value)); return s; };
+    const sFrom = mkSel(from, v => { from = v; run(); });
+    const sTo = mkSel(to, v => { to = v; run(); });
+    function parseIn(text, fmt) {
+      if (fmt === "json") return JSON.parse(text);
+      if (fmt === "yaml") return window.jsyaml.load(text);
+      if (fmt === "toml") return window.smolToml.parse(text);
+      const p = new window.fxp.XMLParser({ ignoreAttributes: false, attributeNamePrefix: "@_", parseAttributeValue: true, parseTagValue: true, trimValues: true });
+      return p.parse(text);
+    }
+    function serialize(obj, fmt) {
+      if (fmt === "json") return JSON.stringify(obj, null, 2);
+      if (fmt === "yaml") return window.jsyaml.dump(obj, { indent: 2, lineWidth: -1, noRefs: true });
+      if (fmt === "toml") return window.smolToml.stringify(obj);
+      const b = new window.fxp.XMLBuilder({ ignoreAttributes: false, attributeNamePrefix: "@_", format: true, indentBy: "  " });
+      return b.build(obj);
+    }
+    async function run() {
+      const text = inp.value.trim();
+      if (!text) { out.value = ""; msg.textContent = ""; return; }
+      msg.textContent = "Memuat…"; msg.style.color = "";
+      try { await needFmt(); } catch (e) { msg.textContent = "⚠ Gagal memuat pustaka."; msg.style.color = "var(--crit)"; return; }
+      try {
+        out.value = serialize(parseIn(text, from), to);
+        msg.textContent = from === to ? "Dirapikan." : (from.toUpperCase() + " → " + to.toUpperCase() + " berhasil."); msg.style.color = "var(--ok)";
+      } catch (e) { out.value = ""; msg.textContent = "⚠ " + shortErr(e); msg.style.color = "var(--crit)"; }
+    }
+    function swap() { const v = sFrom.value; sFrom.value = sTo.value; sTo.value = v; from = sFrom.value; to = sTo.value; run(); }
+    function sample() {
+      inp.value = '{\n  "nama": "Contoh Proyek",\n  "versi": 2,\n  "aktif": true,\n  "tags": ["web", "alat"],\n  "penulis": { "nama": "Budi", "kota": "Bandung" }\n}';
+      sFrom.value = "json"; from = "json"; run();
+    }
+    inp.addEventListener("input", debounce(run, 220));
+    return h("div", { class: "card" },
+      h("div", { class: "opts" },
+        h("label", { class: "field", style: "gap:5px" }, h("span", { class: "lbl" }, "Dari"), sFrom),
+        h("button", { class: "btn sm", onclick: swap, title: "Tukar arah", type: "button" }, h("i", { class: "fa-solid fa-right-left" })),
+        h("label", { class: "field", style: "gap:5px" }, h("span", { class: "lbl" }, "Ke"), sTo),
+        h("button", { class: "btn sm", onclick: sample, type: "button" }, h("i", { class: "fa-solid fa-flask" }), " Contoh"), msg),
+      h("div", { class: "io", style: "margin-top:12px" },
+        h("div", { class: "col" }, h("span", { class: "lbl" }, "Masukan"), inp),
+        h("div", { class: "col" }, h("span", { class: "lbl" }, "Hasil"), out, actions(() => out.value))),
+      h("p", { class: "hint", style: "margin-top:10px" }, "TOML & XML butuh satu objek akar. Nilai yang tak bisa diwakili format tujuan akan ditandai sebagai galat."),
+      privacyNote());
+  }
+
+  // 22. Rapikan Kode (SQL / JSON / XML / YAML)
+  function codeFormatter() {
+    const LANGS = [["sql", "SQL"], ["json", "JSON"], ["xml", "XML"], ["yaml", "YAML"]];
+    const DIALECTS = [["sql", "Standar SQL"], ["mysql", "MySQL"], ["mariadb", "MariaDB"], ["postgresql", "PostgreSQL"], ["sqlite", "SQLite"], ["bigquery", "BigQuery"], ["db2", "Db2"], ["plsql", "Oracle PL/SQL"], ["tsql", "SQL Server (T-SQL)"], ["spark", "Spark"], ["redshift", "Redshift"]];
+    let lang = "sql", dialect = "sql", indent = "2", kwUpper = true;
+    const inp = h("textarea", { class: "mono", placeholder: "Tempel kode…", spellcheck: "false", style: "min-height:260px" });
+    const out = h("textarea", { class: "out mono", readonly: true, style: "min-height:260px" });
+    const msg = h("span", { class: "hint" });
+    const mk = (choices, val, on) => { const s = h("select"); choices.forEach(([v, t]) => s.append(h("option", { value: v }, t))); s.value = val; s.addEventListener("change", () => on(s.value)); return s; };
+    const sLang = mk(LANGS, lang, v => { lang = v; syncVis(); run(); });
+    const sDia = mk(DIALECTS, dialect, v => { dialect = v; run(); });
+    const sInd = mk([["2", "2 spasi"], ["4", "4 spasi"], ["tab", "Tab"]], indent, v => { indent = v; run(); });
+    const kwChk = h("input", { type: "checkbox" }); kwChk.checked = kwUpper; kwChk.addEventListener("change", () => { kwUpper = kwChk.checked; run(); });
+    const diaWrap = h("label", { class: "field", style: "gap:5px" }, h("span", { class: "lbl" }, "Dialek SQL"), sDia);
+    const kwWrap = h("label", { class: "chk" }, kwChk, "Kata kunci HURUF BESAR");
+    function syncVis() { const sql = lang === "sql"; diaWrap.style.display = sql ? "" : "none"; kwWrap.style.display = sql ? "" : "none"; }
+    const istr = () => indent === "tab" ? "\t" : " ".repeat(+indent);
+    async function fmtXml(text) {
+      await need("fast-xml-parser.min.js");
+      const common = { ignoreAttributes: false, attributeNamePrefix: "@_", preserveOrder: true, commentPropName: "#comment", cdataPropName: "#cdata", trimValues: true, parseTagValue: false, parseAttributeValue: false };
+      const parsed = new window.fxp.XMLParser(common).parse(text);
+      return new window.fxp.XMLBuilder(Object.assign({}, common, { format: true, indentBy: istr(), suppressEmptyNode: false })).build(parsed).replace(/\n\s*\n/g, "\n").trimEnd();
+    }
+    async function run() {
+      const text = inp.value; if (!text.trim()) { out.value = ""; msg.textContent = ""; return; }
+      msg.textContent = "Memuat…"; msg.style.color = "";
+      try {
+        let res;
+        if (lang === "json") { res = JSON.stringify(JSON.parse(text), null, indent === "tab" ? "\t" : +indent); }
+        else if (lang === "sql") { await need("sql-formatter.min.js"); res = window.sqlFormatter.format(text, { language: dialect, tabWidth: indent === "tab" ? 4 : +indent, useTabs: indent === "tab", keywordCase: kwUpper ? "upper" : "preserve" }); }
+        else if (lang === "yaml") { await need("js-yaml.min.js"); res = window.jsyaml.dump(window.jsyaml.load(text), { indent: indent === "tab" ? 2 : +indent, lineWidth: -1, noRefs: true }).trimEnd(); }
+        else { res = await fmtXml(text); }
+        out.value = res; msg.textContent = "Dirapikan."; msg.style.color = "var(--ok)";
+      } catch (e) { out.value = ""; msg.textContent = "⚠ " + shortErr(e); msg.style.color = "var(--crit)"; }
+    }
+    inp.addEventListener("input", debounce(run, 240));
+    syncVis();
+    return h("div", { class: "card" },
+      h("div", { class: "opts" },
+        h("label", { class: "field", style: "gap:5px" }, h("span", { class: "lbl" }, "Bahasa"), sLang),
+        diaWrap,
+        h("label", { class: "field", style: "gap:5px" }, h("span", { class: "lbl" }, "Indentasi"), sInd),
+        kwWrap, msg),
+      h("div", { class: "io", style: "margin-top:12px" },
+        h("div", { class: "col" }, h("span", { class: "lbl" }, "Masukan"), inp),
+        h("div", { class: "col" }, h("span", { class: "lbl" }, "Hasil"), out, actions(() => out.value))),
+      privacyNote("YAML indentasi tab dipaksa 2 spasi (YAML tak boleh pakai tab)."));
+  }
+
+  // 23. Pembuat Crontab
+  function crontabGenerator() {
+    const FIELDS = [["Menit", "0-59"], ["Jam", "0-23"], ["Tanggal", "1-31"], ["Bulan", "1-12"], ["Hari pekan", "0-6 · Min=0"]];
+    const PRESETS = [["* * * * *", "Tiap menit"], ["*/5 * * * *", "Tiap 5 menit"], ["0 * * * *", "Tiap awal jam"], ["0 0 * * *", "Tiap tengah malam"], ["30 7 * * 1-5", "07.30 Sen–Jum"], ["0 9 * * 1-5", "09.00 Sen–Jum"], ["0 0 * * 0", "Tiap Minggu, 00.00"], ["0 0 1 * *", "Awal tiap bulan"], ["*/15 9-17 * * 1-5", "Tiap 15 mnt, jam kerja"]];
+    const cells = FIELDS.map(() => h("input", { class: "txt mono", value: "*", style: "width:72px;text-align:center" }));
+    const expr = h("input", { class: "txt mono", value: "* * * * *", style: "flex:1;min-width:200px;font-size:16px" });
+    const expl = h("div", { class: "card", style: "margin:0;background:var(--chip, rgba(127,127,127,.08));font-size:16px;line-height:1.5" }, "…");
+    function fromCells() { expr.value = cells.map(c => (c.value.trim() || "*")).join(" "); explain(); }
+    function toCells() { const p = expr.value.trim().split(/\s+/); if (p.length === 5) cells.forEach((c, i) => c.value = p[i]); explain(); }
+    async function explain() {
+      const e = expr.value.trim();
+      try { await need("cronstrue-i18n.min.js"); } catch { expl.textContent = "Gagal memuat pustaka."; return; }
+      try { expl.innerHTML = '<i class="fa-solid fa-clock" style="margin-right:8px;color:var(--accent)"></i>' + esc(window.cronstrue.toString(e, { locale: "id", use24HourTimeFormat: true, throwExceptionOnParseError: true })); expl.style.color = ""; }
+      catch (err) { expl.innerHTML = '<i class="fa-solid fa-triangle-exclamation" style="margin-right:8px"></i>Ekspresi tidak valid (butuh 5 kolom dipisah spasi).'; expl.style.color = "var(--crit)"; }
+    }
+    cells.forEach(c => c.addEventListener("input", fromCells));
+    expr.addEventListener("input", toCells);
+    const cellRow = h("div", { class: "row", style: "gap:10px;flex-wrap:wrap" }, ...FIELDS.map((f, i) => h("label", { class: "field", style: "gap:4px" }, h("span", { class: "lbl" }, f[0]), cells[i], h("span", { class: "hint", style: "font-size:11px" }, f[1]))));
+    const chips = h("div", { class: "row", style: "gap:8px;flex-wrap:wrap;margin-top:4px" }, ...PRESETS.map(([v, t]) => h("button", { class: "chip", type: "button", title: v, onclick: () => { expr.value = v; toCells(); } }, t)));
+    setTimeout(explain, 0);
+    return h("div", { class: "card" },
+      cellRow,
+      h("div", { class: "row", style: "gap:10px;margin:14px 0 6px;align-items:center" }, h("span", { class: "lbl" }, "Ekspresi"), expr, actions(() => expr.value)),
+      expl,
+      h("div", { class: "grp", style: "margin-top:16px" }, "Contoh cepat"), chips,
+      h("p", { class: "hint", style: "margin-top:14px" }, "Format standar 5 kolom: menit jam tanggal bulan hari-pekan. Simbol: ", h("code", { class: "mono" }, "*"), " semua · ", h("code", { class: "mono" }, "*/n"), " tiap n · ", h("code", { class: "mono" }, "a-b"), " rentang · ", h("code", { class: "mono" }, "a,b"), " daftar."));
+  }
+
+  // 24. Bcrypt — Hash & Cek
+  function bcryptTool() {
+    const bc = () => (window.dcodeIO && window.dcodeIO.bcrypt) || window.bcrypt;
+    // -- hash --
+    const pw = h("input", { class: "txt", type: "text", placeholder: "teks / kata sandi", spellcheck: "false", style: "flex:1" });
+    let rounds = 10;
+    const rSel = h("select"); [4, 6, 8, 10, 12, 14].forEach(r => rSel.append(h("option", { value: r }, "cost " + r + (r >= 13 ? " (lambat)" : "")))); rSel.value = "10"; rSel.addEventListener("change", () => rounds = +rSel.value);
+    const hOut = h("textarea", { class: "out mono", readonly: true, style: "min-height:64px" });
+    const hMsg = h("span", { class: "hint" });
+    const hBtn = h("button", { class: "btn sm pri", type: "button" }, h("i", { class: "fa-solid fa-hashtag" }), " Buat hash");
+    async function doHash() {
+      if (!pw.value) { hMsg.textContent = "Isi teks dulu."; hMsg.style.color = ""; return; }
+      hMsg.textContent = "Memuat…"; hMsg.style.color = ""; hBtn.disabled = true;
+      try { await need("bcrypt.min.js"); } catch { hMsg.textContent = "⚠ Gagal memuat pustaka."; hMsg.style.color = "var(--crit)"; hBtn.disabled = false; return; }
+      hMsg.textContent = "Membuat…";
+      bc().hash(pw.value, rounds, (err, hash) => {
+        hBtn.disabled = false;
+        if (err) { hMsg.textContent = "⚠ " + err.message; hMsg.style.color = "var(--crit)"; return; }
+        hOut.value = hash; hMsg.textContent = "Selesai (cost " + rounds + ")."; hMsg.style.color = "var(--ok)";
+      });
+    }
+    hBtn.addEventListener("click", doHash);
+    // -- check --
+    const cPw = h("input", { class: "txt", type: "text", placeholder: "teks / kata sandi", spellcheck: "false", style: "flex:1" });
+    const cHash = h("input", { class: "txt mono", placeholder: "$2a$10$…", spellcheck: "false", style: "flex:1" });
+    const cMsg = h("span", { class: "hint" });
+    const cBtn = h("button", { class: "btn sm", type: "button" }, h("i", { class: "fa-solid fa-check-double" }), " Cocokkan");
+    async function doCheck() {
+      if (!cPw.value || !cHash.value) { cMsg.textContent = "Isi teks & hash."; cMsg.style.color = ""; return; }
+      cMsg.textContent = "Memuat…"; cMsg.style.color = ""; cBtn.disabled = true;
+      try { await need("bcrypt.min.js"); } catch { cMsg.textContent = "⚠ Gagal memuat pustaka."; cMsg.style.color = "var(--crit)"; cBtn.disabled = false; return; }
+      bc().compare(cPw.value, cHash.value.trim(), (err, ok) => {
+        cBtn.disabled = false;
+        if (err) { cMsg.innerHTML = '<span style="color:var(--crit)">⚠ hash tidak valid</span>'; return; }
+        cMsg.innerHTML = ok ? '<span style="color:var(--ok)"><i class="fa-solid fa-circle-check"></i> Cocok</span>' : '<span style="color:var(--crit)"><i class="fa-solid fa-circle-xmark"></i> Tidak cocok</span>';
+      });
+    }
+    cBtn.addEventListener("click", doCheck);
+    return h("div", { class: "card" },
+      h("div", { class: "grp" }, "Buat hash"),
+      h("div", { class: "row", style: "gap:10px;align-items:flex-end;flex-wrap:wrap;margin-top:8px" }, pw, h("label", { class: "field", style: "gap:5px" }, h("span", { class: "lbl" }, "Cost"), rSel), hBtn),
+      h("div", { class: "col", style: "margin-top:10px" }, hOut, h("div", { class: "row" }, actions(() => hOut.value), hMsg)),
+      h("hr", { style: "border:none;border-top:1px solid var(--line);margin:18px 0" }),
+      h("div", { class: "grp" }, "Cek teks vs hash"),
+      h("div", { class: "row", style: "gap:10px;align-items:flex-end;flex-wrap:wrap;margin-top:8px" }, cPw, cHash, cBtn, cMsg),
+      privacyNote("Hashing dilakukan di browser. Jangan tempel kata sandi atau hash produksi di alat publik."));
+  }
+
+  // 25. Cek Kekuatan Kata Sandi (zxcvbn)
+  function passwordStrength() {
+    const LABELS = ["Sangat lemah", "Lemah", "Sedang", "Kuat", "Sangat kuat"];
+    const COLORS = ["#e5484d", "#e86a2b", "#d9a400", "#4c9a2a", "#2f9e44"];
+    const WARN = {
+      "Straight rows of keys are easy to guess": "Deretan tombol keyboard mudah ditebak.",
+      "Short keyboard patterns are easy to guess": "Pola keyboard pendek mudah ditebak.",
+      "Use a longer keyboard pattern with more turns": "Pakai pola keyboard lebih panjang & berliku.",
+      "Repeats like \"aaa\" are easy to guess": "Pengulangan seperti \"aaa\" mudah ditebak.",
+      "Repeats like \"abcabcabc\" are only slightly harder to guess than \"abc\"": "Pengulangan \"abcabc\" nyaris semudah \"abc\".",
+      "Sequences like abc or 6543 are easy to guess": "Urutan seperti abc atau 6543 mudah ditebak.",
+      "Recent years are easy to guess": "Tahun-tahun terkini mudah ditebak.",
+      "Dates are often easy to guess": "Tanggal sering mudah ditebak.",
+      "This is a top-10 common password": "Ini salah satu 10 kata sandi paling umum.",
+      "This is a top-100 common password": "Ini salah satu 100 kata sandi paling umum.",
+      "This is a very common password": "Ini kata sandi yang sangat umum.",
+      "This is similar to a commonly used password": "Mirip kata sandi yang umum dipakai.",
+      "A word by itself is easy to guess": "Satu kata saja mudah ditebak.",
+      "Names and surnames by themselves are easy to guess": "Nama/marga saja mudah ditebak.",
+      "Common names and surnames are easy to guess": "Nama umum mudah ditebak."
+    };
+    const SUG = {
+      "Use a few words, avoid common phrases": "Gabungkan beberapa kata, hindari frasa umum.",
+      "No need for symbols, digits, or uppercase letters": "Panjang lebih penting daripada simbol/angka/huruf besar.",
+      "Add another word or two. Uncommon words are better.": "Tambah satu-dua kata; kata tak lazim lebih baik.",
+      "Capitalization doesn't help very much": "Huruf besar tak banyak membantu.",
+      "All-uppercase is almost as easy to guess as all-lowercase": "Semua huruf besar nyaris semudah semua kecil.",
+      "Reversed words aren't much harder to guess": "Kata dibalik tak jauh lebih aman.",
+      "Predictable substitutions like '@' instead of 'a' don't help very much": "Ganti '@' untuk 'a' dll. tak banyak membantu.",
+      "Avoid repeated words and characters": "Hindari kata & karakter berulang.",
+      "Avoid sequences": "Hindari urutan (abc, 123).",
+      "Avoid recent years": "Hindari tahun terkini.",
+      "Avoid years that are associated with you": "Hindari tahun yang terkait denganmu.",
+      "Avoid dates and years that are associated with you": "Hindari tanggal/tahun yang terkait denganmu.",
+      "Add another word or two. Uncommon words are better": "Tambah satu-dua kata; kata tak lazim lebih baik."
+    };
+    function humanId(sec) {
+      const m = 60, hr = m * 60, d = hr * 24, mo = d * 30, y = d * 365;
+      if (sec < 1) return "seketika";
+      if (sec < m) return Math.round(sec) + " detik";
+      if (sec < hr) return Math.round(sec / m) + " menit";
+      if (sec < d) return Math.round(sec / hr) + " jam";
+      if (sec < mo) return Math.round(sec / d) + " hari";
+      if (sec < y) return Math.round(sec / mo) + " bulan";
+      if (sec < y * 1000) return Math.round(sec / y).toLocaleString("id-ID") + " tahun";
+      return "ribuan tahun+";
+    }
+    const pw = h("input", { class: "txt", type: "password", placeholder: "ketik kata sandi…", autocomplete: "off", spellcheck: "false", style: "flex:1" });
+    const eye = h("button", { class: "btn sm", type: "button", title: "Tampilkan/sembunyikan" }, h("i", { class: "fa-solid fa-eye" }));
+    eye.addEventListener("click", () => { pw.type = pw.type === "password" ? "text" : "password"; eye.firstChild.className = pw.type === "password" ? "fa-solid fa-eye" : "fa-solid fa-eye-slash"; });
+    const segs = Array.from({ length: 5 }, () => h("div", { style: "flex:1;height:8px;border-radius:4px;background:var(--line);transition:background .2s" }));
+    const bar = h("div", { class: "row", style: "gap:5px;margin-top:12px" }, ...segs);
+    const lbl = h("div", { style: "margin-top:8px;font-weight:700;font-size:15px" }, "—");
+    const crack = h("div", { class: "hint", style: "margin-top:4px" });
+    const fb = h("div", { style: "margin-top:10px" });
+    function reset() { segs.forEach(s => s.style.background = "var(--line)"); lbl.textContent = "—"; lbl.style.color = ""; crack.textContent = ""; fb.replaceChildren(); }
+    function render(r) {
+      const sc = r.score;
+      segs.forEach((s, i) => s.style.background = i <= sc ? COLORS[sc] : "var(--line)");
+      lbl.textContent = LABELS[sc]; lbl.style.color = COLORS[sc];
+      crack.innerHTML = 'Perkiraan waktu bobol (offline, lambat): <b>' + esc(humanId(+r.crack_times_seconds.offline_slow_hashing_1e4_per_second)) + '</b>';
+      fb.replaceChildren();
+      const items = [];
+      if (r.feedback.warning) items.push(["warn", WARN[r.feedback.warning] || r.feedback.warning]);
+      (r.feedback.suggestions || []).forEach(s => items.push(["tip", SUG[s] || s]));
+      if (!items.length && sc >= 3) items.push(["ok", "Bagus. Simpan di pengelola kata sandi."]);
+      items.forEach(([k, t]) => fb.append(h("div", { class: "row", style: "gap:8px;align-items:baseline;padding:3px 0;font-size:14px" },
+        h("i", { class: k === "warn" ? "fa-solid fa-triangle-exclamation" : k === "ok" ? "fa-solid fa-circle-check" : "fa-regular fa-lightbulb", style: "color:" + (k === "warn" ? "var(--crit)" : k === "ok" ? "var(--ok)" : "var(--accent)") }), h("span", null, t))));
+    }
+    async function run() {
+      if (!pw.value) { reset(); return; }
+      lbl.textContent = "Memuat pengecek…"; lbl.style.color = "";
+      try { await need("zxcvbn.js"); } catch { lbl.textContent = "⚠ gagal memuat"; return; }
+      try { render(window.zxcvbn(pw.value)); } catch (e) { lbl.textContent = "⚠ " + shortErr(e); }
+    }
+    pw.addEventListener("input", debounce(run, 180));
+    return h("div", { class: "card" },
+      h("div", { class: "row", style: "gap:8px" }, pw, eye),
+      bar, lbl, crack, fb,
+      privacyNote("Kata sandi dicek di perangkatmu dengan zxcvbn — tidak dikirim atau disimpan di mana pun."));
+  }
+
   Suite.start({
     app: "Developer & Keamanan",
     title: ["Developer &", "Keamanan"],
@@ -473,6 +741,8 @@
         { slug: "otp-generator", name: "Pembuat Kode OTP (TOTP)", icon: "fa-solid fa-mobile-screen", desc: "Kode TOTP berjalan + QR otpauth untuk aplikasi authenticator.", kw: "otp totp 2fa authenticator kode", build: otpGen },
         { slug: "basic-auth-generator", name: "Header Basic Auth", icon: "fa-solid fa-user-lock", desc: "Buat header Authorization: Basic dari user & sandi.", kw: "basic auth header authorization base64", build: basicAuth },
         { slug: "string-obfuscator", name: "Samarkan Teks", icon: "fa-solid fa-mask", desc: "Sembunyikan sebagian teks (mis. nomor HP) dengan *.", kw: "obfuscate mask samar sensor redact", build: obfuscator },
+        { slug: "bcrypt", name: "Bcrypt Hash & Cek", icon: "fa-solid fa-fingerprint", desc: "Buat hash bcrypt (pilih cost) & cocokkan teks dengan hash.", kw: "bcrypt hash password sandi salt cek verify", build: bcryptTool },
+        { slug: "password-strength", name: "Cek Kekuatan Kata Sandi", icon: "fa-solid fa-shield-halved", desc: "Nilai kekuatan sandi + perkiraan waktu bobol (zxcvbn).", kw: "password strength sandi kuat zxcvbn kekuatan cek", build: passwordStrength },
       ] },
       { g: "Web & API", items: [
         { slug: "url-parser", name: "Bedah URL", icon: "fa-solid fa-link-slash", desc: "Pecah URL jadi protokol, host, port, jalur, query.", kw: "url parse query parameter bedah", build: urlParser },
@@ -489,6 +759,9 @@
         { slug: "svg-placeholder", name: "Pembuat Placeholder SVG", icon: "fa-regular fa-image", desc: "Gambar placeholder SVG ringan + data URI.", kw: "svg placeholder dummy gambar mockup", build: svgPlaceholder },
         { slug: "list-converter", name: "Olah Daftar", icon: "fa-solid fa-list-check", desc: "Pisah, rapikan, urut, bungkus & gabung ulang daftar.", kw: "list daftar convert join split olah", build: listConverter },
         { slug: "base64-file", name: "Base64 Berkas", icon: "fa-solid fa-file-code", desc: "Berkas apa pun ⇄ data URI Base64 (dua arah).", kw: "base64 file data uri berkas encode", build: base64File },
+        { slug: "data-format-converter", name: "Konverter Format Data", icon: "fa-solid fa-right-left", desc: "Ubah antar JSON, YAML, TOML & XML.", kw: "json yaml toml xml convert konverter format data", build: dataFormatConverter },
+        { slug: "code-formatter", name: "Rapikan Kode", icon: "fa-solid fa-wand-magic-sparkles", desc: "Format & indentasi SQL, JSON, XML, YAML.", kw: "format formatter rapikan sql json xml yaml indentasi beautify", build: codeFormatter },
+        { slug: "crontab-generator", name: "Pembuat Crontab", icon: "fa-solid fa-calendar-check", desc: "Susun jadwal cron + penjelasan Bahasa Indonesia.", kw: "cron crontab jadwal schedule cronstrue generator", build: crontabGenerator },
       ] },
       { g: "Referensi", items: [
         { slug: "git-cheatsheet", name: "Contekan Git", icon: "fa-brands fa-git-alt", desc: "Perintah git penting dengan penjelasan Bahasa Indonesia.", kw: "git cheatsheet contekan perintah command", build: gitCheat },
