@@ -41,11 +41,15 @@ Sumber usulan: `sumber-it-tools.md` (file `Tambahan_tools_developer_ala_IT-Tools
 > - ✅ Perluasan **`teks` Hash** → +MD5, SHA3-256, SHA3-512, RIPEMD-160 (`hash-wasm`, lazy).
 > - Pustaka vendor baru: `figlet`, `libphonenumber`, `ibantools`, `hash-wasm` (bundle IIFE via esbuild).
 >
-> **Belum dibangun (butuh library di-self-host dulu di `assets/vendor/`):** `/dev/` → `json-diff`,
-> `user-agent-parser`, `docker-compose-converter`, `html-wysiwyg-editor`, `benchmark-builder`,
-> `pdf-signature-checker`; `/jaringan/` → `mac-address-lookup` (OUI ~1 MB);
+> **Gelombang keempat (Gelombang D `/dev/`) sudah dibangun & lolos uji Playwright (6/6, 0 error konsol):**
+> - ✅ Suite **`/dev/`** +4: `json-diff` (`jsondiffpatch` + CSS formatter), `user-agent-parser` (`ua-parser-js` v1),
+>   `docker-compose-converter` (`composerize`), `benchmark-builder` (JS murni di Web Worker, kalibrasi + timeout).
+> - Pustaka vendor baru: `jsondiffpatch`, `ua-parser-js`, `composerize` (bundle/UMD self-host).
+>
+> **Belum dibangun (butuh library besar):** `/dev/` → `html-wysiwyg-editor` (Tiptap),
+> `pdf-signature-checker` (pkijs, sulit); `/jaringan/` → `mac-address-lookup` (OUI ~1 MB);
 > `/teks/` → `emoji-picker` (emojibase-data; locale `id` tak ada → pakai `ms`);
-> `camera-recorder` (menunggu suite Video & Audio).
+> `camera-recorder` (menunggu suite Video & Audio). Perluasan sisa: mode token (randomizer), suhu tambahan (calc).
 
 ---
 
@@ -158,7 +162,7 @@ Penomoran meneruskan inventaris (#96–144). Kolom **"Taruh di"** = keputusan re
 | ✅ jadi | 102★ | ~~`jwt` (perluas devformat)~~ | Baca JWT (+exp/iat/nbf terbaca + badge) | JS murni | Mudah |
 | ✅ jadi | 108 | ~~`url-parser`~~ | Bedah URL | URL API | Mudah |
 | ✅ jadi | 113 | ~~`og-meta-generator`~~ | Pembuat Meta Open Graph | JS murni | Mudah |
-| ⬜ belum | 114 | `user-agent-parser` | Bedah User-Agent | `ua-parser-js` | Mudah |
+| ✅ jadi | 114 | ~~`user-agent-parser`~~ | Bedah User-Agent | `ua-parser-js` v1 (self-host) | Mudah |
 | ✅ jadi | 115 | ~~`device-information`~~ | Info Perangkat | Navigator/Screen API | Mudah |
 | ✅ jadi | 116 | ~~`http-status-codes`~~ | Kode Status HTTP (cari) | data statis (id) | Mudah |
 | ✅ jadi | 117 | ~~`mime-types`~~ | Tipe MIME ⇄ ekstensi | peta statis (subset) | Mudah |
@@ -171,14 +175,14 @@ Penomoran meneruskan inventaris (#96–144). Kolom **"Taruh di"** = keputusan re
 |---|---|---|---|---|---|
 | ✅ jadi | 106 | ~~`data-format-converter`~~ | Konverter Format Data (JSON/YAML/TOML/XML) | `js-yaml` + `smol-toml` + `fast-xml-parser` | Mudah |
 | ✅ jadi | 107 | ~~`code-formatter`~~ | Rapikan Kode (SQL/JSON/XML/YAML) | `sql-formatter` + `js-yaml` + `fast-xml-parser` | Mudah |
-| ⬜ belum | 109 | `json-diff` | Bandingkan JSON | `jsondiffpatch` | Mudah |
+| ✅ jadi | 109 | ~~`json-diff`~~ | Bandingkan JSON | `jsondiffpatch` (self-host) | Mudah |
 | ✅ jadi | 110 | ~~`crontab-generator`~~ | Pembuat Crontab | `cronstrue` (i18n `id`) | Mudah |
 | ✅ jadi | 111 | ~~`chmod-calculator`~~ | Kalkulator Chmod | JS murni | Mudah |
 | ✅ jadi | 120 | ~~`svg-placeholder`~~ | Pembuat Placeholder SVG | JS murni | Mudah |
 | ✅ jadi | 123 | ~~`list-converter`~~ | Olah Daftar | JS murni | Mudah |
-| ⬜ belum | 112 | `docker-compose-converter` | Docker Run → Compose | `composerize` | Sedang |
+| ✅ jadi | 112 | ~~`docker-compose-converter`~~ | Docker Run → Compose | `composerize` (self-host) | Sedang |
 | ⬜ belum | 121 | `html-wysiwyg-editor` | Editor HTML Visual | `Tiptap` + `DOMPurify` (sudah ada) | Sedang |
-| ⬜ belum | 126 | `benchmark-builder` | Uji Kecepatan Kode | `performance.now` + Web Worker | Sedang |
+| ✅ jadi | 126 | ~~`benchmark-builder`~~ | Uji Kecepatan Kode | `performance.now` + Web Worker (JS murni) | Sedang |
 | ✅ jadi | — | ~~`base64-file`~~ | Base64 Berkas (semua jenis) *(perluas dari sumber #42)* | FileReader/Blob | Mudah |
 
 **Grup: Referensi (konten statis, bagus SEO Indonesia)**
@@ -263,9 +267,9 @@ mengikuti dokumen sumber, disesuaikan (jwt dicoret dari "baru"; WiFi-QR dicoret 
    ETA) + ✅ referensi (Git/Regex cheatsheet, HTTP status, MIME, keycode, SafeLink, OG meta,
    SVG placeholder, info perangkat, normalisasi email, olah daftar) + ✅ ASCII art, ✅ cek nomor
    telepon, ✅ cek IBAN. ⬜ **Belum:** emoji picker (menunggu dataset emojibase).
-4. **Gelombang D — sedang & sulit (6):** ⬜ **Belum semua** — Docker→Compose, Editor HTML Visual,
-   Cari Vendor MAC (OUI ~1 MB), Uji Kecepatan Kode, Kamera & Perekam Video, lalu **Cek Tanda
-   Tangan PDF** (sulit).
+4. **Gelombang D — sedang & sulit (6):** ✅ Docker→Compose, ✅ Uji Kecepatan Kode, ✅ Bandingkan JSON,
+   ✅ Bedah User-Agent. ⬜ **Belum:** Editor HTML Visual (Tiptap), Cari Vendor MAC (OUI ~1 MB),
+   Kamera & Perekam Video (menunggu suite Video & Audio), **Cek Tanda Tangan PDF** (sulit, pkijs).
 
 **Rekomendasi membangun per suite:** buat `/dev/` dulu (Gelombang A perluasan + B inti),
 lalu `/jaringan/`, lalu titipkan 9 teks + 2 kalkulator ke suite yang sudah ada, `camera-recorder`
@@ -312,13 +316,13 @@ menunggu suite Video & Audio.
 - Semua tetap **jalan di browser, tanpa server, tanpa build step.**
 
 ### Progres pembangunan (per 30 Des 2026)
-- **Tool baru selesai: 38 / 48** — `/dev/` 23 (dari 25 kartu native + 3 taut-silang) +
-  `/jaringan/` 5 + `/teks/` 8 + `/sehari-hari/` 2. *(Gelombang kedua: 5 alat `/dev/` berbasis pustaka;
-  gelombang ketiga: 3 alat `/teks/` — ascii-art, phone-parser, iban-validator.)*
+- **Tool baru selesai: 42 / 48** — `/dev/` 27 (dari 29 kartu native + 3 taut-silang) +
+  `/jaringan/` 5 + `/teks/` 8 + `/sehari-hari/` 2. *(Gelombang kedua: 5 `/dev/`; ketiga: 3 `/teks/`;
+  keempat: 4 `/dev/` — json-diff, user-agent-parser, docker-compose-converter, benchmark-builder.)*
 - **Perluasan selesai: 5 / 7** — UUID ULID, Unix ISO/RFC2822/id-ID, Hitung Kata byte, JWT exp/iat/nbf,
-  Hash +MD5/SHA3/RIPEMD.
-- **Belum dibangun: 10 tool baru + 2 perluasan** — lihat kolom "Status ⬜ belum" di §3 dan
-  blockquote status di atas (sebagian butuh library besar: OUI, emojibase, Tiptap, pkijs).
-- Verifikasi terakhir gelombang ketiga: **Playwright 11/11 fungsional lulus, 0 error konsol**
-  (ascii-art 14 font, nomor telepon ID/US, IBAN valid/invalid, hash MD5/SHA3/RIPEMD).
-  Gelombang sebelumnya tetap hijau (dev 28 kartu, jaringan 5/5, teks kini 30 kartu, sehari-hari 15/15).
+  Hash +MD5/SHA3/RIPEMD. ⬜ Sisa: mode token (randomizer), suhu tambahan (calc).
+- **Belum dibangun: `html-wysiwyg-editor` (Tiptap), `pdf-signature-checker` (pkijs, sulit),
+  `mac-address-lookup` (OUI ~1 MB), `emoji-picker` (emojibase), `camera-recorder` (menunggu Video & Audio).**
+- Verifikasi terakhir gelombang keempat: **Playwright 6/6 fungsional lulus, 0 error konsol**
+  (json-diff delta, user-agent iPhone, docker→compose, benchmark 2 kasus di Web Worker).
+  Gelombang sebelumnya tetap hijau (dev kini 32 kartu, jaringan 5/5, teks 30 kartu, sehari-hari 15/15).
