@@ -25,13 +25,21 @@ Sumber usulan: `sumber-it-tools.md` (file `Tambahan_tools_developer_ala_IT-Tools
 > - ✅ **`/sehari-hari/`** +2 (`math-evaluator` evaluator aman tanpa `eval`, `eta-calculator`).
 > - ✅ Katalog beranda (kartu + JSON-LD `ItemList` posisi 19/20, `numberOfItems` 18→20), `sitemap.xml`.
 >
-> **Belum dibangun (butuh library di-self-host dulu di `assets/vendor/`):** `/dev/` → `bcrypt`,
-> `password-strength` (zxcvbn), `data-format-converter`, `code-formatter`, `json-diff`,
-> `crontab-generator`, `user-agent-parser`, `docker-compose-converter`, `html-wysiwyg-editor`,
-> `benchmark-builder`, `pdf-signature-checker`; `/jaringan/` → `mac-address-lookup` (OUI ~1 MB);
+> **Gelombang kedua (Gelombang B) sudah dibangun & lolos uji Playwright (13/13, 0 error konsol)** —
+> tool "paling dicari" yang butuh pustaka, kini **di-self-host** di `assets/vendor/` (dimuat lazy
+> via `Suite.load()`):
+> - ✅ Suite **`/dev/`** +5: `data-format-converter` (JSON/YAML/TOML/XML via `js-yaml`+`smol-toml`+`fast-xml-parser`),
+>   `code-formatter` (SQL/JSON/XML/YAML via `sql-formatter`+`js-yaml`+`fast-xml-parser`),
+>   `crontab-generator` (`cronstrue` i18n `id`), `bcrypt` (`bcryptjs`), `password-strength` (`zxcvbn`).
+> - ✅ Perluasan **`devformat` JWT** → klaim `iat`/`nbf`/`exp` jadi waktu terbaca + selisih relatif + badge status.
+> - Pustaka vendor baru: `js-yaml`, `sql-formatter`, `cronstrue-i18n`, `bcrypt(js)`, `zxcvbn` (UMD),
+>   `smol-toml` & `fast-xml-parser` (bundle IIFE via esbuild).
+>
+> **Belum dibangun (butuh library di-self-host dulu di `assets/vendor/`):** `/dev/` → `json-diff`,
+> `user-agent-parser`, `docker-compose-converter`, `html-wysiwyg-editor`, `benchmark-builder`,
+> `pdf-signature-checker`; `/jaringan/` → `mac-address-lookup` (OUI ~1 MB);
 > `/teks/` → `emoji-picker`, `ascii-art` (figlet), `phone-parser`, `iban-validator`, hash
-> MD5/SHA3/RIPEMD (hash-wasm); perluasan tampilan `exp/iat/nbf` di tab JWT `devformat`;
-> `camera-recorder` (menunggu suite Video & Audio).
+> MD5/SHA3/RIPEMD (hash-wasm); `camera-recorder` (menunggu suite Video & Audio).
 
 ---
 
@@ -128,11 +136,11 @@ Penomoran meneruskan inventaris (#96–144). Kolom **"Taruh di"** = keputusan re
 **Grup: Keamanan & kripto**
 | Status | # | Slug | Nama | Lib (self-host) | Sulit |
 |---|---|---|---|---|---|
-| ⬜ belum | 96 | `bcrypt` | Bcrypt Hash & Cek | `bcryptjs` | Mudah |
+| ✅ jadi | 96 | ~~`bcrypt`~~ | Bcrypt Hash & Cek | `bcryptjs` (self-host) | Mudah |
 | ✅ jadi | 97 | ~~`encrypt-text`~~ | Enkripsi & Dekripsi Teks | Web Crypto (AES-GCM) | Mudah |
 | ✅ jadi | 98 | ~~`hmac-generator`~~ | Pembuat HMAC | Web Crypto (HMAC-SHA, tanpa `hash-wasm`) | Mudah |
 | ✅ jadi | 99 | ~~`rsa-key-generator`~~ | Pembuat Kunci RSA (PEM) | Web Crypto | Mudah |
-| ⬜ belum | 100 | `password-strength` | Cek Kekuatan Kata Sandi | `zxcvbn-ts` | Mudah |
+| ✅ jadi | 100 | ~~`password-strength`~~ | Cek Kekuatan Kata Sandi | `zxcvbn` (self-host) | Mudah |
 | ✅ jadi | 101 | ~~`otp-generator`~~ | Pembuat Kode OTP (TOTP) | Web Crypto HMAC-SHA-1 + Base32 (JS murni) + `qrcode-generator` (sudah ada) | Mudah |
 | ✅ jadi | 103 | ~~`basic-auth-generator`~~ | Header Basic Auth | `btoa` (JS murni) | Mudah |
 | ✅ jadi | 104 | ~~`string-obfuscator`~~ | Samarkan Teks | JS murni | Mudah |
@@ -141,7 +149,7 @@ Penomoran meneruskan inventaris (#96–144). Kolom **"Taruh di"** = keputusan re
 **Grup: Web & API**
 | Status | # | Slug | Nama | Lib | Sulit |
 |---|---|---|---|---|---|
-| ⬜ belum | 102★ | `jwt` (perluas devformat) | Baca JWT (+exp/iat terbaca) | JS murni | Mudah |
+| ✅ jadi | 102★ | ~~`jwt` (perluas devformat)~~ | Baca JWT (+exp/iat/nbf terbaca + badge) | JS murni | Mudah |
 | ✅ jadi | 108 | ~~`url-parser`~~ | Bedah URL | URL API | Mudah |
 | ✅ jadi | 113 | ~~`og-meta-generator`~~ | Pembuat Meta Open Graph | JS murni | Mudah |
 | ⬜ belum | 114 | `user-agent-parser` | Bedah User-Agent | `ua-parser-js` | Mudah |
@@ -155,10 +163,10 @@ Penomoran meneruskan inventaris (#96–144). Kolom **"Taruh di"** = keputusan re
 **Grup: Format & kode**
 | Status | # | Slug | Nama | Lib | Sulit |
 |---|---|---|---|---|---|
-| ⬜ belum | 106 | `data-format-converter` | Konverter Format Data (JSON/YAML/TOML/XML) | `yaml` + `smol-toml` + `fast-xml-parser` | Mudah |
-| ⬜ belum | 107 | `code-formatter` | Rapikan Kode (SQL/XML/YAML) | `sql-formatter` + `yaml` | Mudah |
+| ✅ jadi | 106 | ~~`data-format-converter`~~ | Konverter Format Data (JSON/YAML/TOML/XML) | `js-yaml` + `smol-toml` + `fast-xml-parser` | Mudah |
+| ✅ jadi | 107 | ~~`code-formatter`~~ | Rapikan Kode (SQL/JSON/XML/YAML) | `sql-formatter` + `js-yaml` + `fast-xml-parser` | Mudah |
 | ⬜ belum | 109 | `json-diff` | Bandingkan JSON | `jsondiffpatch` | Mudah |
-| ⬜ belum | 110 | `crontab-generator` | Pembuat Crontab | `cronstrue` + `cron-parser` | Mudah |
+| ✅ jadi | 110 | ~~`crontab-generator`~~ | Pembuat Crontab | `cronstrue` (i18n `id`) | Mudah |
 | ✅ jadi | 111 | ~~`chmod-calculator`~~ | Kalkulator Chmod | JS murni | Mudah |
 | ✅ jadi | 120 | ~~`svg-placeholder`~~ | Pembuat Placeholder SVG | JS murni | Mudah |
 | ✅ jadi | 123 | ~~`list-converter`~~ | Olah Daftar | JS murni | Mudah |
@@ -208,7 +216,7 @@ Penomoran meneruskan inventaris (#96–144). Kolom **"Taruh di"** = keputusan re
 | ⬜ belum | 144 | `camera-recorder` | Kamera & Perekam Video | getUserMedia + MediaRecorder (berbagi kode grup Y: voice/screen recorder) | Sedang |
 
 ### Perluasan tool yang sudah ada (bukan tool baru)
-- ⬜ **`devformat` JWT** → tampilkan `exp`/`iat`/`nbf` sebagai waktu + sisa berlaku.
+- ✅ ~~**`devformat` JWT** → tampilkan `exp`/`iat`/`nbf` sebagai waktu + sisa berlaku.~~ (jadi + badge status)
 - ⬜ **`teks` Hash** → +MD5, SHA-224, SHA3, RIPEMD-160 (`hash-wasm`).
 - ✅ ~~**`teks` UUID** → +opsi **ULID**.~~ (jadi)
 - ✅ ~~**`teks` Unix** → +ISO 8601 / RFC 2822 / format id-ID.~~ (jadi)
@@ -236,13 +244,13 @@ Hampir semua JS murni → bisa **paralel** dengan Fase PDF & Video yang belum ja
 mengikuti dokumen sumber, disesuaikan (jwt dicoret dari "baru"; WiFi-QR dicoret dari "perluas"):
 
 1. **Gelombang A — perluasan murah (komponen sudah ada):** ✅ ULID (teks), ✅ format tanggal
-   ISO/RFC (teks), ✅ byte di hitung-kata (teks), ✅ Base64 semua berkas. ⬜ **Belum:** mode token
-   (randomizer), hash tambahan (teks), suhu tambahan (calc), JWT exp (devformat). Langsung menambah
+   ISO/RFC (teks), ✅ byte di hitung-kata (teks), ✅ Base64 semua berkas, ✅ JWT exp/iat/nbf (devformat).
+   ⬜ **Belum:** mode token (randomizer), hash tambahan (teks), suhu tambahan (calc). Langsung menambah
    beberapa halaman SEO.
-2. **Gelombang B — developer paling dicari (14):** ✅ Bedah URL, ✅ Konverter Basis Bilangan,
+2. **Gelombang B — developer paling dicari (14): ✅ SELESAI.** ✅ Bedah URL, ✅ Konverter Basis Bilangan,
    ✅ Kalkulator Chmod, ✅ Kalkulator Subnet IPv4, ✅ Enkripsi Teks, ✅ Pembuat HMAC, ✅ Pembuat Kode
-   OTP, ✅ Pembuat Kunci RSA. ⬜ **Belum:** Konverter Format Data, Rapikan Kode, Pembuat Crontab,
-   Bcrypt, Cek Kekuatan Kata Sandi, perapih tampilan JWT. *(Setelah ini situs sudah layak
+   OTP, ✅ Pembuat Kunci RSA, ✅ Konverter Format Data, ✅ Rapikan Kode, ✅ Pembuat Crontab,
+   ✅ Bcrypt, ✅ Cek Kekuatan Kata Sandi, ✅ perapih tampilan JWT. *(Situs kini layak
    dipromosikan ke komunitas programmer.)*
 3. **Gelombang C — sisa yang mudah (≈27):** ✅ seluruh Jaringan JS murni (subnet, konverter IPv4,
    MAC gen, ULA, port) + ✅ teks (NATO, Romawi, numeronym, teks⇄biner) + ✅ kalkulator (ekspresi,
@@ -297,12 +305,15 @@ menunggu suite Video & Audio.
 - Tidak disarankan: 1 (BIP39).
 - Semua tetap **jalan di browser, tanpa server, tanpa build step.**
 
-### Progres pembangunan (per 29 Des 2026)
-- **Tool baru selesai: 30 / 48** — `/dev/` 18 (dari 20 slot; 2 di antaranya referensi) +
-  `/jaringan/` 5 + `/teks/` 5 + `/sehari-hari/` 2. *(Suite `/dev/` berisi 20 kartu: 18 tool
-  baru + 2 taut-silang info ke `devformat`/`teks`/`randomizer`.)*
-- **Perluasan selesai: 3 / 7** — UUID ULID, Unix ISO/RFC2822/id-ID, Hitung Kata byte.
-- **Belum dibangun: 18 tool baru + 4 perluasan** — semuanya menunggu library di-self-host di
-  `assets/vendor/` (lihat kolom "Status ⬜ belum" di §3 dan blockquote status di atas).
-- Verifikasi terakhir: **Playwright 18/18 fungsional lulus, 0 error konsol**, keempat suite
-  render penuh (dev 20/20, jaringan 5/5, teks 23/23, sehari-hari 15/15).
+### Progres pembangunan (per 30 Des 2026)
+- **Tool baru selesai: 35 / 48** — `/dev/` 23 (dari 25 kartu native + 3 taut-silang) +
+  `/jaringan/` 5 + `/teks/` 5 + `/sehari-hari/` 2. *(Gelombang kedua menambah 5 alat `/dev/`
+  berbasis pustaka self-host: data-format-converter, code-formatter, crontab-generator, bcrypt,
+  password-strength.)*
+- **Perluasan selesai: 4 / 7** — UUID ULID, Unix ISO/RFC2822/id-ID, Hitung Kata byte, JWT exp/iat/nbf.
+- **Belum dibangun: 13 tool baru + 3 perluasan** — lihat kolom "Status ⬜ belum" di §3 dan
+  blockquote status di atas (sebagian butuh library besar: OUI, figlet, emojibase, Tiptap, pkijs).
+- Verifikasi terakhir gelombang kedua: **Playwright 13/13 fungsional lulus, 0 error konsol**
+  (konverter format JSON↔YAML↔TOML, rapikan SQL/JSON, crontab id, bcrypt hash+cek,
+  zxcvbn lemah↔kuat, JWT klaim waktu). Gelombang pertama tetap hijau (dev kini 28 kartu,
+  jaringan 5/5, teks 23/23, sehari-hari 15/15).
