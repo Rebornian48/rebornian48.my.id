@@ -1,0 +1,84 @@
+/* legal.css — gaya bersama untuk halaman statis (Tentang, Privasi, Lisensi).
+   Memakai variabel tema dari assets/theme.css. */
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+html { -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+button, a, [role="button"] { touch-action: manipulation; }
+body {
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  background:
+    radial-gradient(1200px 500px at 90% -10%, var(--bg-2), transparent 60%),
+    radial-gradient(900px 400px at -10% 110%, var(--bg-2), transparent 60%),
+    var(--bg);
+  color: var(--text);
+  min-height: 100vh; min-height: 100dvh;
+  line-height: 1.6;
+  padding: 20px clamp(14px, 3vw, 32px) 40px;
+  padding-left: max(clamp(14px, 3vw, 32px), env(safe-area-inset-left));
+  padding-right: max(clamp(14px, 3vw, 32px), env(safe-area-inset-right));
+  -webkit-font-smoothing: antialiased;
+  transition: background-color .5s ease, color .5s ease;
+}
+
+/* nav pill */
+.nav { max-width: 860px; margin: 0 auto 32px; }
+.nav-inner {
+  display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 16px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 22px;
+  padding: 10px 14px 10px 18px; box-shadow: var(--shadow-nav);
+}
+.brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text); }
+.brand-logo { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 10px; background: linear-gradient(135deg, #a77bff, var(--accent)); color: #fff; }
+.brand-logo svg { width: 18px; height: 18px; }
+.brand-name { font-weight: 800; letter-spacing: -0.02em; font-size: 18px; }
+.nav-mid { font-size: 12px; color: var(--muted); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; text-align: center; }
+@media (max-width: 720px) { .nav-mid { display: none; } }
+.nav-actions { display: flex; align-items: center; gap: 10px; justify-content: flex-end; }
+.theme-toggle { display: inline-flex; padding: 4px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 999px; gap: 2px; }
+.theme-toggle button { appearance: none; border: 0; width: 32px; height: 32px; border-radius: 999px; background: transparent; color: var(--muted); cursor: pointer; display: grid; place-items: center; transition: background-color .2s, color .2s; }
+.theme-toggle button svg { width: 16px; height: 16px; }
+@media (hover: hover) and (pointer: fine) { .theme-toggle button:hover { color: var(--text); } }
+.theme-toggle button[aria-pressed="true"] { background: var(--surface); color: var(--accent); box-shadow: 0 1px 3px var(--ring); }
+
+/* article */
+main { max-width: 860px; margin: 0 auto; }
+.doc-head { padding: 8px 4px 24px; border-bottom: 1px dashed var(--border); margin-bottom: 28px; }
+.doc-eyebrow { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border: 1px solid var(--border-strong); background: var(--surface); border-radius: 999px; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; box-shadow: 3px 3px 0 var(--border-strong); color: var(--text); }
+.doc-head h1 { margin: 20px 0 10px; font-size: clamp(30px, 5vw, 46px); line-height: 1.1; letter-spacing: -0.03em; font-weight: 800; }
+.doc-head h1 .accent { color: var(--accent); }
+.doc-updated { color: var(--muted); font-size: 13px; }
+article { font-size: 16px; color: var(--text-soft); }
+article h2 { color: var(--text); font-size: 22px; font-weight: 800; letter-spacing: -0.02em; margin: 34px 0 12px; }
+article h3 { color: var(--text); font-size: 17px; font-weight: 700; margin: 22px 0 8px; }
+article p { margin: 0 0 14px; }
+article ul { margin: 0 0 16px; padding-left: 22px; }
+article li { margin: 6px 0; }
+article a { color: var(--accent); text-decoration: none; font-weight: 700; }
+@media (hover: hover) and (pointer: fine) { article a:hover { text-decoration: underline; } }
+article strong, article b { color: var(--text); font-weight: 700; }
+article code { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: .88em; background: var(--surface-2); border: 1px solid var(--border); border-radius: 6px; padding: 1px 6px; color: var(--text); }
+.card {
+  background: var(--surface); border: 1px solid var(--border-strong); border-radius: 16px;
+  padding: 18px 20px; margin: 0 0 16px; box-shadow: 4px 4px 0 var(--border-strong);
+}
+.card h3 { margin-top: 0; }
+.lic-table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 0 0 16px; }
+.lic-table th, .lic-table td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+.lic-table th { color: var(--muted); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; }
+.lic-table td:first-child { font-family: "JetBrains Mono", ui-monospace, monospace; color: var(--text); white-space: nowrap; }
+.pagelinks { display: flex; flex-wrap: wrap; gap: 10px; margin: 8px 0 0; }
+.pagelinks a { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border: 1px solid var(--border-strong); border-radius: 999px; background: var(--surface); color: var(--text); text-decoration: none; font-weight: 700; font-size: 13px; }
+@media (hover: hover) and (pointer: fine) { .pagelinks a:hover { border-color: var(--accent); color: var(--accent); } }
+
+/* footer */
+footer { max-width: 860px; margin: 48px auto 0; padding: 20px 4px 0; border-top: 1px dashed var(--border); color: var(--muted); font-size: 12px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 14px; align-items: center; }
+footer nav { display: flex; flex-wrap: wrap; gap: 14px; }
+footer a { color: var(--accent); text-decoration: none; font-weight: 700; }
+.footer-social { display: inline-flex; align-items: center; gap: 14px; font-size: 16px; }
+.footer-social a { display: inline-flex; color: var(--muted); transition: color .15s, transform .15s; }
+@media (hover: hover) and (pointer: fine) { footer a:hover { text-decoration: underline; } .footer-social a:hover { color: var(--accent); transform: translateY(-2px); text-decoration: none; } }
+
+:focus-visible { outline: 2px solid #d6336c !important; outline-offset: 2px !important; }
+.skip-link { position: fixed; top: 10px; left: 10px; z-index: 10000; padding: 10px 16px; background: #c2185b; color: #fff; font-weight: 700; text-decoration: none; border-radius: 8px; box-shadow: 0 6px 24px rgba(0,0,0,.3); transform: translateY(-160%); transition: transform .18s ease; }
+.skip-link:focus { transform: translateY(0); }
+@media (prefers-reduced-motion: reduce) { body { transition: none; } .skip-link { transition: none; } }
