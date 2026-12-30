@@ -131,7 +131,7 @@ Isi `theme.css`: variabel CSS `--bg`, `--bg-2`, `--surface`, `--surface-2`, `--t
 | jaringan | `/jaringan/` | Jaringan | **Jaringan suite** — peluncur grid 6 alat (deep-link `#<slug>`): kalkulator subnet IPv4 (network/broadcast/netmask/wildcard/jumlah host/kelas/privat + tab rentang→blok CIDR minimal) · konverter alamat IPv4 (titik ⇄ integer ⇄ hex ⇄ biner ⇄ IPv6 mapped) · pembuat IPv6 ULA (fd00::/8, RFC 4193) · pembuat alamat MAC (pemisah `:`/`-`/Cisco, bit LAA/multicast) · **cari vendor MAC (OUI IEEE, ~39rb vendor, data ~1 MB lazy)** · pembuat port acak (rentang, hindari port umum). Semua JS murni, di browser tanpa unggah. Pakai `assets/suite.*` + `oui-data` self-host. Fase 5 (`rencana-dev-jaringan.md`) |
 | tentang | `/tentang/` | Info | Halaman statis **Tentang** — apa itu rebornian48, prinsip (gratis/di browser/terbuka/ringan), daftar alat, kontak. Pakai `assets/legal.css` |
 | privasi | `/privasi/` | Info | Halaman statis **Kebijakan Privasi** — data di perangkat, tanpa akun/cookie pelacak/analitik; pemberitahuan Google Fonts, cdnjs, API pihak ketiga & hosting. Pakai `assets/legal.css` |
-| lisensi | `/lisensi/` | Info | Halaman statis **Lisensi & Atribusi** — hak cipta konten + tabel ~23 pustaka open-source self-host (MIT/Apache-2.0/MPL-2.0), data emoji/OUI, font & ikon. Pakai `assets/legal.css` |
+| lisensi | `/lisensi/` | Info | Halaman statis **Lisensi & Atribusi** — konten & kode asli situs di bawah **CC BY-NC 4.0** + tabel ~23 pustaka open-source self-host (MIT/Apache-2.0/MPL-2.0), data emoji/OUI, font & ikon. Pakai `assets/legal.css` |
 
 ## Dev lokal
 
