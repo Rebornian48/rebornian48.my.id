@@ -46,10 +46,14 @@ Sumber usulan: `sumber-it-tools.md` (file `Tambahan_tools_developer_ala_IT-Tools
 >   `docker-compose-converter` (`composerize`), `benchmark-builder` (JS murni di Web Worker, kalibrasi + timeout).
 > - Pustaka vendor baru: `jsondiffpatch`, `ua-parser-js`, `composerize` (bundle/UMD self-host).
 >
+> **Gelombang kelima (data `/teks/` + `/jaringan/`) sudah dibangun & lolos uji Playwright (8/8, 0 error konsol):**
+> - ✅ **`/teks/`** `emoji-picker` (emojibase `ms`, 1906 emoji, dataset self-host ~240 KB).
+> - ✅ **`/jaringan/`** `mac-address-lookup` (OUI IEEE via nmap-mac-prefixes, ~39 rb vendor, ~1,1 MB; + deteksi LAA/multicast).
+> - Suite `/teks/` & `/jaringan/` kini **lengkap**.
+>
 > **Belum dibangun (butuh library besar):** `/dev/` → `html-wysiwyg-editor` (Tiptap),
-> `pdf-signature-checker` (pkijs, sulit); `/jaringan/` → `mac-address-lookup` (OUI ~1 MB);
-> `/teks/` → `emoji-picker` (emojibase-data; locale `id` tak ada → pakai `ms`);
-> `camera-recorder` (menunggu suite Video & Audio). Perluasan sisa: mode token (randomizer), suhu tambahan (calc).
+> `pdf-signature-checker` (pkijs, sulit); `camera-recorder` (menunggu suite Video & Audio).
+> Perluasan sisa: mode token (randomizer), suhu tambahan (calc).
 
 ---
 
@@ -196,7 +200,7 @@ Penomoran meneruskan inventaris (#96–144). Kolom **"Taruh di"** = keputusan re
 |---|---|---|---|---|---|
 | ✅ jadi | 127 | ~~`ipv4-subnet-calculator`~~ | Kalkulator Subnet IPv4 (+tab range→CIDR) | JS murni | Mudah |
 | ✅ jadi | 128 | ~~`ipv4-address-converter`~~ | Konverter Alamat IPv4 (dec/bin/hex/IPv6) | JS murni | Mudah |
-| ⬜ belum | 129 | `mac-address-lookup` | Cari Vendor MAC | data OUI IEEE ~1 MB (lazy) | Sedang |
+| ✅ jadi | 129 | ~~`mac-address-lookup`~~ | Cari Vendor MAC | OUI IEEE (nmap-mac-prefixes, ~39rb, self-host) | Sedang |
 | ✅ jadi | 130 | ~~`mac-address-generator`~~ | Pembuat Alamat MAC | `crypto.getRandomValues` | Mudah |
 | ✅ jadi | 131 | ~~`ipv6-ula-generator`~~ | Pembuat IPv6 ULA (RFC 4193) | Web Crypto | Mudah |
 | ✅ jadi | 132 | ~~`random-port-generator`~~ | Pembuat Port Acak | JS murni | Mudah |
@@ -208,7 +212,7 @@ Penomoran meneruskan inventaris (#96–144). Kolom **"Taruh di"** = keputusan re
 | ✅ jadi | 134 | ~~`roman-numeral`~~ | Konverter Angka Romawi | JS murni | Mudah |
 | ✅ jadi | 135 | ~~`text-to-nato`~~ | Teks ke Alfabet NATO | JS murni | Mudah |
 | ✅ jadi | 136 | ~~`text-encoding`~~ | Teks ⇄ Biner & Unicode | TextEncoder | Mudah |
-| ⬜ belum | 137 | `emoji-picker` | Pemilih Emoji | `emojibase-data` (lazy) | Mudah |
+| ✅ jadi | 137 | ~~`emoji-picker`~~ | Pemilih Emoji | `emojibase-data` ms (self-host, 1906) | Mudah |
 | ✅ jadi | 138 | ~~`numeronym`~~ | Pembuat Numeronim (i18n) | JS murni | Mudah |
 | ✅ jadi | 139 | ~~`ascii-art`~~ | Teks ASCII Art | `figlet` + 14 font (self-host, lazy) | Mudah |
 | ✅ jadi | 140 | ~~`phone-parser`~~ | Cek & Format Nomor Telepon | `libphonenumber-js/max` (self-host, lazy) | Mudah |
@@ -268,8 +272,9 @@ mengikuti dokumen sumber, disesuaikan (jwt dicoret dari "baru"; WiFi-QR dicoret 
    SVG placeholder, info perangkat, normalisasi email, olah daftar) + ✅ ASCII art, ✅ cek nomor
    telepon, ✅ cek IBAN. ⬜ **Belum:** emoji picker (menunggu dataset emojibase).
 4. **Gelombang D — sedang & sulit (6):** ✅ Docker→Compose, ✅ Uji Kecepatan Kode, ✅ Bandingkan JSON,
-   ✅ Bedah User-Agent. ⬜ **Belum:** Editor HTML Visual (Tiptap), Cari Vendor MAC (OUI ~1 MB),
-   Kamera & Perekam Video (menunggu suite Video & Audio), **Cek Tanda Tangan PDF** (sulit, pkijs).
+   ✅ Bedah User-Agent, ✅ Cari Vendor MAC (OUI IEEE ~39 rb), ✅ Pemilih Emoji (emojibase `ms`).
+   ⬜ **Belum:** Editor HTML Visual (Tiptap), Kamera & Perekam Video (menunggu suite Video & Audio),
+   **Cek Tanda Tangan PDF** (sulit, pkijs).
 
 **Rekomendasi membangun per suite:** buat `/dev/` dulu (Gelombang A perluasan + B inti),
 lalu `/jaringan/`, lalu titipkan 9 teks + 2 kalkulator ke suite yang sudah ada, `camera-recorder`
@@ -316,13 +321,13 @@ menunggu suite Video & Audio.
 - Semua tetap **jalan di browser, tanpa server, tanpa build step.**
 
 ### Progres pembangunan (per 30 Des 2026)
-- **Tool baru selesai: 42 / 48** — `/dev/` 27 (dari 29 kartu native + 3 taut-silang) +
-  `/jaringan/` 5 + `/teks/` 8 + `/sehari-hari/` 2. *(Gelombang kedua: 5 `/dev/`; ketiga: 3 `/teks/`;
-  keempat: 4 `/dev/` — json-diff, user-agent-parser, docker-compose-converter, benchmark-builder.)*
+- **Tool baru selesai: 44 / 48** — `/dev/` 27 (dari 29 kartu native + 3 taut-silang) +
+  `/jaringan/` 6 + `/teks/` 9 + `/sehari-hari/` 2. *(Gelombang kedua: 5 `/dev/`; ketiga: 3 `/teks/`;
+  keempat: 4 `/dev/`; kelima: `emoji-picker` `/teks/` + `mac-address-lookup` `/jaringan/`.)*
 - **Perluasan selesai: 5 / 7** — UUID ULID, Unix ISO/RFC2822/id-ID, Hitung Kata byte, JWT exp/iat/nbf,
   Hash +MD5/SHA3/RIPEMD. ⬜ Sisa: mode token (randomizer), suhu tambahan (calc).
 - **Belum dibangun: `html-wysiwyg-editor` (Tiptap), `pdf-signature-checker` (pkijs, sulit),
-  `mac-address-lookup` (OUI ~1 MB), `emoji-picker` (emojibase), `camera-recorder` (menunggu Video & Audio).**
-- Verifikasi terakhir gelombang keempat: **Playwright 6/6 fungsional lulus, 0 error konsol**
-  (json-diff delta, user-agent iPhone, docker→compose, benchmark 2 kasus di Web Worker).
-  Gelombang sebelumnya tetap hijau (dev kini 32 kartu, jaringan 5/5, teks 30 kartu, sehari-hari 15/15).
+  `camera-recorder` (menunggu suite Video & Audio).** Suite `/teks/` & `/jaringan/` kini lengkap.
+- Verifikasi terakhir gelombang kelima: **Playwright 8/8 fungsional lulus, 0 error konsol**
+  (emoji 1906 render + cari "kucing" + klik salin; MAC Cisco, LAA+multicast, prefix tak dikenal).
+  Gelombang sebelumnya tetap hijau (dev 32 kartu, jaringan kini 6/6, teks kini 31 kartu, sehari-hari 15/15).

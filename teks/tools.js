@@ -413,6 +413,50 @@
       h("p", { class: "hint", style: "margin-top:8px" }, "IBAN dipakai bank di Eropa & Timur Tengah. Bank Indonesia tidak memakai IBAN — cukup nomor rekening biasa."));
   }
 
+  // Pemilih Emoji (emojibase, label ms)
+  function emojiPicker() {
+    const search = h("input", { class: "txt", type: "search", placeholder: "Cari emoji… (mis. senyum, hati, kucing, heart)", style: "flex:1" });
+    const info = h("span", { class: "hint" });
+    const picked = h("input", { class: "txt mono", readonly: true, placeholder: "Emoji yang kamu klik muncul di sini", style: "flex:1" });
+    const wrap = h("div", { style: "margin-top:12px;max-height:440px;overflow:auto" });
+    let DATA = null;
+    const cell = (e) => h("button", {
+      class: "btn", type: "button", title: e.l,
+      style: "font-size:22px;padding:3px 6px;line-height:1;min-width:0",
+      onclick: () => { copyText(e.u); picked.value += e.u; toast("Disalin " + e.u); }
+    }, e.u);
+    function render(filter) {
+      const f = (filter || "").trim().toLowerCase();
+      wrap.replaceChildren();
+      let total = 0;
+      DATA.groups.forEach(([gi, gname]) => {
+        let items = DATA.list.filter((e) => e.g === gi);
+        if (f) items = items.filter((e) => e.l.toLowerCase().includes(f) || e.k.includes(f));
+        if (!items.length) return;
+        total += items.length;
+        wrap.append(h("div", { class: "grp", style: "margin-top:10px" }, gname + " (" + items.length + ")"));
+        const grid = h("div", { style: "display:flex;flex-wrap:wrap;gap:4px;margin-top:6px" });
+        items.forEach((e) => grid.append(cell(e)));
+        wrap.append(grid);
+      });
+      if (!total) wrap.append(h("p", { class: "hint" }, "Tak ada emoji yang cocok."));
+    }
+    async function init() {
+      info.textContent = "Memuat emoji…";
+      try { await need("emoji-data.js"); } catch { info.textContent = "⚠ gagal memuat data emoji"; return; }
+      DATA = window.EMOJI; info.textContent = DATA.list.length + " emoji"; render("");
+    }
+    search.addEventListener("input", debounce(() => { if (DATA) render(search.value); }, 120));
+    setTimeout(init, 0);
+    return h("div", { class: "card" },
+      h("div", { class: "row", style: "gap:8px" }, search, info),
+      h("div", { class: "row", style: "gap:8px;margin-top:10px" }, picked,
+        h("button", { class: "btn sm", onclick: () => { picked.value = ""; } }, "Kosongkan"),
+        h("button", { class: "btn sm pri", onclick: () => copyText(picked.value) }, h("i", { class: "fa-regular fa-copy" }), " Salin semua")),
+      wrap,
+      h("p", { class: "hint", style: "margin-top:8px" }, "Klik emoji untuk menyalin & menambah ke kotak. Label berbahasa Melayu (mirip Indonesia); pencarian mendukung kata Indonesia & Inggris. Diproses di perangkat."));
+  }
+
   Suite.start({
     app: "Teks & Data",
     title: ["Teks &", "Data"],
@@ -436,6 +480,7 @@
       ] },
       { g: "Buat & konversi", items: [
         { slug: "lorem-ipsum", name: "Lorem Ipsum", icon: "fa-solid fa-paragraph", desc: "Teks pengisi (Latin / Indonesia) untuk layout.", kw: "lorem ipsum filler dummy", build: lorem },
+        { slug: "emoji-picker", name: "Pemilih Emoji", icon: "fa-regular fa-face-smile", desc: "Cari & salin emoji — label ID/Melayu, 1900+ emoji.", kw: "emoji picker smiley simbol cari salin", build: emojiPicker },
         { slug: "uuid", name: "Pembuat UUID", icon: "fa-solid fa-fingerprint", desc: "Buat UUID v4/v7 sampai 500 sekaligus.", kw: "uuid guid id", build: uuidTool },
         { slug: "hash", name: "Pembuat Hash", icon: "fa-solid fa-hashtag", desc: "SHA-1, SHA-256, SHA-384, SHA-512 untuk teks/berkas.", kw: "hash sha checksum", build: hashTool },
         { slug: "waktu-unix", name: "Konverter Waktu Unix", icon: "fa-solid fa-clock", desc: "Timestamp ⇄ tanggal (lokal & UTC), jam berjalan.", kw: "unix timestamp epoch waktu", build: unixTool },
